@@ -2,6 +2,15 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.3 (30 Nov 2026): Through Time in original colors, 1967 and 1982 replaced, 2024 added
+- Through Time shows every image in its original colors and tones; nothing is adjusted.
+- 1967: now the single USDA photograph APU-7HH-233 (4 October 1967), sharper than the earlier blend of APU-7HH-232 and APU-8HH-13; about 2 m average error.
+- 1982: now NHAP frame HAP82_107_0094 in its original color-infrared colors (was another frame shown in black and white); about 2.6 m average error.
+- 1939, 1950, 1958: remade from the original scans without the earlier contrast stretch.
+- New year 2024: USDA NAIP, summer 2024 (via PASDA), the first aerial view after panel 75 was mined beneath the village. 18 views; the timeline's last labelled year is now 2024.
+- 1876: the added street-name labels are removed (the atlas's own lettering remains).
+- About and landing page: "1876–2024", "Eighteen views", new source rows.
+
 ## v2.2 (28 Nov 2026): Panel 75 story and the realistic close-up
 - New page /story/: guided scroll story with text cards over the 3D scene (overview and time-lapse; the longwall at real speed; a composite house above as the face passes and over the months after), then free exploring with four buttons. Built from /beneath/ by tools/make_story.py. Card text is a first draft. The page is reachable at /story/ but not yet linked from the menu or the landing page.
 - Panel 75 in 3D (/beneath/): the realistic longwall close-up (v1.9, below) and road ends that now meet where mine map sheet 31-4 shows them meeting.
