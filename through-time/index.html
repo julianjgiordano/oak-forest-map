@@ -44,6 +44,9 @@
 .row{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:12.5px;flex-wrap:wrap}
 select{font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
 label.chk{display:flex;gap:6px;align-items:center;cursor:pointer}
+#ghostcount{margin-top:10px;padding:8px 10px;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:12.5px;line-height:1.45}
+#ghostcount b.n{font:600 20px var(--serif);color:var(--ink)}
+#ghostcount .gone{color:var(--accent)}
 #meta{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45}
 #meta b{font-family:var(--serif);font-size:16px}
 #timeline{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:22px;width:min(900px,calc(100% - 28px));background:rgba(251,249,244,.96);border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.35);padding:10px 14px 8px;display:flex;align-items:center;gap:12px}
@@ -79,7 +82,8 @@ label.chk{display:flex;gap:6px;align-items:center;cursor:pointer}
  <p class="intro">The village of Oak Forest, Greene County, Pennsylvania, from the 1876 county atlas to aerial photographs from 1939 to 2024.</p>
  <div class="seg" role="group" aria-label="View mode" id="mode"><button data-m="timeline" class="on" aria-pressed="true">Timeline</button><button data-m="swipe" aria-pressed="false">Swipe</button><button data-m="lens" aria-pressed="false">Lens</button></div>
  <div class="row" id="pair" style="display:none"><span id="pairlabel">Compare</span><select id="yearA" aria-label="First year"></select><span>with</span><select id="yearB" aria-label="Second year"></select></div>
- <div class="row"><label class="chk"><input type="checkbox" id="outlines"> Property lines</label><label class="chk"><input type="checkbox" id="labels" checked> Place names</label></div>
+ <div class="row"><label class="chk"><input type="checkbox" id="outlines"> Property lines</label><label class="chk"><input type="checkbox" id="labels" checked> Place names</label><label class="chk"><input type="checkbox" id="ghosts" checked> Vanished buildings</label></div>
+ <div id="ghostcount" aria-live="polite"></div>
  <div id="meta" aria-live="polite"></div>
  <p class="small" style="margin-top:8px"><a href="../about/#through-time">Sources and methods</a></p>
 </div>
@@ -124,6 +128,9 @@ function addImagery(m){
   m.addLayer({id:'y'+y.id,type:'raster',source:'y'+y.id,layout:{visibility:'none'},paint:{'raster-opacity':0,'raster-opacity-transition':{duration:reduce?0:450},'raster-fade-duration':0}},firstSymbol(m));
  });
  m.addSource('parcels',{type:'geojson',data:'../data/oak_forest_parcels.geojson'});
+ m.addSource('ghost',{type:'geojson',data:'ghost_buildings.geojson'});
+ m.addLayer({id:'ghost-fill',type:'fill',source:'ghost',paint:{'fill-color':'#ffffff','fill-opacity':0,'fill-opacity-transition':{duration:reduce?0:900}}},firstSymbol(m));
+ m.addLayer({id:'ghost-line',type:'line',source:'ghost',paint:{'line-color':'#ffffff','line-width':1.6,'line-dasharray':[2,1.5],'line-opacity':0,'line-opacity-transition':{duration:reduce?0:900}}},firstSymbol(m));
  m.addLayer({id:'parcels',type:'line',source:'parcels',layout:{visibility:'none'},paint:{'line-color':'#fff','line-width':['case',['==',['get','in_village'],1],1.4,0.6],'line-opacity':0.85}});
 }
 function firstSymbol(m){return (m.getStyle().layers.find(l=>l.type==='symbol')||{}).id}
@@ -138,7 +145,19 @@ base.addControl(new maplibregl.ScaleControl({unit:'imperial'}),'bottom-right');
 base.on('move',()=>topm.jumpTo({center:base.getCenter(),zoom:base.getZoom(),bearing:base.getBearing(),pitch:base.getPitch()}));
 
 // only the year on screen (and the one fading out) is visible, so only its tiles load
-function show(m,id){if(!m.getLayer('y'+YEARS[0].id))return;m._cur=id;
+// ghost buildings: outlines of buildings seen in an earlier photo and gone in this one (fade with the years since last seen)
+// outlines are true ground positions (lidar); each photo year sits 0-5 m off, so each building carries s<year> = [metres E, metres N] for the years it is shown, and the outline is moved onto that year's photo
+let GH=null,GJ=null;const GC={};fetch('ghost_buildings.geojson').then(r=>r.json()).then(j=>{GH=j.counts;GJ=j;render()}).catch(()=>{});
+function ghostData(id){if(GC[id])return GC[id];const kx=1/(111320*Math.cos(39.843*Math.PI/180)),ky=1/110574;
+ return GC[id]={type:'FeatureCollection',features:GJ.features.map(f=>{const s=f.properties['s'+id];if(!s)return f;
+  return {type:'Feature',properties:f.properties,geometry:{type:'Polygon',coordinates:f.geometry.coordinates.map(r=>r.map(([x,y])=>[x+s[0]*kx,y+s[1]*ky]))}}})};}
+function ghosts(m,id){if(!m.getLayer('ghost-fill'))return;const on=$('ghosts').checked&&GH&&GH[id];
+ if(on&&GJ&&m._gy!==id){m.getSource('ghost').setData(ghostData(id));m._gy=id;}
+ m.setPaintProperty('ghost-fill','fill-opacity',on?['*',0.28,['get','g'+id]]:0);m.setPaintProperty('ghost-line','line-opacity',on?['get','g'+id]:0);}
+function counter(id){const c=GH&&GH[id],el=$('ghostcount');if(!c||!$('ghosts').checked){el.style.display='none';return}el.style.display='block';
+ const n=c.exact?c.n:'at least '+c.n, h=c.houses_max>c.houses?c.houses+'–'+c.houses_max:c.houses;
+ el.innerHTML=`Buildings in the village and nearby farms, ${id}: <b class="n">${n}</b><br>Houses and church: <b>${h}</b>`+(c.gone?`<br><span class="gone">Gone since an earlier photo: ${c.gone}</span>`:'')+(c.exact?'':`<br><span class="small">${+id<1992?'Small sheds can\'t be made out in photos before 1992.':'Some small buildings are hidden by trees or a soft image this year.'}</span>`);}
+function show(m,id){if(!m.getLayer('y'+YEARS[0].id))return;m._cur=id;ghosts(m,id);
  YEARS.forEach(y=>{const L='y'+y.id;
   if(y.id===id){m.setLayoutProperty(L,'visibility','visible');m.setPaintProperty(L,'raster-opacity',1)}
   else if(m.getLayoutProperty(L,'visibility')==='visible'){m.setPaintProperty(L,'raster-opacity',0);setTimeout(()=>{if(m._cur!==y.id)m.setLayoutProperty(L,'visibility','none')},reduce?0:500)}});}
@@ -151,12 +170,12 @@ function render(){
  top_.className='mapbox'+(mode==='timeline'?' off':' '+mode);
  div.style.display=mode==='swipe'?'block':'none';ring.style.display=mode==='lens'?'block':'none';
  $('timeline').style.display=mode==='timeline'?'flex':'none';$('pair').style.display=mode==='timeline'?'none':'flex';
- if(mode==='timeline'){show(base,YEARS[idx].id);show(topm,null);$('tagL').textContent=YEARS[idx].label;$('tagR').style.display='none';meta(YEARS[idx]);
+ if(mode==='timeline'){show(base,YEARS[idx].id);show(topm,null);$('tagL').textContent=YEARS[idx].label;$('tagR').style.display='none';meta(YEARS[idx]);counter(YEARS[idx].id);
   $('slider').value=idx;[...$('ticks').children].forEach((s,i)=>s.classList.toggle('on',i===idx));}
  else{show(base,YEARS[a].id);show(topm,YEARS[b].id);
   if(mode==='swipe'){$('tagL').textContent=YEARS[a].label;$('tagR').textContent=YEARS[b].label;$('tagR').style.display='block';$('pairlabel').textContent='Left';}
   else{$('tagL').textContent=YEARS[a].label+' · lens shows '+YEARS[b].label;$('tagR').style.display='none';$('pairlabel').textContent='Map';}
-  meta(YEARS[a],YEARS[b]);}
+  meta(YEARS[a],YEARS[b]);counter(YEARS[a].id);}
 }
 // ticks and selects
 YEARS.forEach((y,i)=>{const s=document.createElement('span');s.textContent=y.label;s.style.left=(i/(YEARS.length-1)*100)+'%';if(y.kind)s.classList.add('map');if(['1876','1958','1992','2010','2024'].includes(y.id))s.classList.add('key');s.onclick=()=>{stop();idx=i;render()};$('ticks').appendChild(s);
@@ -182,6 +201,7 @@ lens(innerWidth/2,innerHeight/2);
 $('base').addEventListener('pointermove',e=>{if(mode==='lens')lens(e.clientX,e.clientY)});
 $('base').addEventListener('wheel',e=>{if(mode==='lens'&&e.shiftKey){e.preventDefault();e.stopPropagation();R=Math.max(60,Math.min(400,R-e.deltaY*0.3));lens(parseFloat($('ring').style.left),parseFloat($('ring').style.top))}},{capture:true,passive:false});
 // toggles
+$('ghosts').onchange=()=>render();
 $('outlines').onchange=e=>[base,topm].forEach(m=>m.getLayer('parcels')&&m.setLayoutProperty('parcels','visibility',e.target.checked?'visible':'none'));
 $('labels').onchange=e=>{[base,topm].forEach(m=>m.getStyle().layers.forEach(l=>{if(l.type==='symbol')m.setLayoutProperty(l.id,'visibility',e.target.checked?'visible':'none')}));render()};
 addEventListener('keydown',e=>{if(mode!=='timeline'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){stop();idx=Math.min(YEARS.length-1,idx+1);render()}if(e.key==='ArrowLeft'){stop();idx=Math.max(0,idx-1);render()}});

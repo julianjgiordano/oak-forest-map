@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (4 Dec 2026, not yet published): vanished buildings in Through Time
+- Through Time: new layer "Vanished buildings" (on by default) with a counter: outlines of the 78 buildings on the village and neighbouring farm parcels that stood in an earlier photograph and are gone in the one shown, fading with the years since last seen; the counter gives all buildings, houses and the church, and how many are gone. File through-time/ghost_buildings.geojson (outlines, per-year visibility, per-year offsets onto each photograph, counts; no owner names).
+- Outlines from the 2006 PAMAP and 2019 USGS lidar, Cumberland sheet 31-4, the Emerald Mine No. 1 final map and the photographs; each moved onto each year's photograph by that year's measured offset.
+- About page: "Vanished buildings" method note under Through Time.
+
 ## v2.3 (30 Nov 2026): Through Time in original colors, 1967 and 1982 replaced, 2024 added
 - Through Time shows every image in its original colors and tones; nothing is adjusted.
 - 1967: now the single USDA photograph APU-7HH-233 (4 October 1967), sharper than the earlier blend of APU-7HH-232 and APU-8HH-13; about 2 m average error.
