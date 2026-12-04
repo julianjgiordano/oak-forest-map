@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (4 Dec 2026, not yet published): county data downloads and privacy contact
+- New downloads of coal-company land county-wide (county records of November 2026), in data/greene/: surface parcels owned by coal companies (CSV and GeoJSON), sales to coal companies (CSV; buyer only), records and listed acres by owner type (CSV), and a README with sources and limits. Linked from the map's About box and the About page.
+- Names and privacy: a contact email for corrections and requests to withhold a name (julian.giordano1@gmail.com), what a withheld name looks like ("Private owner"), and a note that earlier versions stay in the public version history. On the map's About box and the About page.
+
 ## Draft (4 Dec 2026, not yet published): vanished buildings in Through Time
 - Through Time: new layer "Vanished buildings" (on by default) with a counter: outlines of the 78 buildings on the village and neighbouring farm parcels that stood in an earlier photograph and are gone in the one shown, fading with the years since last seen; the counter gives all buildings, houses and the church, and how many are gone. File through-time/ghost_buildings.geojson (outlines, per-year visibility, per-year offsets onto each photograph, counts; no owner names).
 - Outlines from the 2006 PAMAP and 2019 USGS lidar, Cumberland sheet 31-4, the Emerald Mine No. 1 final map and the photographs; each moved onto each year's photograph by that year's measured offset.

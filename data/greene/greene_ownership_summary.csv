@@ -1,0 +1,19 @@
+rights_type,owner_type,coal_owner_class,records,listed_acres
+Coal rights,coal,Duquesne Light (Warwick Mine),1,43.1
+Coal rights,coal,Iron Senergy & predecessors,114,10840.4
+Coal rights,coal,Other coal company,295,19690.8
+Coal rights,gas,,4,266.9
+Coal rights,not coal,,353,11741.4
+Coal rights,utility,,5,162.5
+Oil & gas rights,coal,Iron Senergy & predecessors,14,0.0
+Oil & gas rights,coal,Other coal company,101,98.2
+Oil & gas rights,gas,,521,97.0
+Oil & gas rights,not coal,,2718,4802.7
+Oil & gas rights,utility,,2,0.0
+Surface,coal,Duquesne Light (Warwick Mine),33,518.2
+Surface,coal,Iron Senergy & predecessors,423,16277.8
+Surface,coal,Other coal company,842,35033.9
+Surface,gas,,227,5737.8
+Surface,not coal,,29065,306211.5
+Surface,utility,,64,1040.1
+Unmapped (other),not coal,,7,147.4
