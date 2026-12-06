@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (6 Dec 2026, not yet published): seam floor from the DEP seam elevations; page check
+- Panel 75 in 3D and the story (ddacd43): the coal seam's floor now follows a smooth surface fitted through 1,429 Pennsylvania DEP seam-elevation points from the Cumberland Mine map sheets near the panel (thin-plate spline, 100 ft grid), instead of a single tilted bowl. Checked by leaving blocks of points out: typical error about 3 ft (the old surface about 5 ft); it now shows rolls in the seam of up to about 15 ft that the old one missed. Neighbouring panels further out keep their own fits. Data: seam_grid in beneath/data/p75.json, rebuilt by tools/seam/fit_seam_grid.py. About page: note on the seam floor and its source.
+- Tools (652157f): tools/sitecheck.py checks every page (desktop and phone) before publishing, and a publish helper builds main from main plus chosen files; README explains how the site is built.
+
 ## v2.4 (6 Dec 2026): power lines from lidar, the story on phones, a stored base map, privacy contact, "Above the mines"
 - Panel 75 in 3D and the story: the power lines are now drawn from the USGS 3DEP 2019 lidar instead of OpenStreetMap. The Pursley 138 kV line: a double-circuit tubular steel pole (111 ft) north of the substation, the two dead-end poles (93 and 99 ft) where the circuits split, and the slack spans to the substation gantries. The two distribution lines across the panel: 21 wood poles (about 35 to 46 ft) in the cleared corridor. Each wire hangs between its two measured attachment heights with its measured sag (for example 14 ft over the 750 ft 138 kV span). Pole fittings and the gantries are drawn in a general way.
 - Data: power3d in beneath/data/p75.json, built by tools/build_beneath_power.py. About page: the power-line source line.
