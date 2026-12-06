@@ -2,16 +2,17 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
-## v2.3.1 (6 Dec 2026, live): password screen
-- Every page now opens with a password box (assets/gate.js, loaded first in each page's head); nothing else loads until the password is entered, and the browser remembers it. Added to this drafts branch too, so draft pages carry it when published. Not encryption: the repository stays public; search-engine settings unchanged.
-
-## Draft (4 Dec 2026, not yet published): power lines measured from lidar in Panel 75
+## v2.4 (6 Dec 2026): power lines from lidar, the story on phones, a stored base map, privacy contact, "Above the mines"
 - Panel 75 in 3D and the story: the power lines are now drawn from the USGS 3DEP 2019 lidar instead of OpenStreetMap. The Pursley 138 kV line: a double-circuit tubular steel pole (111 ft) north of the substation, the two dead-end poles (93 and 99 ft) where the circuits split, and the slack spans to the substation gantries. The two distribution lines across the panel: 21 wood poles (about 35 to 46 ft) in the cleared corridor. Each wire hangs between its two measured attachment heights with its measured sag (for example 14 ft over the 750 ft 138 kV span). Pole fittings and the gantries are drawn in a general way.
 - Data: power3d in beneath/data/p75.json, built by tools/build_beneath_power.py. About page: the power-line source line.
-
-## Draft (4 Dec 2026, not yet published): county data downloads and privacy contact
-- New downloads of coal-company land county-wide (county records of November 2026), in data/greene/: surface parcels owned by coal companies (CSV and GeoJSON), sales to coal companies (CSV; buyer only), records and listed acres by owner type (CSV), and a README with sources and limits. Linked from the map's About box and the About page.
+- The story on portrait phones: in the house chapter a wider lens, a closer camera and trees in front cut away, so the house fills the screen; the picture sits between the readout and the card; a portrait framing for the porch and foundation step; labels wrap; the whole-panel views no longer cut off the west end. Desktop unchanged.
+- Map and Through Time: the grey base map now loads from a copy stored on this site (assets/basemap/: OpenFreeMap positron style, Greene County, zoom 0–14, OpenStreetMap data of 22 November 2026) instead of OpenFreeMap's servers, so it keeps working if that service is down. Same look.
 - Names and privacy: a contact email for corrections and requests to withhold a name (julian.giordano1@gmail.com), what a withheld name looks like ("Private owner"), and a note that earlier versions stay in the public version history. On the map's About box and the About page.
+- About page: new paragraph "Above the mines": above the longwall panels of the five operating mines, coal companies own about a quarter of the surface (24 percent), against 14 percent of the county.
+- The county-wide data downloads prepared on 4 Dec are not published (withdrawn 6 Dec; data/greene/ removed).
+
+## v2.3.1 (6 Dec 2026, live): password screen
+- Every page now opens with a password box (assets/gate.js, loaded first in each page's head); nothing else loads until the password is entered, and the browser remembers it. Added to this drafts branch too, so draft pages carry it when published. Not encryption: the repository stays public; search-engine settings unchanged.
 
 ## Draft (4 Dec 2026, not yet published): vanished buildings in Through Time
 - Through Time: new layer "Vanished buildings" (on by default) with a counter: outlines of the 78 buildings on the village and neighbouring farm parcels that stood in an earlier photograph and are gone in the one shown, fading with the years since last seen; the counter gives all buildings, houses and the church, and how many are gone. File through-time/ghost_buildings.geojson (outlines, per-year visibility, per-year offsets onto each photograph, counts; no owner names).

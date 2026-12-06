@@ -22,6 +22,7 @@
 <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/maplibre-contour@0.1.1/dist/index.min.js" integrity="sha384-f2gK0HoDkM64k6ZBnbv6ZuvMzDqPOwrfTaIU9iv2BN7CWHyyTQJkPC9AoRNuuV39" crossorigin="anonymous"></script>
+<script src="../assets/basemap/base.js"></script>
 <link href="../assets/site.css" rel="stylesheet">
 <style>
 :root{--ink:#22201c;--muted:#6b665d;--line:#e4dfd4;--paper:#fbf9f4;--accent:#2c5d73;
@@ -200,8 +201,6 @@ dialog.about::backdrop{background:rgba(20,18,15,.45)}
    <li>Assessment records show the owner of record for taxation, not legal title. Acreage in the legend is the county's listed acreage.</li>
    <li>"Inside a mine permit area" is not the same as "above the mine": permits include land that is never mined beneath.</li>
   </ul>
-  <h4>Downloads</h4>
-  <p>Coal-company land in the county (county records of November 2026): surface parcels <a href="../data/greene/greene_coal_surface_parcels.csv" download>CSV</a> · <a href="../data/greene/greene_coal_surface_parcels.geojson" download>GeoJSON</a>; sales to coal companies <a href="../data/greene/greene_coal_company_purchases.csv" download>CSV</a>; acreage by owner type <a href="../data/greene/greene_ownership_summary.csv" download>CSV</a>. Notes: <a href="../data/greene/README.txt">README</a>.</p>
   <h4>Names and privacy</h4>
   <p>Owners' names come from Greene County's public assessment and deed records and are shown as recorded there in November 2026, so some may be out of date. No street or mailing addresses are shown. Companies and public bodies are always named. If you are named on this map, or are related to someone who is, you can ask for a correction or for the name to be withheld by emailing <a href="mailto:julian.giordano1@gmail.com">julian.giordano1@gmail.com</a>. A withheld name is shown as "Private owner"; the parcel, its acreage and its sale dates stay, because the map is about who owns the land. Earlier versions of this site remain in its public version history.</p>
   <h4>Terms</h4>
@@ -224,10 +223,12 @@ const MAPBOX='pk.eyJ1IjoiampnaW9yZGFubyIsImEiOiJjbXdteTQ3NmUwNGJuMnpvaW9lcGxvdmk
 const COUNTY=[[-80.5195,39.7207],[-79.9032,40.0206]];
 const OAK=[[-80.2465,39.8395],[-80.2330,39.8450]];
 const FONT=['Noto Sans Regular'];
-const GLYPHS='https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+// base map: self-hosted snapshot of OpenFreeMap positron (assets/basemap, 1 Dec 2026); OpenFreeMap itself only if base.js is missing
+const GLYPHS=window.OF_GLYPHS||'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+const OFB=()=>window.OF_BASE?JSON.parse(JSON.stringify(window.OF_BASE)):'https://tiles.openfreemap.org/styles/positron';
 const STY={
- streets:'https://tiles.openfreemap.org/styles/positron',
- topo:'https://tiles.openfreemap.org/styles/positron',
+ get streets(){return OFB()},
+ get topo(){return OFB()},
  sat:{version:8,glyphs:GLYPHS,sources:{sat:{type:'raster',tiles:['https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token='+MAPBOX],tileSize:512,maxzoom:22,attribution:'© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © Maxar'}},layers:[{id:'sat',type:'raster',source:'sat'}]}};
 const GR={
  C:{n:'CONSOL / Core & affiliates',c:'#0072B2',ac:'29,019'},
