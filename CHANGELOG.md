@@ -4,6 +4,8 @@ Every change is a commit on GitHub (Commits tab). To see or restore an earlier v
 
 ## Draft (6 Dec 2026, not yet published): seam floor from the DEP seam elevations; page check
 - Panel 75 in 3D and the story (ddacd43): the coal seam's floor now follows a smooth surface fitted through 1,429 Pennsylvania DEP seam-elevation points from the Cumberland Mine map sheets near the panel (thin-plate spline, 100 ft grid), instead of a single tilted bowl. Checked by leaving blocks of points out: typical error about 3 ft (the old surface about 5 ft); it now shows rolls in the seam of up to about 15 ft that the old one missed. Neighbouring panels further out keep their own fits. Data: seam_grid in beneath/data/p75.json, rebuilt by tools/seam/fit_seam_grid.py. About page: note on the seam floor and its source.
+- Panel 75 in 3D and the story: the coal and rock beside the shearer in the close-up now follow published descriptions of the Pittsburgh seam at Cumberland: the 7 ft main bench in its three benches (breast coal, a thin "bearing-in" coal and the brick and bottom coal) with thin partings, about a foot of draw slate, roof coal and a thin upper coal, shale with the thin rider coal, then siltstone and limestone (sandstone before). About page: the beds and their sources; tools/seam/strata_sources.md.
+- Panel 75 in 3D: a small shed in Oak Forest (structure 3950 on Cumberland Mine sheet 31-4, too small to trace on the photograph) added.
 - Tools (652157f): tools/tests/sitecheck.py checks every page (desktop and phone) before publishing, and tools/publish.py builds main from main plus chosen files; README explains how the site is built.
 
 ## v2.4 (6 Dec 2026): power lines from lidar, the story on phones, a stored base map, privacy contact, "Above the mines"
