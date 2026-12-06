@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.3.1 (6 Dec 2026): password screen
+- Every page (/, /map/, /through-time/, /beneath/, /story/, /about/) now opens with a password box (assets/gate.js, loaded first in each page's head). Until the password is entered, nothing else on the page loads (no maps, tiles or 3D). The browser remembers the password, so the other pages open without asking again.
+- A screen for casual visitors, not encryption: the repository stays public (Julian's choice), and only a hash of the password is in the code. Search-engine settings unchanged.
+
 ## v2.3 (30 Nov 2026): Through Time in original colors, 1967 and 1982 replaced, 2024 added
 - Through Time shows every image in its original colors and tones; nothing is adjusted.
 - 1967: now the single USDA photograph APU-7HH-233 (4 October 1967), sharper than the earlier blend of APU-7HH-232 and APU-8HH-13; about 2 m average error.
