@@ -22,16 +22,19 @@ function dateOfT(x) { const i = Math.min(Math.floor(x), STEPS.length - 2), f = x
 function tForH(h) { let lo = 0, hi = LASTT() - 1e-3; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (faceH('75', m) < h) lo = m; else hi = m; } return lo; }
 const tForPass = (k, f) => tForH(a0 + WEB * (k + f));
 
-// subsidence at a point (true feet), as drawn by the shader (sinkify): Knothe-type trough, part as the face passes, the rest over months
+// subsidence at a point (true feet), as drawn by the shader (sinkify, SUB_GLSL in beneath): the trough fitted to the lidar-measured
+// Cumberland profiles, following the face (90% at the centre about two weeks after it passes), the rest over the following months
 const erfA = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return Math.sign(x) * y; };
-const edgeF = u => 0.5 * (1 + erfA(1.7724539 * u / SUB.r));
+const eF = (u, r) => 0.5 * (1 + erfA(1.7724539 * u / r));
+const gEdge = (u, q) => { const m = eF(u - q.e, q.r); return m + q.b * eF(u + q.w, q.r2) * (1 - m); };
 function subAt(h, d) {
-  const P = SU.uP75.value, E = SUB.e;
-  const tr = (edgeF(d - (P.z + E)) - edgeF(d - (P.w - E))) * edgeF(h - (P.x + E)) * (1 - edgeF(h - (P.y - E)));
+  const P = SU.uP75.value;
+  const tr = gEdge(d - P.z, SUB.a) * gEdge(P.w - d, SUB.o) * gEdge(h - P.x, SUB.o) * gEdge(P.y - h, SUB.o);
   const kx = SU.uKX.value, kh = SU.uKH.value, n = SU.uKN.value; let xp = 1e4;
   for (let i = 0; i < n - 1; i++) { if (h >= kh[i] && h <= kh[i + 1] && kh[i + 1] > kh[i]) { xp = kx[i] + (kx[i + 1] - kx[i]) * (h - kh[i]) / (kh[i + 1] - kh[i]); break; } }
-  const dev = 0.15 + 0.85 * clamp01((SU.uNow.value - xp) / SUB.months);
-  return SUB.amp * tr * edgeF(SU.uFace.value - h) * dev;
+  const res = 0.1 + 0.4 * (1 - clamp01(tr));
+  const dev = 1 - res * (1 - clamp01((SU.uNow.value - xp) / SUB.months));
+  return SUB.amp * tr * eF(SU.uFace.value - SUB.lag - h, SUB.rd) * dev;
 }
 
 // ---------- the composite house: modelled on the old Willow Inn (once the Hoge house) and other houses in the village; not any one house.
@@ -261,7 +264,7 @@ function stripGeo(pts, w, lift = 0.06, frac = 1) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
 }
 // ---------- ground-movement phase at the house: x = distance the face has gone past the house, in units of the influence radius
-// (260 ft; at ~57 ft a day one unit is about 4.6 days). Stretching starts a few days before the face arrives and peaks as it passes;
+// (SUB.r, 321 ft since the lidar-fitted trough; at ~57 ft a day one unit is about 5.6 days). Stretching starts a few days before the face arrives and peaks as it passes;
 // compression follows as the trough passes; then slow settling over months.
 const PH = {};
 function housePhase(x) {
@@ -531,7 +534,7 @@ S({ part: 1, mode: 'land', html: '<p>Mining began in July 2022 at the far end an
     pose: poseLand(42, -18, () => tgt0(), 0), update(p) { setGround(0.3); setT(lerp(0.0, p1Village - 0.15, smoothS(p))); } });
 S({ part: 1, mode: 'land', html: '<p>At the end of December 2022 the face passed beneath the village.</p>',
     pose: poseLand(34, -24, () => W(HX - 100, 520, zg(HX, 520), -60), 2400), update(p) { setGround(0.45); setT(lerp(p1Village - 0.15, p1Village + 0.08, smoothS(p))); } });
-S({ part: 1, mode: 'land', html: '<p>By the end of January 2023 the panel was finished. The ground above it had begun to sink.</p><p class="note">Red contours: 1, 2 and 3 feet of modelled sinking, drawn ten times deeper.</p>',
+S({ part: 1, mode: 'land', html: '<p>By the end of January 2023 the panel was finished. Most of the ground above it had already sunk, by up to nearly five feet.</p><p class="note">Red contours: every foot of modelled sinking, drawn ten times deeper.</p>',
     pose: poseLand(55, -8, () => tgt0(), 0), update(p) { setGround(lerp(0.45, 0.85, smoothS(p))); setT(p < 0.25 ? lerp(p1Village + 0.08, LASTT() - 0.01, smoothS(p * 4)) : LASTT()); } });
 S({ part: 2, title: true, mode: 'long', html: '<p class="kicker">Part two</p><h2>The longwall</h2><p>Seven hundred feet down, at the face, in December 2022.</p>' });
 const base2 = () => tForPass(K0, 0.5);
@@ -583,10 +586,10 @@ S({ part: 3, mode: 'house', html: '<p>The walls rack. Cracks step through the br
 S({ part: 3, mode: 'house', html: '<p>Inside, door frames go out of square: doors stick or will not close. Plaster cracks from the corners of doors and ceilings.</p><p class="note">Sticking doors and windows and cracked walls are among the “material damage” PA DEP lists. Owners of undermined houses in Greene County described the same: plaster still cracked and doors still sticking years after repairs (Giordano, <i>Carbon Footprints</i>, 2025).</p>',
     pose() { const R = HH.roomBox; return R ? hp(R.cx - 1, FL + 5.2, D_ / 2 + 14, R.cx - 1.5, FL + 4.6, R.z0)() : hp(-11, 6, 30)(); }, room: true, hl: ['door', 'plaster'],
     update(p) { houseDay(lerp(6, 12, smoothS(p))); } });
-S({ part: 3, mode: 'house', html: '<p>Behind the face the ground squeezes back together. Some cracks close; pavement buckles into a ridge.</p><p>Three weeks after the face passed, the house is about a foot lower.</p><p class="note">White line: where the ground met the foundation before mining.</p>',
+S({ part: 3, mode: 'house', html: '<p>Behind the face the ground squeezes back together. Some cracks close; pavement buckles into a ridge.</p><p>Three weeks after the face passed, the house is about three and a half feet lower.</p><p class="note">White line: where the ground met the foundation before mining.</p>',
     pose() { const c = gCracks.find(q => q.kind === 'road2'); return c ? hpAt(c.dh, c.dd, 26, 7, 24)() : hp(-60, 14, 130)(); }, hl: ['bump', 'road2'],
     update(p) { houseDay(lerp(10, 24, smoothS(p))); } });
-S({ part: 3, mode: 'house', html: '<p>It keeps sinking for months, to about four feet below where it was built. A new water line is laid from the road.</p><p class="note">Modelled: Knothe-type profile, 4 ft at the panel centre; most of it over about seven months (U.S. Bureau of Mines study, Greene County). The damage shown is typical of reports over longwall panels, not a record of any house.</p>',
+S({ part: 3, mode: 'house', html: '<p>Over the following months it settles a little more, to about four feet below where it was built. A new water line is laid from the road.</p><p class="note">Modelled on the sinking measured from lidar over earlier Cumberland panels (2006–2019): about 4¾ ft over the middle of a panel, about 4 ft here, 340 ft inside its edge. Most of it comes within weeks of the face passing (U.S. Bureau of Mines measurements). Panel 75 itself was mined after the last public survey. The damage shown is typical of reports over longwall panels, not a record of any house.</p>',
     pose: hp(-40, 9, 46, -18, 1.5, 10), hl: ['level', 'drop', 'line'], line: true,
     update(p) { if (p < 0.45) houseDay(lerp(24, 120, smoothS(p / 0.45))); else houseEnd(); } });
 S({ part: 4, title: true, mode: 'land', html: '<p class="kicker">Panel 75 today</p><h2>The whole panel</h2><p>The coal is gone. The ground above it sank.</p>' });
