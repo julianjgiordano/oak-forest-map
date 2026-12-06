@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
+<script src="../assets/basemap/base.js"></script>
 <link href="../assets/site.css" rel="stylesheet">
 <style>
 :root{--ink:#22201c;--muted:#6b665d;--paper:#fbf9f4;--line:#e4dfd4;--accent:#b8352a;--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,sans-serif}
@@ -115,7 +116,8 @@ const YEARS=[
 const AOI=[-80.2500,39.8370,-80.2295,39.8475];
 const VIEW=[[-80.2465,39.8395],[-80.2330,39.8450]];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const BASE='https://tiles.openfreemap.org/styles/positron';
+// base map: self-hosted snapshot of OpenFreeMap positron (assets/basemap, 1 Dec 2026); OpenFreeMap itself only if base.js is missing
+const BASE=window.OF_BASE||'https://tiles.openfreemap.org/styles/positron';
 let mode='timeline',idx=YEARS.length-1,a=YEARS.length-1,b=0,playing=null;
 const $=id=>document.getElementById(id);
 
@@ -129,7 +131,7 @@ function addImagery(m){
 }
 function firstSymbol(m){return (m.getStyle().layers.find(l=>l.type==='symbol')||{}).id}
 function makeMap(el,interactive){
- const m=new maplibregl.Map({container:el,style:BASE,bounds:VIEW,fitBoundsOptions:{padding:30},minZoom:13.5,maxZoom:19.5,maxBounds:[[AOI[0]-0.03,AOI[1]-0.02],[AOI[2]+0.03,AOI[3]+0.02]],interactive,attributionControl:interactive?{compact:true}:false});
+ const m=new maplibregl.Map({container:el,style:(typeof BASE==='string'?BASE:JSON.parse(JSON.stringify(BASE))),bounds:VIEW,fitBoundsOptions:{padding:30},minZoom:13.5,maxZoom:19.5,maxBounds:[[AOI[0]-0.03,AOI[1]-0.02],[AOI[2]+0.03,AOI[3]+0.02]],interactive,attributionControl:interactive?{compact:true}:false});
  m.once('style.load',()=>{addImagery(m);m.getStyle().layers.forEach(l=>{if(l.type==='symbol')m.setLayoutProperty(l.id,'visibility',$('labels').checked?'visible':'none')});render()});
  return m;
 }

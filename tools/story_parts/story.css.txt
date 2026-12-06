@@ -57,7 +57,7 @@
   .hlbl.drop span::after { display:none; }
   #readout .well { display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1px solid #E3DFD7; }
   #readout .well span { font-size:12px; line-height:1.35; }
-  @media (max-width:760px) { #readout .well svg { width:80px; height:74px; } .hlbl span { font-size:11px; } }
+  @media (max-width:760px) { #readout .well svg { width:80px; height:74px; } .hlbl span { font-size:11px; white-space:normal; width:max-content; max-width:9.5em; text-align:center; line-height:1.25; } }
   /* ---------- the opening map (MapLibre, satellite) and the county map overlay */
   #map2d { position:fixed; left:0; right:0; top:var(--nav-h); bottom:0; z-index:1; pointer-events:none; background:#2a2926; }
   #map2d .maplibregl-ctrl-bottom-right { pointer-events:auto; }

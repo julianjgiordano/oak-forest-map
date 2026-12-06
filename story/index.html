@@ -161,7 +161,7 @@
   .hlbl.drop span::after { display:none; }
   #readout .well { display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1px solid #E3DFD7; }
   #readout .well span { font-size:12px; line-height:1.35; }
-  @media (max-width:760px) { #readout .well svg { width:80px; height:74px; } .hlbl span { font-size:11px; } }
+  @media (max-width:760px) { #readout .well svg { width:80px; height:74px; } .hlbl span { font-size:11px; white-space:normal; width:max-content; max-width:9.5em; text-align:center; line-height:1.25; } }
   /* ---------- the opening map (MapLibre, satellite) and the county map overlay */
   #map2d { position:fixed; left:0; right:0; top:var(--nav-h); bottom:0; z-index:1; pointer-events:none; background:#2a2926; }
   #map2d .maplibregl-ctrl-bottom-right { pointer-events:auto; }
@@ -241,7 +241,7 @@
 <footer>
   <div class="cap" id="cap">Panel 75 (red; grey while the timeline plays: coal not yet mined), seen through the ground at its true depth: 11,221 ft long (2.1 miles), mined 2022–23, 600–800 ft below the surface. Dotted: its outline on the ground above.<span id="vecap"></span></div>
   <details><summary>Sources and notes</summary>
-    <p>Ground: USGS 3DEP lidar. Seam: PA DEP coal seam elevations (Cumberland Mine maps). Panels: PA DEP longwall mining panels. Streams traced from lidar. Trees: PEMA 2022 orthophoto; heights estimated. Buildings: Oak Forest traced from the 2022 orthophoto; elsewhere Microsoft building footprints. Roads, power lines: orthophoto, OpenStreetMap. No vertical exaggeration unless "3×" is chosen; the panel is drawn 10× its 7 ft height (seam height estimated); tree and building heights are estimates. Longwall face positions at month ends: Cumberland Mine subsidence map, sheet 31-4; between month ends the face is drawn moving at an even pace, and where a panel's first or last stretch has no date, its timing is estimated. Neighbouring panels: PA DEP longwall panels, each placed on its own fit to the seam elevations. Longwall in the "Shearer" close-up, at true size: a generic double-drum ranging shearer (spiral drums with picks, water sprays) and two-leg shields 1.75 m wide (about 240 across the face) with face sprags, control units and hoses, modelled on footage of the Cumberland longwall ("Real colours" shows the orange shearer and yellow shields seen there); behind the shearer each shield lowers, moves forward one web and resets, and the conveyor is then pushed over. Cut coal falls onto the face conveyor and is carried to the headgate, where it is crushed and loaded onto the stageloader and the belt. The headgate is taken to be the north side, beside unmined coal, and the tailgate the side next to the mined-out panel 74, as is usual. Miners, the headgate equipment, stoppings, a scoop and the tailgate's standing supports are illustrative. The section beside the shearer shows the coal and the rock above it, as an illustrative column for the Pittsburgh seam (claystone floor; coal with thin partings; draw slate and roof coal; shale, siltstone, sandstone, limestone): behind the shields the lower beds hang, break off and cave in, and the beds above bend down over the gob, opening gaps between them (published studies put the caved zone at 2 to 8 times the mining height). Rock falls, dust and roof breaks are illustrative. The shearer cuts a 42-inch web on each pass across the face, in both directions (Cumberland's practice as reported in American Longwall Magazine, 2005), so panel 75 took about 3,200 passes; its position along the face is worked out from the face advance, not recorded. A real pass took about 35 minutes. Gate roads: three entries on each side of the panel with their pillars and crosscuts, measured on sheet 31-4 and continued at the same spacing beyond the sheet; a sketch, not a survey. Pillars are drawn as tall as the panel. Subsidence is modelled, not measured: about 4 ft at the panel centre (55% of a 7 ft mining height), reaching about 200 ft beyond the edges (15° angle of draw), developing over about seven months after the face passes; drawn 10× deeper. Cracks above the panel show the broken rock over a longwall in a general way. <a href="../about/#beneath" style="pointer-events:auto;color:inherit">More on sources and methods</a>. Made with three.js. <span class="hint">Keys: arrows turn the view, + and − zoom, R resets.</span></p>
+    <p>Ground: USGS 3DEP lidar. Seam: PA DEP coal seam elevations (Cumberland Mine maps). Panels: PA DEP longwall mining panels. Streams traced from lidar. Trees: PEMA 2022 orthophoto; heights estimated. Buildings: Oak Forest traced from the 2022 orthophoto; elsewhere Microsoft building footprints. Roads: orthophoto, OpenStreetMap. Power lines: poles and wires measured from the USGS 3DEP 2019 lidar (where each pole stands, how tall it is, and the height and sag of each wire); pole fittings and the substation gantries are drawn in a general way. No vertical exaggeration unless "3×" is chosen; the panel is drawn 10× its 7 ft height (seam height estimated); tree and building heights are estimates. Longwall face positions at month ends: Cumberland Mine subsidence map, sheet 31-4; between month ends the face is drawn moving at an even pace, and where a panel's first or last stretch has no date, its timing is estimated. Neighbouring panels: PA DEP longwall panels, each placed on its own fit to the seam elevations. Longwall in the "Shearer" close-up, at true size: a generic double-drum ranging shearer (spiral drums with picks, water sprays) and two-leg shields 1.75 m wide (about 240 across the face) with face sprags, control units and hoses, modelled on footage of the Cumberland longwall ("Real colours" shows the orange shearer and yellow shields seen there); behind the shearer each shield lowers, moves forward one web and resets, and the conveyor is then pushed over. Cut coal falls onto the face conveyor and is carried to the headgate, where it is crushed and loaded onto the stageloader and the belt. The headgate is taken to be the north side, beside unmined coal, and the tailgate the side next to the mined-out panel 74, as is usual. Miners, the headgate equipment, stoppings, a scoop and the tailgate's standing supports are illustrative. The section beside the shearer shows the coal and the rock above it, as an illustrative column for the Pittsburgh seam (claystone floor; coal with thin partings; draw slate and roof coal; shale, siltstone, sandstone, limestone): behind the shields the lower beds hang, break off and cave in, and the beds above bend down over the gob, opening gaps between them (published studies put the caved zone at 2 to 8 times the mining height). Rock falls, dust and roof breaks are illustrative. The shearer cuts a 42-inch web on each pass across the face, in both directions (Cumberland's practice as reported in American Longwall Magazine, 2005), so panel 75 took about 3,200 passes; its position along the face is worked out from the face advance, not recorded. A real pass took about 35 minutes. Gate roads: three entries on each side of the panel with their pillars and crosscuts, measured on sheet 31-4 and continued at the same spacing beyond the sheet; a sketch, not a survey. Pillars are drawn as tall as the panel. Subsidence is modelled, not measured: about 4 ft at the panel centre (55% of a 7 ft mining height), reaching about 200 ft beyond the edges (15° angle of draw), developing over about seven months after the face passes; drawn 10× deeper. Cracks above the panel show the broken rock over a longwall in a general way. <a href="../about/#beneath" style="pointer-events:auto;color:inherit">More on sources and methods</a>. Made with three.js. <span class="hint">Keys: arrows turn the view, + and − zoom, R resets.</span></p>
   </details>
 </footer>
 
@@ -563,16 +563,86 @@ function buildBuilt() {
     g.add(new THREE.Mesh(geo, subMat));
     g.add(fatLine([...s, s[0]].map(([h, d]) => W(h, d, z, 1.5)), { color: C.ink, width: 0.8 }));
   }
-  const seg = [];
-  for (const p of M.poles) seg.push(W(p[0], p[1], p[2]), W(p[0], p[1], p[2], 40));
-  for (const t of M.towers) seg.push(W(t[0], t[1], t[2]), W(t[0], t[1], t[2], 110));
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), inkMat));
-  for (const p of M.power) {
-    if (p.pts.length < 2) continue;
-    const ht = p.kind === 'line' ? 90 : 37;
-    g.add(fatLine(p.pts.map(([h, d]) => W(h, d, zg(h, d), ht)), { color: C.ink, width: 0.7, opacity: 0.85 }));
+  if (M.power3d) buildPower3d(g);
+  else {
+    const seg = [];
+    for (const p of M.poles) seg.push(W(p[0], p[1], p[2]), W(p[0], p[1], p[2], 40));
+    for (const t of M.towers) seg.push(W(t[0], t[1], t[2]), W(t[0], t[1], t[2], 110));
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), inkMat));
+    for (const p of M.power) {
+      if (p.pts.length < 2) continue;
+      const ht = p.kind === 'line' ? 90 : 37;
+      g.add(fatLine(p.pts.map(([h, d]) => W(h, d, zg(h, d), ht)), { color: C.ink, width: 0.7, opacity: 0.85 }));
+    }
   }
   addLayer('built', g);
+}
+
+// power lines measured from the USGS 3DEP 2019 lidar (power3d in p75.json; tools/build_beneath_power.py):
+// the Pursley 138 kV line (double-circuit tubular steel poles, two dead-ends, the substation gantries) and the two
+// distribution lines across panel 75 (wood poles). Pole and wire heights are true (not exaggerated); each wire hangs
+// as a parabola with its measured sag between its two attachment points.
+const steelMat = sinkify(new THREE.MeshBasicMaterial({ color: 0x56534D }));
+const woodMat = sinkify(new THREE.MeshBasicMaterial({ color: 0x6B5F52 }));
+function buildPower3d(g) {
+  const P3 = M.power3d, S = {};
+  for (const [id, kind, h, d, top] of P3.st) S[id] = { id, kind, h, d, top, z: zg(h, d), dir: null, att: [] };
+  const inBlock = (h, d) => h >= H0 && h <= H1 && d >= D0 && d <= D1;
+  for (const sp of P3.sp) {                                  // line direction at each structure (spans aligned)
+    const a = S[sp.a], b = S[sp.b]; let v = [b.h - a.h, b.d - a.d]; const L = Math.hypot(...v); v = [v[0] / L, v[1] / L];
+    for (const s of [a, b]) {
+      if (!s.dir) s.dir = [0, 0];
+      const sg = (s.dir[0] * v[0] + s.dir[1] * v[1]) < 0 ? -1 : 1;
+      s.dir[0] += sg * v[0]; s.dir[1] += sg * v[1];
+    }
+  }
+  for (const s of Object.values(S)) { const L = Math.hypot(...s.dir) || 1; s.n = [-s.dir[1] / L, s.dir[0] / L]; }
+  const at = (s, off) => [s.h + s.n[0] * off, s.d + s.n[1] * off];
+  // wires
+  for (const sp of P3.sp) {
+    const a = S[sp.a], b = S[sp.b];
+    for (const [za, zb, oa, ob] of sp.c) {
+      a.att.push([za, oa]); b.att.push([zb, ob]);
+      const [ha, da] = at(a, oa), [hb, db] = at(b, ob), ya = Y(a.z) + za, yb = Y(b.z) + zb, pts = [];
+      const N = 24;
+      for (let k = 0; k <= N; k++) {
+        const u = k / N, h = ha + (hb - ha) * u, d = da + (db - da) * u;
+        if (!inBlock(h, d)) { if (pts.length) break; else continue; }
+        pts.push(new THREE.Vector3(h, ya + (yb - ya) * u - 4 * sp.sag * u * (1 - u), -d));
+      }
+      if (pts.length > 1) g.add(fatLine(pts, { color: C.ink, width: 0.6, opacity: 0.8 }));
+    }
+  }
+  // structures
+  const steel = [], wood = [], axis = [];
+  const put = (arr, geo, x, y, z, rotY = 0) => {
+    geo.rotateY(rotY); geo.translate(x, y, z);
+    const p = geo.toNonIndexed().attributes.position.array; for (let i = 0; i < p.length; i++) arr.push(p[i]); geo.dispose();
+  };
+  for (const s of Object.values(S)) {
+    if (s.kind === 'virtual' || !inBlock(s.h, s.d)) continue;
+    const y0 = Y(s.z), rot = Math.atan2(s.n[1], s.n[0]);          // arms run along n (h, d) = (x, -z)
+    if (s.kind === 'gantry') {
+      for (const o of [-11, 11]) { const [h, d] = at(s, o); put(steel, new THREE.CylinderGeometry(0.7, 0.9, s.top, 6), h, y0 + s.top / 2, -d); }
+      put(steel, new THREE.BoxGeometry(26, 1.4, 1.4), s.h, y0 + s.top - 6, -s.d, rot);
+      continue;
+    }
+    const isSteel = s.kind.startsWith('steel'), arr = isSteel ? steel : wood;
+    const r0 = isSteel ? 2.0 : 0.6, r1 = isSteel ? 0.9 : 0.42;
+    put(arr, new THREE.CylinderGeometry(r1, r0, s.top, isSteel ? 10 : 6), s.h, y0 + s.top / 2, -s.d);
+    axis.push(W(s.h, s.d, s.z), W(s.h, s.d, s.z, s.top));
+    const seen = new Set();
+    for (const [z, off] of s.att) {
+      const key = Math.round(z) + ':' + Math.sign(off) + Math.round(Math.abs(off)); if (seen.has(key)) continue; seen.add(key);
+      const susp = s.kind === 'steel_dc', zArm = z + (susp ? 5.5 : isSteel ? 0 : 0.5), len = Math.max(Math.abs(off), 1.5);
+      const mid = at(s, Math.sign(off || 1) * len / 2);
+      put(arr, new THREE.BoxGeometry(len, isSteel ? 1.1 : 0.4, isSteel ? 1.1 : 0.4), mid[0], y0 + zArm, -mid[1], rot);
+      if (susp) { const [h, d] = at(s, off); axis.push(W(h, d, s.z, zArm), W(h, d, s.z, z)); }   // suspension insulator
+    }
+  }
+  if (steel.length) g.add(meshOf(steel, steelMat, 5));
+  if (wood.length) g.add(meshOf(wood, woodMat, 5));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(axis), inkMat));
 }
 
 function buildBox() {
@@ -2464,7 +2534,7 @@ S({ part: 3, mode: 'house', html: '<p>Days before it arrives, the ground ahead o
 S({ part: 3, mode: 'house', html: '<p>Stretching opens fractures in the rock, and groundwater can drain away through them. The level in the well drops; it may go dry.</p><p>The mine operator must supply water, often from a tank, until the supply is restored or replaced.</p><p class="note">Some wells recover after mining; others do not. Over I-79, a West Virginia University study measured the water table falling by up to fifty feet above two of the longwall panels that undermined the highway (cited in Giordano, <i>Carbon Footprints</i>, 2025). Over longwall panels in 2013–18, about one water supply in seven undermined had a reported effect (PA DEP Act 54 report).</p>',
     pose: hp(84, 13, 34, 26, 3, -3), hl: ['well', 'tank'], well: true, update(p) { houseDay(lerp(-6, 2.5, smoothS(p))); } });
 S({ part: 3, mode: 'house', html: '<p>As the face passes beneath, the stretched ground pulls away from the foundation. The foundation cracks, and the porch and its steps pull away from the house.</p>',
-    pose: hp(-58, 9, 34, -16, 2, 4), hl: ['gap', 'steps', 'fcrack'], update(p) { houseDay(lerp(0, 4, smoothS(p))); } });
+    pose: hp(-58, 9, 34, -16, 2, 4), pp: hp(-72, 16, 64, -8, 3, 8), hl: ['gap', 'steps', 'fcrack'], update(p) { houseDay(lerp(0, 4, smoothS(p))); } });
 S({ part: 3, mode: 'house', html: '<p>The walls rack. Cracks step through the brick from the corners of the windows, and the chimneys lean away from the gables.</p>',
     pose: hp(70, 18, 34, 14, 12, 2), hl: ['stair', 'chim'], update(p) { houseDay(lerp(3, 9, smoothS(p))); } });
 S({ part: 3, mode: 'house', html: '<p>Inside, door frames go out of square: doors stick or will not close. Plaster cracks from the corners of doors and ceilings.</p><p class="note">Sticking doors and windows and cracked walls are among the “material damage” PA DEP lists. Owners of undermined houses in Greene County described the same: plaster still cracked and doors still sticking years after repairs (Giordano, <i>Carbon Footprints</i>, 2025).</p>',
@@ -2693,20 +2763,46 @@ const PARTS = ['The Pittsburgh seam', 'The panel beneath the land', 'The longwal
 function poseOf(i) {
   const s = stepsDef[i]; if (!s || !s.pose) return null;
   const P = s.pose(); if (!(P.p && P.t)) return null;
-  // portrait phones: the land is shown closer, the house from further back
+  // portrait phones: near land views from further back (whole-block views as on desktop, so both ends of the block show;
+  // they were 0.85x and cut off the west end), the house with a wider lens (see phoneCam)
   if (camera.aspect < 0.8) {
     const far = P.p.distanceTo(P.t) > 9000;
-    const k = s.mode === 'land' ? (far ? 0.85 : 1.5) : s.mode === 'house' ? 2.7 : 1;
+    if (s.pp) return s.pp();                                  // a framing made for portrait (house steps)
+    const k = s.mode === 'land' ? (far ? 1 : 1.5) : s.mode === 'house' ? 1.45 : 1;   // house: a wider lens on portrait (see phoneCam), so only a little further back
     if (k !== 1) P.p = P.t.clone().add(P.p.clone().sub(P.t).multiplyScalar(k));
   }
   return P;
 }
 // portrait phones: the cards sit at the bottom, so the picture is lifted into the upper part of the screen
+// (house steps: the readout sits at the top, so the picture is moved slightly down instead)
+let phoneLift = null;
 function phoneView() {
-  if (innerWidth < innerHeight) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.10, innerWidth, innerHeight);
+  const lift = innerWidth < innerHeight ? (mode === 'house' ? -0.04 : 0.10) : null;
+  phoneLift = lift;
+  if (lift !== null) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * lift, innerWidth, innerHeight);
   else camera.clearViewOffset();
 }
 addEventListener('resize', () => setTimeout(phoneView, 0)); phoneView();
+// portrait phones, house steps (1 Dec 2026): the 30° lens shows only a sliver of the house on a narrow screen, and backing the
+// camera off 2.7x put trees between it and the house. Instead: a wider lens (62°), the camera only 1.45x further back, and the
+// near plane pushed out to ~45% of the distance so trees in front of the camera are cut away.
+let phoneCamOn = false;
+function phoneCam() {
+  const want = innerWidth < innerHeight && mode === 'house';
+  if (innerWidth < innerHeight && mode !== 'house' && phoneLift !== 0.10) phoneView();
+  if (want) {
+    // centre the picture in the free band between the readout (top) and this step's card (bottom)
+    const cd = stepsDef[curI] && stepsDef[curI].el.querySelector('.card'), ro = document.getElementById('readout');
+    const top = ro && !ro.hidden ? ro.getBoundingClientRect().bottom : innerHeight * 0.08;
+    const bot = cd ? Math.min(innerHeight, cd.getBoundingClientRect().top) : innerHeight * 0.75;
+    const goal = Math.max(-0.05, Math.min(0.2, 0.5 - (top + bot) / 2 / innerHeight));
+    const lift = phoneLift === null ? goal : phoneLift + (goal - phoneLift) * 0.12;
+    if (phoneLift === null || Math.abs(lift - phoneLift) > 0.001) { phoneLift = lift; camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * lift, innerWidth, innerHeight); }
+    const nr = Math.max(20, 0.45 * camera.position.distanceTo(controls.target));
+    if (!phoneCamOn || Math.abs(camera.near - nr) > 0.5) { camera.fov = 62; camera.near = nr; camera.updateProjectionMatrix(); }
+    phoneCamOn = true;
+  } else if (phoneCamOn) { camera.fov = 30; camera.near = 20; camera.updateProjectionMatrix(); phoneCamOn = false; }
+}
 function storyFrame(now) {
   const dt = lastF ? Math.min(0.1, (now - lastF) / 1000) : 0; lastF = now;
   const probe = scrollY + innerHeight / 2;
@@ -2765,7 +2861,7 @@ function storyFrame(now) {
   }
   if (!camP || dim > 0.97) { camP = P.p.clone(); camT = P.t.clone(); }
   else { const k = 1 - Math.exp(-dt * 4.5); camP.lerp(P.p, k); camT.lerp(P.t, k); }
-  camera.position.copy(camP); controls.target.copy(camT); camera.lookAt(camT);
+  camera.position.copy(camP); controls.target.copy(camT); camera.lookAt(camT); phoneCam();
   for (const m of houseLineMats) m.resolution.set(innerWidth, innerHeight);
 }
 function explore(where) {
@@ -2778,7 +2874,7 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; } };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef };
 
 for (const m_ of [treeMat, wallBMat, roofBMat]) xray(m_, 0, 'land' + m_.id);
 
