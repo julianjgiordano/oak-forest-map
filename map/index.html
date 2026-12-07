@@ -226,8 +226,8 @@ const GR={
  C:{n:'CONSOL / Core & affiliates',c:'#0072B2',ac:'29,019'},
  I:{n:'Iron Senergy & predecessors',c:'#D55E00',ac:'16,278'},
  O:{n:'Other coal companies',c:'#B79AAE',ac:'6,533'},
- G:{n:'Pennsylvania Game Commission',c:'#8fbf86',ac:'16,145'},
- GC:{n:'Pennsylvania Game Commission',c:'#8fbf86',ac:''},   // 1,858 ac acquired from coal companies: same colour since 6 Dec 2026; said in the parcel text
+ G:{n:'Pennsylvania Game Commission',c:'#ffffff',ac:''},   // 6 Dec 2026 (evening): game lands are not coloured on this map; a story graphic will show them and the coal-to-game-land transfers
+ GC:{n:'Pennsylvania Game Commission',c:'#ffffff',ac:''},
  N:{n:'All other owners',c:'#ffffff',ac:''}};
 const GROUP_PHRASE={I:'a predecessor of Iron Senergy',C:'part of the CONSOL / Core group',O:'a coal company'};
 // CPI-U annual averages (BLS series CUUR0000SA0); 2026 = Jan–Oct average
@@ -331,7 +331,7 @@ function landUse(u){
 }
 
 // ---------- map ----------
-let style='streets',mode='today',sel=null,hov=null,P=null,byPid={},layersOn={permits:true,panels:true,minedout:false,game:true};  // 6 Dec 2026: permits and panels on at start; game lands always shown
+let style='streets',mode='today',sel=null,hov=null,P=null,byPid={},layersOn={permits:true,panels:true,minedout:false};  // 6 Dec 2026: permits and panels on at start
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map=new maplibregl.Map({container:'map',style:STY.streets,bounds:COUNTY,fitBoundsOptions:{padding:20},maxZoom:19.5,minZoom:7,attributionControl:{compact:true}});
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
@@ -343,7 +343,7 @@ map.addControl(new OakBtn(),'top-right');
 
 const DATA={};
 const load=n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' '+r.status);return r.json()});
-const ready=Promise.all(['parcels','mines','panels','minedout','village_outline','county_outline','places'].map(n=>load(n).then(d=>DATA[n]=d))).then(()=>{
+const ready=Promise.all(['parcels','mines','panels','minedout','county_outline','places'].map(n=>load(n).then(d=>DATA[n]=d))).then(()=>{
  P=DATA.parcels;P.features.forEach(f=>byPid[f.properties.i]=f);
  DATA.mines.features.forEach(f=>f.properties.kind=/permit/i.test(f.properties.source)?'permit':'legacy');
  DATA.mineLabels={type:'FeatureCollection',features:DATA.mines.features.map(f=>({type:'Feature',properties:{label:f.properties.label.replace(/ Mine$/,''),status:f.properties.status,kind:f.properties.kind},geometry:{type:'Point',coordinates:labelPoint(f.geometry)}}))};
@@ -361,9 +361,9 @@ function labelPoint(g){ // centroid of the largest outer ring (good enough for m
 function bboxOf(g){let b=[180,90,-180,-90];const w=c=>typeof c[0]==='number'?(b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])]):c.forEach(w);w(g.coordinates);return [[b[0],b[1]],[b[2],b[3]]]}
 
 function hatch(){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.strokeStyle='rgba(90,90,90,0.8)';x.lineWidth=1.2;x.beginPath();x.moveTo(-2,2);x.lineTo(2,-2);x.moveTo(0,8);x.lineTo(8,0);x.moveTo(6,10);x.lineTo(10,6);x.stroke();return x.getImageData(0,0,8,8)}
-function todayColor(){const g=layersOn.game;return ['match',['get','g'],'I',GR.I.c,'C',GR.C.c,'O',GR.O.c,'G',g?GR.G.c:'#ffffff','GC',g?GR.GC.c:'#ffffff','#ffffff']}
-function todayOpacity(){const sat=style==='sat',g=layersOn.game;
- const base=['match',['get','g'],'I',sat?0.7:0.85,'C',sat?0.7:0.85,'O',sat?0.7:0.85,'G',g?(sat?0.55:0.7):0,'GC',g?(sat?0.65:0.8):0,0];
+function todayColor(){return ['match',['get','g'],'I',GR.I.c,'C',GR.C.c,'O',GR.O.c,'#ffffff']}
+function todayOpacity(){const sat=style==='sat';
+ const base=['match',['get','g'],'I',sat?0.7:0.85,'C',sat?0.7:0.85,'O',sat?0.7:0.85,0];
  const e=['case',['boolean',['feature-state','hover'],false],['max',base,0.35],base];
  return ['interpolate',['linear'],['zoom'],12,e,16,['*',e,0.62]]}
 const AS=['coalesce',['feature-state','a'],''];
@@ -405,15 +405,13 @@ function addLayers(){
  map.addLayer({id:'legacy-line',type:'line',source:'mines',filter:['==',['get','kind'],'legacy'],paint:{'line-color':sat?'#ddd':'#666','line-width':1,'line-dasharray':[1,1.5]}});
  map.addSource('county',{type:'geojson',data:DATA.county_outline});
  map.addLayer({id:'county',type:'line',source:'county',paint:{'line-color':sat?'#fff':'#444','line-width':1.6,'line-opacity':0.8}});
- map.addSource('village',{type:'geojson',data:DATA.village_outline});
- map.addLayer({id:'village',type:'line',source:'village',paint:{'line-color':sat?'#fff':'#111','line-width':['interpolate',['linear'],['zoom'],10,1,15,2.4],'line-dasharray':[2,1]}});
  map.addLayer({id:'sel',type:'line',source:'parcels',filter:['==',['get','i'],sel||'__none__'],paint:{'line-color':sat?'#ffffff':'#111','line-width':3.2}});
  map.addSource('minelab',{type:'geojson',data:DATA.mineLabels});
  map.addLayer({id:'mine-lab',type:'symbol',source:'minelab',layout:{'text-field':['get','label'],'text-size':['interpolate',['linear'],['zoom'],8,10.5,12,13],'text-font':FONT,'text-allow-overlap':false},
   paint:{'text-color':sat?'#FFD84D':['match',['get','kind'],'legacy','#555','#222'],'text-halo-color':sat?'rgba(0,0,0,.7)':'rgba(255,255,255,.9)','text-halo-width':1.5}});
  map.addSource('places',{type:'geojson',data:DATA.places});
- map.addLayer({id:'places-dot',type:'circle',source:'places',paint:{'circle-radius':4,'circle-color':'#111','circle-stroke-color':'#fff','circle-stroke-width':1.5}});
- map.addLayer({id:'places-lab',type:'symbol',source:'places',layout:{'text-field':['get','name'],'text-size':13,'text-font':FONT,'text-offset':[0,-1.1],'text-anchor':'bottom'},paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':1.6}});
+ map.addLayer({id:'places-dot',type:'circle',source:'places',filter:['!=',['get','name'],'Oak Forest'],paint:{'circle-radius':4,'circle-color':'#111','circle-stroke-color':'#fff','circle-stroke-width':1.5}});
+ map.addLayer({id:'places-lab',type:'symbol',source:'places',filter:['!=',['get','name'],'Oak Forest'],layout:{'text-field':['get','name'],'text-size':13,'text-font':FONT,'text-offset':[0,-1.1],'text-anchor':'bottom'},paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':1.6}});
  applyLayers();
 }
 map.on('style.load',()=>ready.then(addLayers));
@@ -424,9 +422,9 @@ seg('basemap','s',s=>{if(s===style)return;style=s;hov=null;map.setStyle(STY[s],{
 document.querySelectorAll('#layers input').forEach(i=>i.onchange=()=>{layersOn[i.dataset.l]=i.checked;applyLayers();legend()});
 function legend(){
  const L=document.getElementById('legend');const sw=k=>`<i class="sw" style="background:${GR[k].c}"></i>`;
- const rows=['C','I','O','G','N'];
+ const rows=['C','I','O','N'];
  L.innerHTML=rows.map(k=>`<div class="r">${sw(k)}${esc(GR[k].n)}${GR[k].ac&&mode==='today'?`<em>${GR[k].ac} ac</em>`:''}</div>`).join('')
-  +(mode==='today'?`<div class="r" style="color:var(--muted);font-size:11.5px"><i class="lk" style="border-top:2px dashed #111;height:0;width:15px"></i>Oak Forest village</div>`:'');
+  ;
 }
 legend();
 
@@ -514,7 +512,7 @@ async function select(pid,fly){
  let h=`<button class="linkbtn back">← Back</button><h2 tabindex="-1">${head}</h2>`;
  if(coal)h+=`<div class="rec">Recorded owner: ${nameHTML(p.o)}</div>`;
  const tg=TAG[p.g];
- if(tg)h+=`<span class="tag" style="background:${p.g==='G'?'#4f8a47':GR[p.g].c}">${esc(tg)}${coal?' · '+esc(GR[p.g].n):''}</span>`;
+ if(tg)h+=`<span class="tag" style="background:${p.g==='G'||p.g==='GC'?'#4f8a47':GR[p.g].c}">${esc(tg)}${coal?' · '+esc(GR[p.g].n):''}</span>`;
  if(vill)h+=` <span class="tag" style="background:#555">Oak Forest village</span>`;
  h+=`<div class="summary">${summary(pid,p,det,R)}</div>`;
  const ml=miningLine(det);if(ml.length)h+=`<div class="beneath"><b>Beneath this parcel</b><ul>${ml.map(x=>`<li>${x}.</li>`).join('')}</ul></div>`;
