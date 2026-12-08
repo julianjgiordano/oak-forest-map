@@ -9,6 +9,7 @@ Every change is a commit on GitHub (Commits tab). To see or restore an earlier v
 - About page: the property-map paragraph describes the current map; sources list the county parcel layer and the address search; the privacy paragraph says the search keeps the county's property addresses (parcel number only).
 - Map (later on 7 Dec): parcel shapes relinked to the records more completely (27 coal-company records, 1,183 listed acres, that showed blank now have their shape; e.g. parcel 116848); parcels no longer simplified one by one (that opened hairline gaps between neighbours, mostly in Waynesburg; parcels.json 2.1 MB gzipped instead of 2.0); no edge smoothing on the parcel fill, which drew light seams where two coloured parcels meet.
 - Coal purchases preview page (drafts only): permit-area share on the county's parcel map (23.8 percent, 8.7 percent in the rest of the county; was 23.9 and 8.8).
+- Panel 75 in 3D and the story: each house now links to its parcel on the county's parcel map (on the old shapes, about 20 m off, 20 of 54 buildings pointed to the neighbouring lot). The village parcel download (data/oak_forest_parcels.geojson), which Through Time also draws, now has the county's shapes (same 78 parcels and fields).
 - About page, "Above the mines": recomputed on the county's parcel map: about a quarter of the surface (23 percent; 23.4 percent by listed acreage, 24.5 percent by drawn area), against 14 percent of the county.
 
 ## Draft (7 Dec 2026, not yet published): Owners / Mines / Both
