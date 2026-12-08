@@ -472,7 +472,7 @@ function addLayers(){
  map.addSource('minedout',{type:'geojson',data:DATA.minedout});
  map.addLayer({id:'minedout',type:'fill',source:'minedout',paint:{'fill-pattern':'hatch','fill-opacity':sat?0.7:0.45}},before);
  map.addSource('parcels',{type:'geojson',data:P,promoteId:'i',tolerance:0.2});
- map.addLayer({id:'fill',type:'fill',source:'parcels',paint:{'fill-color':todayColor(),'fill-opacity':todayOpacity()}},before);
+ map.addLayer({id:'fill',type:'fill',source:'parcels',paint:{'fill-color':todayColor(),'fill-opacity':todayOpacity(),'fill-antialias':false}},before);  // no edge smoothing: it drew light seams where two coloured parcels meet (7 Dec)
  map.addLayer({id:'line',type:'line',source:'parcels',minzoom:12,paint:{'line-color':sat?'rgba(255,255,255,.6)':['match',['get','g'],'I','#8a3a00','C','#00466e','O','#7a5f72','#777'],'line-opacity':['interpolate',['linear'],['zoom'],12,0,13.5,0.5,16,0.8],'line-width':['interpolate',['linear'],['zoom'],13,0.3,17,1]}},before);
  map.addSource('panels',{type:'geojson',data:DATA.panels});
  const DEC=['step',['coalesce',['get','YEAR_COMPLETED'],0],'#ffffff',1,'#d8d4cc',1990,'#b5b0a6',2000,'#8f8a80',2010,'#68645c',2020,'#3f3c37'];
