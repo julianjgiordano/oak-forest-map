@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.7 (8 Dec 2026, live as main 794fc2e)
+- Published from this branch: everything in the four entries below (v5.8, v5.7, the county parcel lines and address search, Surface / Mines / Both), except the coal-purchases preview page. Still drafts only: the coal-purchases preview page and the vanished buildings in Through Time.
+
 ## Draft (8 Dec 2026, not yet published): dataset v5.8
 - About page: 2,360 parcels have had a coal-company owner in their recorded history (was 2,359). A full re-read of the county's records on 8 December found 143 records whose sales history the first collection had missed; adding them changes no acreage total.
 
