@@ -80,7 +80,7 @@
     <section id="map">
       <h2><span class="k">Property map</span>Who owns Greene County?</h2>
       <p><a class="lnk" href="../map/">Open the property map →</a></p>
-      <p>The property map covers every parcel in Greene County (29,117 mapped parcels). Land owned by coal companies is coloured by company group (CONSOL / Core and affiliates; Iron Senergy and predecessors; other coal companies), and Pennsylvania Game Commission land is shown in green, darker where the Commission acquired it directly from a coal company. Switches add the permit areas of underground mines, longwall panels and older mined-out areas (Pennsylvania DEP). "Coal purchases over time" colours parcels in year by year as the county's sales records show coal companies buying them. Clicking a parcel gives a short summary of who bought it, when, from whom and for how much, then every recorded sale. Outside Oak Forest, sales come from the county's online records, which mostly begin in the 1980s; the seller shown is the previous buyer in the record, and prices are shown as recorded, with 2026-dollar equivalents from the Consumer Price Index (CPI-U). The county-wide method and figures are described below under "Coal-company land across the county".</p>
+      <p>The property map covers every parcel in Greene County (29,143 parcel shapes, from the county's own parcel map). Land owned by coal companies is coloured by company group (CONSOL / Core and affiliates; Iron Senergy and predecessors; other coal companies); all other land is left clear. A switch at the bottom of the map shows the surface owners, the mines beneath them (permit areas of underground mines, longwall panels shaded by the decade they were finished, and older mined-out areas, from the Pennsylvania DEP), or both together; in the Mines view, clicking a longwall panel or a mine's area describes the mine. A search box on the map finds an address, an owner or a parcel number. Clicking a parcel gives a short summary of who bought it, when, from whom and for how much, then every recorded sale. Outside Oak Forest, sales come from the county's online records, which mostly begin in the 1980s; the seller shown is the previous buyer in the record, and prices are shown as recorded, with 2026-dollar equivalents from the Consumer Price Index (CPI-U). The county-wide method and figures are described below under "Coal-company land across the county".</p>
       <p>For the village of Oak Forest, the map draws on deeds read at the Recorder of Deeds. Coal companies own 26 of the 31 parcels, covering 255 of the village's 474 listed acres (54 percent). They first bought village land in three waves: 1998–2003, 2007–2011 and 2016–2021; nine parcels were first bought in 2017 alone. Two parcels were bought by a coal company and later sold back to private owners.</p>
 
       <h3>Sources</h3>
@@ -89,7 +89,8 @@
         <tbody>
           <tr><td>Deeds at the Greene County Recorder of Deeds, Waynesburg, read in person and transcribed by the author</td><td>Chains of title: deed book and page, date, grantee, consideration, and notes on each deed</td><td>31 village parcels; 137 deed entries dated 1898–2022</td></tr>
           <tr><td>Greene County assessment database, via Vision Government Solutions (<a href="https://gis.vgsi.com/GreenecountyPA/Search.aspx" target="_blank" rel="noopener">gis.vgsi.com</a>)</td><td>Tax ID, listed acreage, owner of record; basis of the coal-company classification</td><td>Accessed 17–18 November 2026</td></tr>
-          <tr><td>Pennsylvania Department of Environmental Protection, PA_Parcels map service</td><td>Parcel boundaries, for drawing only</td><td>Layer carries no publication date</td></tr>
+          <tr><td>Greene County parcel map: the county's Vision Government Solutions parcel layer ("Parcel Boundaries"), the one behind its online parcel viewer</td><td>Parcel boundaries on the map, linked to the assessment records by parcel number</td><td>Downloaded 7 December 2026</td></tr>
+          <tr><td>Mapbox Geocoding; property-location addresses in the Greene County assessment records</td><td>Address search: Mapbox places the pin for a typed address; if the county's records list that house number and street on a parcel, that parcel opens</td><td>Typed text is sent to Mapbox and not stored; the county lists street addresses mainly in the boroughs</td></tr>
           <tr><td>Greene County assessment database: online sales histories</td><td>Recorded sales of each parcel (date, buyer, price, deed book and page) for parcels outside the village</td><td>Mostly 1980s to 2026; accessed 17–18 November 2026</td></tr>
           <tr><td>Pennsylvania DEP, District Mining Operations map services</td><td>Underground mine permit boundaries, longwall panels, mined-out areas</td><td>Downloaded 22 November 2026</td></tr>
           <tr><td>U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers (CPI-U), annual averages</td><td>2026-dollar equivalents of past prices (general inflation, not local land prices)</td><td>1913–2025; 2026 = January–October average</td></tr>
@@ -122,7 +123,7 @@
         <li><b>Prices.</b> Where a deed or the county shows $0 or a nominal sum, the consideration was calculated from the realty transfer tax recorded on the deed (state and local tax are each 1 percent of the price). Nominal sums that remain ($1, $10) reflect mergers, conveyances within a family, or "other good and valuable consideration," and are marked "nominal." A deed covering land in several townships states one price for all of it.</li>
         <li><b>Depth.</b> Every chain is partial. Nearly all could be traced further back, and a chain is treated as complete only where it reaches the founding of the village; none yet does. Dates are given as recorded; where execution and recording differ, both are noted.</li>
         <li><b>Notes on deeds</b> (on tax sales, wills and estates, corporate mergers and name changes, and the rights reserved to coal companies) are shown with the deed they concern. In one 1999 sale back to a family, the coal company kept the coal, oil and gas, the right to let the surface subside, a pipeline easement for coal-bed methane, and a right of entry until reclamation was complete.</li>
-        <li><b>No street addresses</b> are used: several are shared by more than one parcel, and some parcels have none.</li>
+        <li><b>No street addresses</b> are used in the deed histories: several are shared by more than one parcel, and some parcels have none.</li>
       </ul>
 
       <h3>Limits</h3>
@@ -139,25 +140,25 @@
     <section id="county">
       <h2><span class="k">Greene County</span>Coal-company land across the county</h2>
       <p>The village is one case of a wider pattern. To measure it, I classified every owner in the county's assessment records, current and past, with the same rules used for the village (above), and summed the acreage.</p>
-      <p>As of 17–18 November 2026, companies whose principal business is coal held <b>51,829.9 acres</b> of surface land in Greene County, about 81 square miles: <b>14.2 percent</b> of the county's listed surface acreage, or 14.1 percent of its land area as measured by the U.S. Census Bureau. Iron Senergy, the operator of the Cumberland Mine, and its predecessors held 16,277.8 acres (4.4 percent of the county's land). In all, 2,359 parcels have had a coal-company owner at some point in their recorded history.</p>
+      <p>As of 17–18 November 2026, companies whose principal business is coal held <b>51,920.3 acres</b> of surface land in Greene County, about 81 square miles: <b>14.2 percent</b> of the county's listed surface acreage, or 14.1 percent of its land area as measured by the U.S. Census Bureau. Iron Senergy, the operator of the Cumberland Mine, and its predecessors held 16,368.2 acres (4.4 percent of the county's land). In all, 2,360 parcels have had a coal-company owner at some point in their recorded history.</p>
       <table>
         <thead><tr><th>Surface land, by owner</th><th>Records</th><th>Acres</th><th>Share of surface</th></tr></thead>
         <tbody>
-          <tr><td>Iron Senergy and predecessors</td><td>446</td><td>16,277.8</td><td>4.5%</td></tr>
+          <tr><td>Iron Senergy and predecessors</td><td>446</td><td>16,368.2</td><td>4.5%</td></tr>
           <tr><td>Other coal companies</td><td>862</td><td>35,033.9</td><td>9.6%</td></tr>
           <tr><td>Duquesne Light (Warwick Mine)</td><td>34</td><td>518.2</td><td>0.1%</td></tr>
-          <tr><td><b>All coal companies</b></td><td><b>1,342</b></td><td><b>51,829.9</b></td><td><b>14.2%</b></td></tr>
+          <tr><td><b>All coal companies</b></td><td><b>1,342</b></td><td><b>51,920.3</b></td><td><b>14.2%</b></td></tr>
           <tr><td>Gas companies</td><td>240</td><td>5,737.8</td><td>1.6%</td></tr>
           <tr><td>Utilities</td><td>68</td><td>1,040.1</td><td>0.3%</td></tr>
           <tr><td>All other owners</td><td>29,942</td><td>306,211.5</td><td>83.9%</td></tr>
-          <tr><td><b>Total</b></td><td><b>31,592</b></td><td><b>364,819.3</b></td><td><b>100%</b></td></tr>
+          <tr><td><b>Total</b></td><td><b>31,592</b></td><td><b>364,909.8</b></td><td><b>100%</b></td></tr>
         </tbody>
       </table>
       <p class="note">"Iron Senergy and predecessors" are the companies in the ownership chain of the Cumberland and Emerald mines (U.S. Steel Mining, Cyprus, RAG, Foundation, Alpha, Contura, Iron Senergy and their land companies). "Other coal companies" include CONSOL and its affiliates, Mepco and the Laurita family companies, and other producers. Duquesne Light, an electric utility, is kept apart because this land belonged to its captive Warwick Mine (1931–1997).</p>
       <p>Severed coal rights are a separate estate and are reported separately. The county assesses 772 coal-rights records covering 42,745 acres; coal companies hold 30,574 of those acres (72 percent). Older severances often do not appear as separate records, so this is a floor.</p>
       <h3>Above the mines</h3>
-      <p>Coal-company land is concentrated over the coal that is being mined. Above the longwall panels of the five operating underground mines (Bailey, Cumberland, Enlow Fork, Harvey and Marshall County), coal companies own <b>about a quarter of the surface (24 percent)</b>, against 14 percent of the county as a whole: about 1.7 times their share of the county.</p>
-      <p class="note">Longwall panels (completed, active and projected) from the Pennsylvania DEP's District Mining Operations layers, downloaded 22 November 2026. The share counts the listed acreage of the county surface records whose parcel lies above the panels (24.0 percent); measured by drawn parcel area it is 24.6 percent. Both are compared with the county's 14.1 percent.</p>
+      <p>Coal-company land is concentrated over the coal that is being mined. Above the longwall panels of the five operating underground mines (Bailey, Cumberland, Enlow Fork, Harvey and Marshall County), coal companies own <b>about a quarter of the surface (25 percent)</b>, against 14 percent of the county as a whole: about 1.7 times their share of the county.</p>
+      <p class="note">Longwall panels (completed, active and projected) from the Pennsylvania DEP's District Mining Operations layers, downloaded 22 November 2026. The share counts each county surface record's listed acreage in proportion to how much of its parcel lies above the panels (24.9 percent); measured by drawn parcel area, on Greene County's own parcel map, it is 24.5 percent. Both are compared with the county's 14 percent.</p>
 
       <h3>Sources</h3>
       <ul>
@@ -198,7 +199,7 @@
       <p>Two patterns recur. Land companies often outlive or separate from the coal producers that bought the land (CNX Land, Liberty Land), so they are classified by how and why the land was acquired. Conversely, a coal-related purpose does not make a cleanup body, a utility or a contractor a coal company.</p>
 
       <h3>Checking the acreage</h3>
-      <p>The totals sum the acreage the county lists for each record. As a check, the drawn parcel shapes were measured in QGIS in several ways (shapes summed; overlaps merged; plus listed acres of records with no shape). The methods agree within about 2 percent for all coal companies and 3.5 percent for Iron Senergy: coal companies own 14.1 to 14.4 percent of the county's land, Iron Senergy and its predecessors 4.4 to 4.6 percent. The differences come from record-keeping (shapes attached to the wrong record, records with no shape, shapes drawn before a parcel was divided), not from measurement. Listed acreage is used for all totals because the classification rests on those same records. The listed surface acreage (364,819 acres) falls about 3,800 acres short of the county's Census land area (368,595 acres), mostly roads, rivers and parcels with no listed acreage; shares of the county's land use the Census figure.</p>
+      <p>The totals sum the acreage the county lists for each record. As a check, the drawn parcel shapes, from Greene County's own parcel map, were measured in several ways (shapes summed; overlaps merged; plus listed acres of records whose land is not drawn). The methods agree within about half a percent for all coal companies and 1 percent for Iron Senergy: coal companies own 14.1 percent of the county's land by every method, Iron Senergy and its predecessors 4.4 to 4.5 percent. The differences come from record-keeping (shapes attached to the wrong record, records with no shape, shapes drawn before a parcel was divided), not from measurement. Listed acreage is used for all totals because the classification rests on those same records. The listed surface acreage (364,910 acres) falls about 3,700 acres short of the county's Census land area (368,595 acres), mostly roads, rivers and parcels with no listed acreage; shares of the county's land use the Census figure.</p>
 
       <h3>Limits</h3>
       <ul>
@@ -296,7 +297,7 @@
 
     <section id="corrections">
       <h2><span class="k">Names and corrections</span>Names, privacy and corrections</h2>
-      <p>Owners' names come from public deed and tax records and are shown as recorded. No street or mailing addresses are shown, and the 3D model names no one. Companies and public bodies are always named. People named on the maps, or their families, can ask for a correction or for a name to be withheld by emailing <a href="mailto:julian.giordano1@gmail.com">julian.giordano1@gmail.com</a>. A withheld name is shown as "Private owner"; the parcel and its record stay. Earlier versions of the site remain in its public version history on GitHub.</p>
+      <p>Owners' names come from public deed and tax records and are shown as recorded. No street or mailing addresses are shown, and the 3D model names no one. For the map's address search, the site keeps the property addresses the county itself publishes (for example "136 E High St"), with the parcel number only; mailing addresses are never kept, and what you type in the search is sent to Mapbox and not stored. Companies and public bodies are always named. People named on the maps, or their families, can ask for a correction or for a name to be withheld by emailing <a href="mailto:julian.giordano1@gmail.com">julian.giordano1@gmail.com</a>. A withheld name is shown as "Private owner"; the parcel and its record stay. Earlier versions of the site remain in its public version history on GitHub.</p>
     </section>
   </article>
 </div>
