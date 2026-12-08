@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (8 Dec 2026, not yet published): dataset v5.7 and the share above the mines
+- County totals (About page, map lede and legend, coal-purchases preview): two county accounts that share a tax number with another account turned out to be separate half interests in one farm (a 2008 deed for 190 acres in Center and Jackson townships), so both are now counted. Coal companies: 51,920.3 acres (was 51,829.9); Iron Senergy and predecessors 16,368.2 (was 16,277.8). Still 14.2 percent of listed acreage and 14.1 percent of the county's land.
+- About page, "Above the mines": the listed-acreage share now counts each record in proportion to how much of its parcel lies above the panels, instead of placing the whole record by one point: about a quarter of the surface (25 percent; 24.9 percent by listed acreage, 24.5 percent by drawn area; was 23.4 and 24.5).
+- About page, method: the acreage check is described on the county's own parcel map (14.1 percent by every method; it still quoted the range from the earlier state parcel layer).
+
 ## Draft (7 Dec 2026, not yet published): the county's own parcel lines, address search, mines you can click
 - Map: parcel shapes now come from Greene County's own parcel map (the county's Vision Government Solutions parcel layer, downloaded 7 Dec), linked to the assessment records by parcel number. The Pennsylvania DEP shapes used before sat about 20 m (65 ft) south-west of the streets across the county (NAD27 coordinates labelled as NAD83) and had sliver gaps and slanted lines; the county's lines follow the streets. Coordinates kept to 6 decimals, simplified by 0.5 ft (29,143 shapes). The mining facts in each parcel's panel were recomputed on the new shapes.
 - Map, address search: the county's published property addresses are matched first (data/addresses.json: house number and street with the parcel number only; no mailing addresses). The pin stays where Mapbox puts the address; the parcel the county's records give that address opens even if the pin falls outside it; otherwise the parcel under the pin, or the nearest, with a second about-as-close parcel dashed. Example: "136 East High Street" opens parcel 31126.
