@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (8 Dec 2026, not yet published): dataset v5.8
+- About page: 2,360 parcels have had a coal-company owner in their recorded history (was 2,359). A full re-read of the county's records on 8 December found 143 records whose sales history the first collection had missed; adding them changes no acreage total.
+
 ## Draft (8 Dec 2026, not yet published): dataset v5.7 and the share above the mines
 - County totals (About page, map lede and legend, coal-purchases preview): two county accounts that share a tax number with another account turned out to be separate half interests in one farm (a 2008 deed for 190 acres in Center and Jackson townships), so both are now counted. Coal companies: 51,920.3 acres (was 51,829.9); Iron Senergy and predecessors 16,368.2 (was 16,277.8). Still 14.2 percent of listed acreage and 14.1 percent of the county's land.
 - About page, "Above the mines": the listed-acreage share now counts each record in proportion to how much of its parcel lies above the panels, instead of placing the whole record by one point: about a quarter of the surface (25 percent; 24.9 percent by listed acreage, 24.5 percent by drawn area; was 23.4 and 24.5).
