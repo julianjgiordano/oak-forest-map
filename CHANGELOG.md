@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (8 Dec 2026, not yet published): story graphics preview
+- New unlinked preview page graphics/static/: five static graphics for the story, in one style (three headline numbers, a highlighted sentence, thin bars on one scale): about one acre in seven owned by coal companies (51,920 acres, 14.1 percent); the ten largest owners (CONSOL / Core 29,019 acres, Iron Senergy 16,368, the Game Commission 16,144; private individuals not named); Game Commission land that came straight from coal companies (1,858 of 16,144 acres, 2003–2018); the share above the operating mines (24.9 percent above their panels, 24.1 inside their permit areas, 8.8 elsewhere); land bought before the coal beneath was mined (565 of 764 parcels, 74 percent; median two years ahead). Dataset v5.8. Not linked from any page.
+- Coal purchases preview page (drafts only): rest of the county 8.8 percent (was 8.7, a 7 December value; v5.7 by listed acreage).
+
 ## v2.7 (8 Dec 2026, live as main 794fc2e)
 - Published from this branch: everything in the four entries below (v5.8, v5.7, the county parcel lines and address search, Surface / Mines / Both), except the coal-purchases preview page. Still drafts only: the coal-purchases preview page and the vanished buildings in Through Time.
 
