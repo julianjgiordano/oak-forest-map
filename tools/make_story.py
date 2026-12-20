@@ -6,6 +6,10 @@ s = open(os.path.join(W, 'beneath', 'index.html')).read()
 def R(a, b, cnt=1):
     global s
     assert s.count(a) == cnt, (s.count(a), a[:80]); s = s.replace(a, b)
+# The story stays out of search engines while it is unlinked (since 24 Nov). If Panel 75's page already
+# carries a noindex tag (on `drafts` until publication), that one is inherited; otherwise add one (20 Dec 2026).
+if 'name="robots"' not in s:
+    R('<meta http-equiv="Content-Security-Policy"', '<meta name="robots" content="noindex">\n<meta http-equiv="Content-Security-Policy"')
 R('"three": "./vendor/three.module.min.js"', '"three": "../beneath/vendor/three.module.min.js"')
 for f in ['OrbitControls.js', 'CSS2DRenderer.js', 'lines/Line2.js', 'lines/LineGeometry.js', 'lines/LineMaterial.js']:
     R(f"from './vendor/{f}'", f"from '../beneath/vendor/{f}'")

@@ -15,7 +15,7 @@ A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for
 
 **Branches.** `main` is the live site (protected; Pages builds from it). `drafts` holds unpublished work and is public too. Work goes to `drafts` first; publishing copies chosen files from `drafts` to `main` (never a merge), because `drafts` can hold parts that are not ready.
 
-**Every page** has, in its `<head>`, the `noindex` robots tag, then the Content-Security-Policy tag, then `<script src="…/assets/gate.js">` (the password screen). Until publication the site is not to be findable; the page check fails if a page has one of noindex and the password screen without the other. A new page needs both, and any new outside service must be added to the CSP.
+**Every page** has, in its `<head>`, the `noindex` robots tag, then the Content-Security-Policy tag, then `<script src="…/assets/gate.js">` (the password screen). Until publication the site is not to be findable; on publication day noindex and the password screen come off together (the page check fails on a page with noindex but no password screen). The live site has no noindex yet (Julian, 20 Dec 2026). A new page needs both, and any new outside service must be added to the CSP.
 
 **Generated files.**
 - `story/index.html` is generated: edit `tools/story_parts/` (and `beneath/index.html`, whose head and scene it reuses), then run `python3 tools/make_story.py .`. Never edit the story page by hand.
