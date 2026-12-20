@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.8.2 (20 Dec 2026): two small map fixes (Julian: "Please go ahead with publishing the red pin and lighter 2020s panels to the live site.")
+- map/index.html: the address-search pin is a 30 × 40 px red pin with a white edge and centre dot (was a small dark teardrop); the 2020s longwall-panel shade is #4f4b45 (was #3f3c37) in the map and the legend.
+
 ## v2.8.1 (20 Dec 2026): password screen easier on phones (Julian: "you can push the phone friendly password screen to the live site")
 - "Show password" box; no autocapitalize, autocorrect or autofill; a wrong try keeps what was typed; a second try with phone keyboard changes undone (curly quotes, long dashes, ellipsis, non-breaking and trailing spaces, Unicode form). Same password and hash.
 
