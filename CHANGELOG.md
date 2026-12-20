@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): no more OpenFreeMap at run time
+- Story opening map: state lines, state names and the nine city names now come from story/data/region.json (60 KB; made by tools/make_story_region.py from Natural Earth state lines and label points and the place points in the site's stored base map tiles), and label fonts from assets/basemap/fonts/, instead of OpenFreeMap's live planet tiles. "Washington" is now Washington, Pa. only (the old name filter could also label Washington, D.C.). Story rebuilt.
+- map/, through-time/, graphics/coal-purchases/: the OpenFreeMap fallback (used only if the site's own stored base map failed to load) removed.
+- tiles.openfreemap.org removed from every page's Content-Security-Policy; the page check now fails if a page links to it; the weekly services check no longer tests OpenFreeMap.
+
 ## Draft (20 Dec 2026, not yet published): tiles test page, lighter (Julian: "Sounds good!")
 - map/tiles.html loads the parcel list (data/parcel_index.json, 0.65 MB compressed) only when it is needed: a search, an address, a link to a parcel or a "same deed" link. Clicking a parcel on the map uses the tile's own fields. First view about 1.1 MB in all, against about 2.3 MB for map/.
 - Parcel tiles rebuilt with half the coordinate detail at zooms 7-14 (tippecanoe -D11; zoom 15 unchanged): about 10% smaller at the county view, no visible difference.

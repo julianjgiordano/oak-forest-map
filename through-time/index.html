@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow"><!-- Until publication: keeps the site out of search engines. Remove together with the password-screen script (README, "Publication day"). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' data: blob: https://tiles.openfreemap.org https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' data: blob: https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <script src="../assets/gate.js"></script>
 <title>Oak Forest Through Time</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -121,7 +121,7 @@ const AOI=[-80.2500,39.8370,-80.2295,39.8475];
 const VIEW=[[-80.2465,39.8395],[-80.2330,39.8450]];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // base map: self-hosted snapshot of OpenFreeMap positron (assets/basemap, 1 Dec 2026); OpenFreeMap itself only if base.js is missing
-const BASE=window.OF_BASE||'https://tiles.openfreemap.org/styles/positron';
+const BASE=window.OF_BASE;  // stored base map; OpenFreeMap fallback removed 20 Dec 2026
 let mode='timeline',idx=YEARS.length-1,a=YEARS.length-1,b=0,playing=null;
 const $=id=>document.getElementById(id);
 

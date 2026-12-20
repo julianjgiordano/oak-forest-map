@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow"><!-- Until publication: keeps the site out of search engines. Remove together with the password-screen script (README, "Publication day"). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' data: blob: https://tiles.openfreemap.org https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' data: blob: https://api.mapbox.com https://elevation-tiles-prod.s3.amazonaws.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <script src="../assets/gate.js"></script>
 <title>Who Owns Greene County? Coal-company land in Greene County, Pennsylvania</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -232,8 +232,8 @@ const COUNTY=[[-80.5195,39.7207],[-79.9032,40.0206]];
 const OAK=[[-80.2465,39.8395],[-80.2330,39.8450]];
 const FONT=['Noto Sans Regular'];
 // base map: self-hosted snapshot of OpenFreeMap positron (assets/basemap, 1 Dec 2026); OpenFreeMap itself only if base.js is missing
-const GLYPHS=window.OF_GLYPHS||'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
-const OFB=()=>window.OF_BASE?JSON.parse(JSON.stringify(window.OF_BASE)):'https://tiles.openfreemap.org/styles/positron';
+const GLYPHS=window.OF_GLYPHS;  // stored base map (assets/basemap/base.js); OpenFreeMap fallback removed 20 Dec 2026
+const OFB=()=>JSON.parse(JSON.stringify(window.OF_BASE));
 const STY={
  get streets(){return OFB()},
  get topo(){return OFB()},

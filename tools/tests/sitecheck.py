@@ -38,7 +38,7 @@ EXTRA_FILES = ['map/tiles.html']
 NOT_FOUND = '404.html'
 # Since 20 Dec 2026 fonts and MapLibre are served from the site itself (assets/fonts/, assets/vendor/).
 # No page may go back to these hosts.
-BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com']
+BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'tiles.openfreemap.org']  # OpenFreeMap: 20 Dec 2026, all maps use stored files
 
 
 def gate_hash(root):
