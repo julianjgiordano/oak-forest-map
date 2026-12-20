@@ -11,11 +11,11 @@ Live: https://oakforest.juliangiordano.com/ (also https://julianjgiordano.github
 
 ## How the site is built and published
 
-A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for the pages themselves. Libraries: MapLibre GL JS 5.24.1 and maplibre-contour 0.1.1 from unpkg (pinned with SRI), three.js r170 in `beneath/vendor/`.
+A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for the pages themselves. Libraries and fonts are served from the site itself (since 20 Dec 2026; nothing from unpkg or Google Fonts): MapLibre GL JS 5.24.1 and maplibre-contour 0.1.1 in `assets/vendor/` (from npm, SRI-pinned), Inter and Source Serif 4 in `assets/fonts/` (Fontsource, SIL OFL), three.js r170 in `beneath/vendor/`.
 
 **Branches.** `main` is the live site (protected; Pages builds from it). `drafts` holds unpublished work and is public too. Work goes to `drafts` first; publishing copies chosen files from `drafts` to `main` (never a merge), because `drafts` can hold parts that are not ready.
 
-**Every page** starts its `<head>` with the Content-Security-Policy tag, then `<script src="…/assets/gate.js">` (the password screen). A new page needs both, and any new outside service must be added to the CSP.
+**Every page** has, in its `<head>`, the `noindex` robots tag, then the Content-Security-Policy tag, then `<script src="…/assets/gate.js">` (the password screen). Until publication the site is not to be findable; on publication day noindex and the password screen come off together (the page check fails on a page with noindex but no password screen). The live site has no noindex yet (Julian, 20 Dec 2026). A new page needs both, and any new outside service must be added to the CSP.
 
 **Generated files.**
 - `story/index.html` is generated: edit `tools/story_parts/` (and `beneath/index.html`, whose head and scene it reuses), then run `python3 tools/make_story.py .`. Never edit the story page by hand.
@@ -25,7 +25,23 @@ A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for
 - `assets/basemap/`: a stored copy of the OpenFreeMap positron style for Greene County (see its README).
 - `data.js`, `data/`: `tools/build_data.py` (village map data and downloads).
 
+**Page not found.** `404.html` (20 Dec 2026) is what GitHub Pages shows for a missing address; it sets its own `<base>` so its links work at any depth, on the custom domain and the github.io copy.
+
+**Password screen.** `assets/gate.js`; since 20 Dec 2026 it checks a slow hash (PBKDF2-SHA-256, 600,000 rounds) once `HASH2` is set. Make the hash on your own computer with `python3 tools/make_gate_hash.py` (the password is never typed anywhere else); while `HASH2` is empty the older SHA-256 check (`HASH`) still works.
+
+**Offline cache.** `sw.js` at the root (20 Dec 2026), registered by `assets/gate.js` only after a browser has unlocked the site: pages and `gate.js` come fresh when online (saved copy only offline); the site's other files are served from the saved copy and refreshed in the background. Outside services (Mapbox, OpenFreeMap, terrain) are never stored. Raise `VERSION` in `sw.js` to make browsers drop old copies.
+
 **Checking and publishing.**
 1. `python3 tools/tests/sitecheck.py <checkout>`: every page at desktop and phone size, password screen, no script errors, no missing files (details at the top of the script).
 2. `python3 tools/publish.py --drafts <drafts checkout> --main <main checkout> <files…>`: copies the chosen files, rebuilds the story if needed, runs the check. Then add a `CHANGELOG.md` entry, commit and push `main`, and check the live site.
 3. Record the version in `CHANGELOG.md` on both branches.
+
+**Automatic checks (GitHub Actions, `.github/workflows/sitecheck.yml`).** Every push to `main` or `drafts` runs the page check (screenshots kept 7 days under the run's Artifacts). Every Monday `tools/tests/services_check.py` asks OpenFreeMap, Mapbox (satellite and address search), the AWS terrain tiles and the live site for one file each; GitHub emails the owner if a run fails. Both can also be started by hand from the Actions tab (Run workflow).
+
+## Publication day (making the site findable)
+
+Julian, 20 Dec 2026: nothing findable before publication; very findable after. On the day:
+1. Remove the `noindex` robots line **and** the `gate.js` line from every page (both together; the page check enforces it), and the gate line from `tools/make_story.py`'s source page (`beneath/index.html`); rebuild the story. Decide whether `/story/` stays out of search (it had its own noindex while unlinked).
+2. Add `robots.txt` (allow all; point to the sitemap), `sitemap.xml` (every public page), a `<link rel="canonical">` on each page (the custom domain, so the github.io copy doesn't compete), and structured data (Article for the story, Dataset for the downloads/methods) where useful.
+3. Verify the domain in Google Search Console and Bing Webmaster Tools, submit the sitemap, and request indexing of the main pages.
+4. Check the Open Graph previews (title, description, image) on each page with a link-preview tester.

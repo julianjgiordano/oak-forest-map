@@ -6,15 +6,30 @@
    browser (localStorage), so every page opens after that.
    This keeps casual visitors out; it is not encryption (the repository is
    public by Julian's choice). Only a SHA-256 hash of the password is stored.
-   To change the password: compute sha256(SALT + ":" + newPassword) and put it in HASH
-   (everyone will then be asked for the new password). */
+   20 Dec 2026, version 2: a slow hash (PBKDF2-SHA-256, 600,000 rounds, salt SALT2), so a
+   guessed password takes far longer to test than with one plain SHA-256. To set or change the
+   password: on the Mac double-click "3 For Julian/Make Site Password Hash.command" (or run
+   tools/make_gate_hash.py), type the new password there, and put the hash it prints in HASH2.
+   New password set 20 Dec 2026 (the old SHA-256 check was removed then; everyone is asked once
+   for the new password). */
 (function () {
-  var SALT = 'oak-forest-gate-v1';
-  var HASH = '4fd16596fed3bc3045652e772990ad58d5edf31b488b2f61bc4916cbe9d293ef';
+  var SALT2 = 'oak-forest-gate-v2';
+  var HASH2 = '8ddc46920e64d881cb6071d42074cbcdf2ef68742ea57ae36beae324ca4561f7';  // PBKDF2 hash from make_gate_hash.py
+  var ROUNDS = 600000;
   var KEY = 'oakforest-gate';
+  var GOOD = HASH2;         // what an unlocked browser stores
 
-  function has(store) { try { return window[store].getItem(KEY) === HASH; } catch (e) { return false; } }
-  if (has('localStorage') || has('sessionStorage')) return;
+  function has(store) { try { return window[store].getItem(KEY) === GOOD; } catch (e) { return false; } }
+  if (has('localStorage') || has('sessionStorage')) {
+    // Unlocked: start the offline cache (sw.js at the site's root; 20 Dec 2026). Never before unlocking.
+    try {
+      var me = document.currentScript && document.currentScript.src;
+      if (me && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register(new URL('../sw.js', me).href, { scope: new URL('../', me).href }).catch(function () {});
+      }
+    } catch (e) {}
+    return;
+  }
 
   document.title = 'Oak Forest';
   document.write(
@@ -43,13 +58,17 @@
     '<plaintext style="display:none">'
   );
 
-  function sha256hex(text) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-        return ('0' + b.toString(16)).slice(-2);
-      }).join('');
+
+  function pbkdf2hex(text) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(text), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT2), iterations: ROUNDS }, k, 256);
+    }).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
     });
   }
+
+  function check(pw) { return pbkdf2hex(pw); }
 
   function wire() {
     var form = document.getElementById('of-gate');
@@ -64,14 +83,15 @@
         msg.textContent = 'This browser cannot open the site. Please try another browser.';
         return;
       }
-      sha256hex(SALT + ':' + input.value).then(function (hex) {
-        if (hex !== HASH) {
+      msg.textContent = '';
+      check(input.value).then(function (hex) {
+        if (hex !== GOOD) {
           msg.textContent = 'That password is not right.';
           input.value = ''; input.focus();
           return;
         }
-        try { localStorage.setItem(KEY, HASH); } catch (e) {
-          try { sessionStorage.setItem(KEY, HASH); } catch (e2) {}
+        try { localStorage.setItem(KEY, GOOD); } catch (e) {
+          try { sessionStorage.setItem(KEY, GOOD); } catch (e2) {}
         }
         location.reload();
       });

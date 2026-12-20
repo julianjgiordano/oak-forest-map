@@ -3,7 +3,7 @@
 Run before every publish, on the folder that is about to be pushed:
     python3 tools/tests/sitecheck.py <site folder> [--port 8821] [--shots <folder>]
 
-Checks
+Checks (20 Dec 2026: also no Google Fonts or unpkg links, the site font loads, and the graphics preview pages)
   static   every page loads assets/gate.js right after its Content-Security-Policy tag;
            every same-origin file a page links to exists.
   locked   with no password stored, /map/ shows the password box and makes no
@@ -30,10 +30,21 @@ ML_ZIP = f'https://github.com/maplibre/maplibre-gl-js/releases/download/v{ML_VER
 PAGES = ['', 'map/', 'map/#oak-forest', 'through-time/', 'beneath/', 'story/', 'about/']
 HTML = ['index.html', 'map/index.html', 'through-time/index.html', 'beneath/index.html',
         'story/index.html', 'about/index.html']
+# Unlinked preview pages: checked when they exist (they are on `drafts`, not on `main`).
+EXTRA_PAGES = ['graphics/static/', 'graphics/coal-purchases/']
+# The "page not found" page (20 Dec 2026), served by GitHub Pages for any missing address.
+NOT_FOUND = '404.html'
+# Since 20 Dec 2026 fonts and MapLibre are served from the site itself (assets/fonts/, assets/vendor/).
+# No page may go back to these hosts.
+BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com']
 
 
 def gate_hash(root):
+    # The value an unlocked browser stores: HASH2 (PBKDF2, since 20 Dec 2026) if set, else HASH.
     s = open(os.path.join(root, 'assets/gate.js')).read()
+    h2 = re.search(r"HASH2\s*=\s*'([0-9a-f]{64})'", s)
+    if h2:
+        return h2.group(1)
     return re.search(r"HASH\s*=\s*'([0-9a-f]{64})'", s).group(1)
 
 
@@ -47,11 +58,26 @@ def ensure_maplibre():
     return js, css
 
 
+def html_pages(root):
+    return HTML + [p + 'index.html' for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+        ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else [])
+
+
 def static_checks(root):
     problems = []
-    for p in HTML:
+    for p in html_pages(root):
         s = open(os.path.join(root, p)).read()
+        for host in BANNED_HOSTS:
+            if host in s:
+                problems.append(f'{p}: still refers to {host} (fonts and MapLibre are served from assets/)')
         csp, gate = s.find('Content-Security-Policy'), s.find('assets/gate.js')
+        # noindex (Julian, 20 Dec 2026): on `drafts` every page has it; the live site does not yet (his call).
+        # Where it is present it must sit before the gate line, or the gate turns it into hidden text.
+        robots = s.find('name="robots" content="noindex')
+        if gate >= 0 and robots > gate:
+            problems.append(f'{p}: noindex tag after the password screen (it would not count)')
+        if gate < 0 and robots >= 0:
+            problems.append(f'{p}: no password screen but still noindex (the public page would stay out of search)')
         if gate < 0 or gate < csp:
             problems.append(f'{p}: gate line missing or before the CSP tag')
         for href in re.findall(r'(?:src|href)="(\.\./[^"#?]+|[a-z][^":#?]*\.(?:js|css|json|png|jpg|svg|ico|csv|geojson))"', s):
@@ -95,7 +121,8 @@ async def browser_checks(root, port, shots):
                                        is_mobile=phone, has_touch=phone)
             await ctx.add_init_script(f"try{{localStorage.setItem('oakforest-gate','{h}')}}catch(e){{}}")
             await ctx.route('**/*', route)
-            for path in PAGES:
+            for path in PAGES + [p for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+                    ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else []):
                 pg = await ctx.new_page(); errs, bad = [], []
                 pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
                 pg.on('console', lambda m: errs.append('CSP: ' + m.text[:200]) if 'Content Security Policy' in m.text else None)
@@ -103,6 +130,9 @@ async def browser_checks(root, port, shots):
                       if r.url.startswith(f'http://127.0.0.1:{port}') and r.status >= 400 else None)
                 await pg.goto(f'http://127.0.0.1:{port}/{path}'); await pg.wait_for_timeout(7000)
                 sw, vw = await pg.evaluate('[document.documentElement.scrollWidth, innerWidth]')
+                fams = await pg.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/[\"']/g, ''))")
+                if 'Inter' not in fams:
+                    errs.append(f'the site font Inter did not load (loaded: {sorted(set(fams))})')
                 tag = ('phone' if phone else 'desk') + '_' + (path.strip('/').replace('/', '_').replace('#', '-') or 'home')
                 if shots:
                     await pg.screenshot(path=os.path.join(shots, tag + '.png'))

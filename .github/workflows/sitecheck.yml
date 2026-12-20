@@ -1,0 +1,50 @@
+# Automatic checks for the Oak Forest site (added 20 Dec 2026).
+# - Page check (tools/tests/sitecheck.py) on every push to main or drafts, and by hand
+#   from the Actions tab ("Run workflow"): every page at desktop and phone size, password
+#   screen, security policy, missing files, the site's own fonts and MapLibre.
+# - Outside services (tools/tests/services_check.py) every Monday at 10:17 UTC and by hand:
+#   OpenFreeMap, Mapbox (satellite and address search), AWS terrain, the live site.
+# GitHub emails the repository owner when a scheduled run fails.
+# Free: public repositories run GitHub-hosted Actions at no cost.
+name: Site checks
+
+on:
+  push:
+    branches: [main, drafts]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 10 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.49.1
+      - name: Page check (desktop and phone)
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: python3 tools/tests/sitecheck.py . --shots shots
+      - name: Keep the screenshots for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-screenshots
+          path: shots/
+          retention-days: 7
+
+  services:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/tests/services_check.py

@@ -2,6 +2,15 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.8 (20 Dec 2026): site infrastructure (Julian: "go for it")
+- Fonts (Inter, Source Serif 4) and MapLibre GL JS are served from the site itself (assets/fonts/, assets/vendor/) instead of Google Fonts and unpkg; the library files are byte-identical (same SRI hashes) and the pages look the same. The Content-Security-Policy no longer allows unpkg.com, fonts.googleapis.com or fonts.gstatic.com.
+- Password screen, version 2: a new password, checked with a slow hash (PBKDF2-SHA-256, 600,000 rounds); every browser is asked once for the new password. tools/make_gate_hash.py makes the hash on Julian's own computer.
+- New "page not found" page (404.html) with links to every page.
+- Offline cache (sw.js): after unlocking, the site's own files are kept in the browser, so repeat visits open faster and pages already seen work without a signal. Pages and the password screen always come fresh when online; Mapbox and other outside tiles are never stored.
+- Automatic checks on GitHub (.github/workflows/sitecheck.yml): the page check on every push to main or drafts, and a weekly check of OpenFreeMap, Mapbox, the terrain tiles and the live site (tools/tests/services_check.py).
+- The story page keeps its own noindex tag while it is unlinked (tools/make_story.py). No noindex on the other pages yet (Julian, 20 Dec).
+- Published from `drafts` by applying these changes to the live pages (not copying them), so unpublished work on `drafts` (vanished buildings, graphics previews) stays off the site.
+
 ## v2.7 (8 Dec 2026): the county's own parcel lines, Surface / Mines / Both, mines you can click; datasets v5.7 and v5.8
 - Map: one switch at the bottom of the map, Surface · Mines · Both, replaces the layer checkboxes; the map opens on Surface (who owns the surface, no mining layers). Mines: permit areas, longwall panels by decade and older mined-out areas, with parcels as outlines; hovering or clicking a longwall panel or a mine's area opens a mine panel (DEP operator and permit, permit acres in Greene County, the county's longwall panels and the years they were finished). Both: owners and mines together; only parcels click, and every parcel panel ends with the mine beneath it. /map/#oak-forest/beneath opens the village in the Mines view. The mining key shows in Mines and Both only. The legend gives each coal group's share of the county's land.
 - Map: parcel shapes now come from Greene County's own parcel map (the county's Vision Government Solutions parcel layer, downloaded 7 Dec), linked to the assessment records by parcel number. The Pennsylvania DEP shapes used before sat about 20 m (65 ft) south-west of the streets (NAD27 coordinates labelled as NAD83). Shapes are no longer simplified one by one, and the fill has no edge smoothing, so there are no hairline gaps or light seams between neighbouring parcels.

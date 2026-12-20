@@ -6,6 +6,10 @@ s = open(os.path.join(W, 'beneath', 'index.html')).read()
 def R(a, b, cnt=1):
     global s
     assert s.count(a) == cnt, (s.count(a), a[:80]); s = s.replace(a, b)
+# The story stays out of search engines while it is unlinked (since 24 Nov). If Panel 75's page already
+# carries a noindex tag (on `drafts` until publication), that one is inherited; otherwise add one (20 Dec 2026).
+if 'name="robots"' not in s:
+    R('<meta http-equiv="Content-Security-Policy"', '<meta name="robots" content="noindex">\n<meta http-equiv="Content-Security-Policy"')
 R('"three": "./vendor/three.module.min.js"', '"three": "../beneath/vendor/three.module.min.js"')
 for f in ['OrbitControls.js', 'CSS2DRenderer.js', 'lines/Line2.js', 'lines/LineGeometry.js', 'lines/LineMaterial.js']:
     R(f"from './vendor/{f}'", f"from '../beneath/vendor/{f}'")
@@ -13,14 +17,11 @@ R("get('data/p75.json', 'json'), get('data/p75.bin', 'arrayBuffer'), get('data/p
   "get('../beneath/data/p75.json', 'json'), get('../beneath/data/p75.bin', 'arrayBuffer'), get('../beneath/data/p75_extra.json', 'json'), get('../beneath/data/p75_gates.json', 'json')")
 R('<title>Panel 75 · Oak Forest</title>', '<title>Panel 75: the story · Oak Forest</title>')
 R('<meta property="og:url" content="https://oakforest.juliangiordano.com/beneath/">', '<meta property="og:url" content="https://oakforest.juliangiordano.com/story/">')
-R('<meta property="og:image" content="https://oakforest.juliangiordano.com/beneath/og-image.jpg">', '<meta property="og:image" content="https://oakforest.juliangiordano.com/beneath/og-image.jpg">\n<meta name="robots" content="noindex">')
-R('family=Inter:wght@400;500;600;700&display=swap', 'family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap')
 R('  @media (prefers-reduced-motion: reduce) { .lbl { transition:none; } }\n</style>', '  @media (prefers-reduced-motion: reduce) { .lbl { transition:none; } }\n' + open(os.path.join(P, 'story.css.txt')).read() + '</style>')
 R('<div id="loading" role="status">Loading the land…</div>', '<div id="loading" role="status">Loading the land…</div>\n' + open(os.path.join(P, 'story.dom.txt')).read())
 R('<a href="./" aria-current="page"><span class="l">Panel 75 in 3D</span><span class="s">Panel 75</span></a>', '<a href="../beneath/"><span class="l">Panel 75 in 3D</span><span class="s">Panel 75</span></a>')
 # the opening map uses MapLibre, as /map/ does (same version, with SRI)
-R("script-src 'self' 'unsafe-inline' ;", "script-src 'self' 'unsafe-inline' https://unpkg.com;")
-R('</head>', '<link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">\n<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>\n</head>')
+R('</head>', '<link href="../assets/vendor/maplibre-gl/maplibre-gl.css" rel="stylesheet" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">\n<script src="../assets/vendor/maplibre-gl/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>\n</head>')
 R("renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone ? 1.5 : 2));", "renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone ? 1 : 2));")
 R("  const run = playing ? dtr : 0; simT += run;", "  const run = (playing || storyRun) ? dtr : 0; simT += run;")
 R("    let side = camera.position.z < -d ? -1 : 1;                  // the camera is on the larger-d side -> the section goes to the smaller-d side",
