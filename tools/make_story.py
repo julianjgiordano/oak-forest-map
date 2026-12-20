@@ -13,7 +13,6 @@ R("get('data/p75.json', 'json'), get('data/p75.bin', 'arrayBuffer'), get('data/p
   "get('../beneath/data/p75.json', 'json'), get('../beneath/data/p75.bin', 'arrayBuffer'), get('../beneath/data/p75_extra.json', 'json'), get('../beneath/data/p75_gates.json', 'json')")
 R('<title>Panel 75 · Oak Forest</title>', '<title>Panel 75: the story · Oak Forest</title>')
 R('<meta property="og:url" content="https://oakforest.juliangiordano.com/beneath/">', '<meta property="og:url" content="https://oakforest.juliangiordano.com/story/">')
-R('<meta property="og:image" content="https://oakforest.juliangiordano.com/beneath/og-image.jpg">', '<meta property="og:image" content="https://oakforest.juliangiordano.com/beneath/og-image.jpg">\n<meta name="robots" content="noindex">')
 R('  @media (prefers-reduced-motion: reduce) { .lbl { transition:none; } }\n</style>', '  @media (prefers-reduced-motion: reduce) { .lbl { transition:none; } }\n' + open(os.path.join(P, 'story.css.txt')).read() + '</style>')
 R('<div id="loading" role="status">Loading the land…</div>', '<div id="loading" role="status">Loading the land…</div>\n' + open(os.path.join(P, 'story.dom.txt')).read())
 R('<a href="./" aria-current="page"><span class="l">Panel 75 in 3D</span><span class="s">Panel 75</span></a>', '<a href="../beneath/"><span class="l">Panel 75 in 3D</span><span class="s">Panel 75</span></a>')

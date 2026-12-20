@@ -64,6 +64,14 @@ def static_checks(root):
             if host in s:
                 problems.append(f'{p}: still refers to {host} (fonts and MapLibre are served from assets/)')
         csp, gate = s.find('Content-Security-Policy'), s.find('assets/gate.js')
+        # Until publication the password screen and noindex go together (Julian, 20 Dec 2026: not findable
+        # before publishing, very findable after). noindex must sit before the gate line, or the gate
+        # turns it into hidden text in the rendered page.
+        robots = s.find('name="robots" content="noindex')
+        if gate >= 0 and (robots < 0 or robots > gate):
+            problems.append(f'{p}: password screen but no noindex tag before it (the page could show up in search)')
+        if gate < 0 and robots >= 0:
+            problems.append(f'{p}: no password screen but still noindex (the public page would stay out of search)')
         if gate < 0 or gate < csp:
             problems.append(f'{p}: gate line missing or before the CSP tag')
         for href in re.findall(r'(?:src|href)="(\.\./[^"#?]+|[a-z][^":#?]*\.(?:js|css|json|png|jpg|svg|ico|csv|geojson))"', s):
