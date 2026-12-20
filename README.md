@@ -45,3 +45,9 @@ Julian, 20 Dec 2026: nothing findable before publication; very findable after. O
 2. Add `robots.txt` (allow all; point to the sitemap), `sitemap.xml` (every public page), a `<link rel="canonical">` on each page (the custom domain, so the github.io copy doesn't compete), and structured data (Article for the story, Dataset for the downloads/methods) where useful.
 3. Verify the domain in Google Search Console and Bing Webmaster Tools, submit the sitemap, and request indexing of the main pages.
 4. Check the Open Graph previews (title, description, image) on each page with a link-preview tester.
+
+## Map as vector tiles (test, 20 Dec 2026)
+
+`map/tiles.html` is the map with parcels drawn from vector tiles. To rebuild after `map/data/parcels.json` changes:
+`python3 tools/make_parcel_tiles.py .` (needs tippecanoe, installed on Julian's Mac) and then `python3 tools/make_tiles_test.py .`.
+The real map (`map/index.html`) does not use these files yet.

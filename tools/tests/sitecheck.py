@@ -32,6 +32,8 @@ HTML = ['index.html', 'map/index.html', 'through-time/index.html', 'beneath/inde
         'story/index.html', 'about/index.html']
 # Unlinked preview pages: checked when they exist (they are on `drafts`, not on `main`).
 EXTRA_PAGES = ['graphics/static/', 'graphics/coal-purchases/']
+# Unlinked test pages that are single files (20 Dec 2026: the map drawn from vector tiles).
+EXTRA_FILES = ['map/tiles.html']
 # The "page not found" page (20 Dec 2026), served by GitHub Pages for any missing address.
 NOT_FOUND = '404.html'
 # Since 20 Dec 2026 fonts and MapLibre are served from the site itself (assets/fonts/, assets/vendor/).
@@ -60,6 +62,7 @@ def ensure_maplibre():
 
 def html_pages(root):
     return HTML + [p + 'index.html' for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+        [p for p in EXTRA_FILES if os.path.exists(os.path.join(root, p))] + \
         ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else [])
 
 
@@ -122,6 +125,7 @@ async def browser_checks(root, port, shots):
             await ctx.add_init_script(f"try{{localStorage.setItem('oakforest-gate','{h}')}}catch(e){{}}")
             await ctx.route('**/*', route)
             for path in PAGES + [p for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+                    [p for p in EXTRA_FILES if os.path.exists(os.path.join(root, p))] + \
                     ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else []):
                 pg = await ctx.new_page(); errs, bad = [], []
                 pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
@@ -153,7 +157,7 @@ def main():
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
     problems = static_checks(root)
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1'], cwd=root,
+    srv = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'serve.py'), str(a.port)], cwd=root,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
     try:

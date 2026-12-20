@@ -1,0 +1,42 @@
+"""Make the map's parcels as vector tiles (map/data/parcels.pmtiles) and the small search list
+(map/data/parcel_index.json) from map/data/parcels.json. Test of 20 Dec 2026 (Julian: "yes please"):
+the tiles test page (map/tiles.html, made by make_tiles_test.py) uses these; the real map still loads parcels.json.
+
+Needs tippecanoe (Homebrew: brew install tippecanoe). Run from the web folder:
+    python3 tools/make_parcel_tiles.py .
+Rerun whenever parcels.json changes.
+"""
+import json, os, shutil, subprocess, sys
+
+W = sys.argv[1] if len(sys.argv) > 1 else '.'
+D = os.path.join(W, 'map', 'data')
+src = os.path.join(D, 'parcels.json')
+tc = shutil.which('tippecanoe') or '/opt/homebrew/bin/tippecanoe'
+
+# Tiles: zoom 7 (whole county) to 15; the map zooms past 15 by enlarging the zoom-15 tiles, which keep
+# full detail. Every parcel is kept at every zoom (no dropping of small or crowded shapes), and shared
+# borders are simplified together so no slivers open between neighbours.
+out = os.path.join(D, 'parcels.pmtiles')
+subprocess.run([tc, '-o', out, '--force', '-l', 'parcels', '-Z7', '-z15',
+                '--no-feature-limit', '--no-tile-size-limit', '--no-tiny-polygon-reduction',
+                '--detect-shared-borders', '--quiet', src], check=True)
+
+# Search list: one row per parcel, [pid, group, owner, acres, west, south, east, north, extra fields or 0].
+def bbox(g):
+    xs, ys = [], []
+    def walk(c):
+        if isinstance(c[0], (int, float)): xs.append(c[0]); ys.append(c[1])
+        else:
+            for x in c: walk(x)
+    walk(g['coordinates'])
+    return [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]
+
+rows = []
+for f in json.load(open(src))['features']:
+    p = dict(f['properties'])
+    if not f.get('geometry'): continue
+    row = [p.pop('i'), p.pop('g'), p.pop('o'), p.pop('a')] + bbox(f['geometry'])
+    row.append(p or 0)
+    rows.append(row)
+json.dump({'v': 1, 'r': rows}, open(os.path.join(D, 'parcel_index.json'), 'w'), separators=(',', ':'))
+print('parcels.pmtiles', os.path.getsize(out), 'parcel_index.json', os.path.getsize(os.path.join(D, 'parcel_index.json')), 'rows', len(rows))

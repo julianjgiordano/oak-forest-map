@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): map drawn from vector tiles, test page
+- map/tiles.html (unlinked): the map with parcel shapes as vector tiles (map/data/parcels.pmtiles) and a separate parcel list for search and details (map/data/parcel_index.json), for comparison with map/ before any switch. Built by tools/make_parcel_tiles.py (needs tippecanoe; run on Julian's Mac) and tools/make_tiles_test.py (from map/index.html). Library: PMTiles 4.5.0 in assets/vendor/pmtiles/.
+- Measured: whole-county view 1.0 MB of parcel data instead of 2.1 MB; the 0.65 MB parcel list follows after the map has drawn; a village view adds about 10 KB.
+- Page check: local server now answers byte-range requests (tools/tests/serve.py), as GitHub Pages does; map/tiles.html added to the pages checked.
+
 ## Draft (20 Dec 2026, not yet published): site infrastructure
 - Fonts (Inter, Source Serif 4) and MapLibre GL JS / maplibre-contour are served from the site itself (assets/fonts/, assets/vendor/) instead of Google Fonts and unpkg; the library files are byte-identical (same SRI hashes) and the pages look the same. The Content-Security-Policy no longer allows unpkg.com, fonts.googleapis.com or fonts.gstatic.com.
 - Every page carries a noindex robots tag until publication (Julian, 20 Dec: not findable before publishing); it comes off together with the password screen (README, "Publication day"). The story's own noindex is now inherited from Panel 75's head.
