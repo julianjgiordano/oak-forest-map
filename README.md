@@ -29,6 +29,8 @@ A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for
 
 **Password screen.** `assets/gate.js`; since 20 Dec 2026 it checks a slow hash (PBKDF2-SHA-256, 600,000 rounds) once `HASH2` is set. Make the hash on your own computer with `python3 tools/make_gate_hash.py` (the password is never typed anywhere else); while `HASH2` is empty the older SHA-256 check (`HASH`) still works.
 
+**Offline cache.** `sw.js` at the root (20 Dec 2026), registered by `assets/gate.js` only after a browser has unlocked the site: pages and `gate.js` come fresh when online (saved copy only offline); the site's other files are served from the saved copy and refreshed in the background. Outside services (Mapbox, OpenFreeMap, terrain) are never stored. Raise `VERSION` in `sw.js` to make browsers drop old copies.
+
 **Checking and publishing.**
 1. `python3 tools/tests/sitecheck.py <checkout>`: every page at desktop and phone size, password screen, no script errors, no missing files (details at the top of the script).
 2. `python3 tools/publish.py --drafts <drafts checkout> --main <main checkout> <files…>`: copies the chosen files, rebuilds the story if needed, runs the check. Then add a `CHANGELOG.md` entry, commit and push `main`, and check the live site.

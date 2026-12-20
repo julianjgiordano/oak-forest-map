@@ -22,7 +22,16 @@
   var GOOD = HASH2 || HASH; // what an unlocked browser stores
 
   function has(store) { try { return window[store].getItem(KEY) === GOOD; } catch (e) { return false; } }
-  if (has('localStorage') || has('sessionStorage')) return;
+  if (has('localStorage') || has('sessionStorage')) {
+    // Unlocked: start the offline cache (sw.js at the site's root; 20 Dec 2026). Never before unlocking.
+    try {
+      var me = document.currentScript && document.currentScript.src;
+      if (me && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register(new URL('../sw.js', me).href, { scope: new URL('../', me).href }).catch(function () {});
+      }
+    } catch (e) {}
+    return;
+  }
 
   document.title = 'Oak Forest';
   document.write(
