@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.8.1 (20 Dec 2026): password screen easier on phones (Julian: "you can push the phone friendly password screen to the live site")
+- "Show password" box; no autocapitalize, autocorrect or autofill; a wrong try keeps what was typed; a second try with phone keyboard changes undone (curly quotes, long dashes, ellipsis, non-breaking and trailing spaces, Unicode form). Same password and hash.
+
 ## v2.8 (20 Dec 2026): site infrastructure (Julian: "go for it")
 - Fonts (Inter, Source Serif 4) and MapLibre GL JS are served from the site itself (assets/fonts/, assets/vendor/) instead of Google Fonts and unpkg; the library files are byte-identical (same SRI hashes) and the pages look the same. The Content-Security-Policy no longer allows unpkg.com, fonts.googleapis.com or fonts.gstatic.com.
 - Password screen, version 2: a new password, checked with a slow hash (PBKDF2-SHA-256, 600,000 rounds); every browser is asked once for the new password. tools/make_gate_hash.py makes the hash on Julian's own computer.
