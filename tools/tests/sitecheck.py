@@ -43,7 +43,9 @@ def gate_hash(root):
     # The value an unlocked browser stores: HASH2 (PBKDF2, since 20 Dec 2026) if set, else HASH.
     s = open(os.path.join(root, 'assets/gate.js')).read()
     h2 = re.search(r"HASH2\s*=\s*'([0-9a-f]{64})'", s)
-    return h2.group(1) if h2 else re.search(r"HASH\s*=\s*'([0-9a-f]{64})'", s).group(1)
+    if h2:
+        return h2.group(1)
+    return re.search(r"HASH\s*=\s*'([0-9a-f]{64})'", s).group(1)
 
 
 def ensure_maplibre():

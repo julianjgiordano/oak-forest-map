@@ -9,6 +9,7 @@ Every change is a commit on GitHub (Commits tab). To see or restore an earlier v
 - Coal purchases preview page: home-screen icon path fixed.
 - Password screen (assets/gate.js), version 2: checks a slow hash (PBKDF2-SHA-256, 600,000 rounds) once HASH2 is set; until then the earlier check still works, so nobody is locked out. tools/make_gate_hash.py makes the hash on Julian's own computer.
 - New "page not found" page (404.html) with links to every page; works at any depth and on the github.io copy.
+- Password screen: new password set (slow-hash check only; the old check is removed, so every browser is asked once for the new password).
 - Offline cache (sw.js): after unlocking, the site's own files are kept in the browser, so repeat visits open faster and pages already seen work without a signal. Pages and the password screen always come fresh when online; Mapbox and other outside tiles are never stored.
 
 ## Draft (8 Dec 2026, not yet published): story graphics preview

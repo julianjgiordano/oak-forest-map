@@ -10,16 +10,14 @@
    guessed password takes far longer to test than with one plain SHA-256. To set or change the
    password: on the Mac double-click "3 For Julian/Make Site Password Hash.command" (or run
    tools/make_gate_hash.py), type the new password there, and put the hash it prints in HASH2.
-   While HASH2 is empty the old SHA-256 check (HASH) still works, so nobody is locked out. Once
-   HASH2 is set, delete HASH; everyone is asked once for the new password. */
+   New password set 20 Dec 2026 (the old SHA-256 check was removed then; everyone is asked once
+   for the new password). */
 (function () {
-  var SALT = 'oak-forest-gate-v1';
-  var HASH = '4fd16596fed3bc3045652e772990ad58d5edf31b488b2f61bc4916cbe9d293ef';
   var SALT2 = 'oak-forest-gate-v2';
-  var HASH2 = '';           // PBKDF2 hash from make_gate_hash.py; when set, HASH is no longer used
+  var HASH2 = '8ddc46920e64d881cb6071d42074cbcdf2ef68742ea57ae36beae324ca4561f7';  // PBKDF2 hash from make_gate_hash.py
   var ROUNDS = 600000;
   var KEY = 'oakforest-gate';
-  var GOOD = HASH2 || HASH; // what an unlocked browser stores
+  var GOOD = HASH2;         // what an unlocked browser stores
 
   function has(store) { try { return window[store].getItem(KEY) === GOOD; } catch (e) { return false; } }
   if (has('localStorage') || has('sessionStorage')) {
@@ -60,13 +58,6 @@
     '<plaintext style="display:none">'
   );
 
-  function sha256hex(text) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-        return ('0' + b.toString(16)).slice(-2);
-      }).join('');
-    });
-  }
 
   function pbkdf2hex(text) {
     var enc = new TextEncoder();
@@ -77,7 +68,7 @@
     });
   }
 
-  function check(pw) { return HASH2 ? pbkdf2hex(pw) : sha256hex(SALT + ':' + pw); }
+  function check(pw) { return pbkdf2hex(pw); }
 
   function wire() {
     var form = document.getElementById('of-gate');
