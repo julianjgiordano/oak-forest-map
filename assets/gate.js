@@ -46,12 +46,15 @@
     'border:1px solid #b9b2a3;border-radius:4px;background:#fff}' +
     '#of-gate button{margin-top:12px;width:100%;padding:10px;font-size:16px;border:0;border-radius:4px;' +
     'background:#2c5d73;color:#fff;cursor:pointer;font-family:inherit}' +
+    '#of-gate-show{display:block;margin-top:10px;font-size:14px;color:#4a5a60;text-align:left}' +
+    '#of-gate-show input{width:auto;margin:0 6px 0 0;vertical-align:middle}' +
     '#of-gate-msg{margin:12px 0 0 !important;min-height:1.2em;font-size:14px !important;color:#a33 !important}' +
     '</style>' +
     '<form id="of-gate" autocomplete="off">' +
     '<h1>Oak Forest</h1>' +
     '<p>This site is private. Please enter the password.</p>' +
-    '<input id="of-gate-pw" type="password" placeholder="Password" aria-label="Password" autofocus>' +
+    '<input id="of-gate-pw" type="password" placeholder="Password" aria-label="Password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus>' +
+    '<label id="of-gate-show"><input type="checkbox" id="of-gate-showbox"> Show password</label>' +
     '<button type="submit">Enter</button>' +
     '<p id="of-gate-msg" role="alert"></p>' +
     '</form>' +
@@ -68,7 +71,19 @@
     });
   }
 
-  function check(pw) { return pbkdf2hex(pw); }
+  // 20 Dec 2026: phones can change what is typed without showing it (curly quotes for ' and ",
+  // a dash for --, a space at the end, a different Unicode form of an accent). If the password as
+  // typed doesn't match, try it once more with those changes undone. Plain passwords hash the same.
+  function tidy(pw) {
+    return pw.normalize('NFC').replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'").replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+      .replace(/\u2014/g, '--').replace(/[\u2013\u2212]/g, '-').replace(/\u2026/g, '...').replace(/\u00A0/g, ' ').trim();
+  }
+  function check(pw) {
+    return pbkdf2hex(pw).then(function (hex) {
+      var t = tidy(pw);
+      return (hex === GOOD || t === pw) ? hex : pbkdf2hex(t);
+    });
+  }
 
   function wire() {
     var form = document.getElementById('of-gate');
@@ -77,17 +92,19 @@
     if (!form || form.dataset.wired) return;
     form.dataset.wired = '1';
     input.focus();
+    var show = document.getElementById('of-gate-showbox');
+    if (show) show.addEventListener('change', function () { input.type = show.checked ? 'text' : 'password'; });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!(window.crypto && crypto.subtle && window.TextEncoder)) {
         msg.textContent = 'This browser cannot open the site. Please try another browser.';
         return;
       }
-      msg.textContent = '';
+      msg.textContent = 'Checking…';
       check(input.value).then(function (hex) {
         if (hex !== GOOD) {
-          msg.textContent = 'That password is not right.';
-          input.value = ''; input.focus();
+          msg.textContent = 'That password is not right. Tick "Show password" to see what was typed.';
+          input.select();
           return;
         }
         try { localStorage.setItem(KEY, GOOD); } catch (e) {

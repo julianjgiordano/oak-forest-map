@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): password screen easier on phones
+- assets/gate.js: a "Show password" box; the password box no longer lets the phone capitalize, autocorrect or autofill it; a wrong try keeps what was typed (selected) so it can be checked; if the password as typed doesn't match, it is tried once more with phone keyboard changes undone (curly quotes, long dashes, ellipsis, non-breaking and trailing spaces, Unicode form). The stored hash is unchanged.
+
 ## Draft (20 Dec 2026, not yet published): map drawn from vector tiles, test page
 - map/tiles.html (unlinked): the map with parcel shapes as vector tiles (map/data/parcels.pmtiles) and a separate parcel list for search and details (map/data/parcel_index.json), for comparison with map/ before any switch. Built by tools/make_parcel_tiles.py (needs tippecanoe; run on Julian's Mac) and tools/make_tiles_test.py (from map/index.html). Library: PMTiles 4.5.0 in assets/vendor/pmtiles/.
 - Measured: whole-county view 1.0 MB of parcel data instead of 2.1 MB; the 0.65 MB parcel list follows after the map has drawn; a village view adds about 10 KB.
