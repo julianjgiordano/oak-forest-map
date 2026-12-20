@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): two small map fixes (Julian: "I like the pin change and the lighter panels - yes to both!")
+- map/index.html: the address-search pin is a 30 × 40 px red pin with a white edge and centre dot (was a small dark teardrop); the 2020s longwall-panel shade is #4f4b45 (was #3f3c37) in the map and the legend, so Oak Forest's panels don't read as black in the Mines view. Built 11 Dec in the Mac's _work/map_fixes_2026-12-11/. map/tiles.html rebuilt to match.
+
 ## Draft (20 Dec 2026, not yet published): tiles test page works on the private preview
 - map/tiles.html now reads a folder of vector tiles (map/data/parcel_tiles/{z}/{x}/{y}.pbf.json, 2,525 tiles, made by tools/make_parcel_tiles.py) instead of the single parcels.pmtiles file: Cloudflare Pages ignores byte-range requests (it sent the whole file with a 200), so the parcels never drew on the preview. Named .json so GitHub Pages and Cloudflare compress them in transit. The PMTiles library and parcels.pmtiles are no longer used by any page.
 
