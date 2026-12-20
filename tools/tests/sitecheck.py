@@ -32,14 +32,18 @@ HTML = ['index.html', 'map/index.html', 'through-time/index.html', 'beneath/inde
         'story/index.html', 'about/index.html']
 # Unlinked preview pages: checked when they exist (they are on `drafts`, not on `main`).
 EXTRA_PAGES = ['graphics/static/', 'graphics/coal-purchases/']
+# The "page not found" page (20 Dec 2026), served by GitHub Pages for any missing address.
+NOT_FOUND = '404.html'
 # Since 20 Dec 2026 fonts and MapLibre are served from the site itself (assets/fonts/, assets/vendor/).
 # No page may go back to these hosts.
 BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com']
 
 
 def gate_hash(root):
+    # The value an unlocked browser stores: HASH2 (PBKDF2, since 20 Dec 2026) if set, else HASH.
     s = open(os.path.join(root, 'assets/gate.js')).read()
-    return re.search(r"HASH\s*=\s*'([0-9a-f]{64})'", s).group(1)
+    h2 = re.search(r"HASH2\s*=\s*'([0-9a-f]{64})'", s)
+    return h2.group(1) if h2 else re.search(r"HASH\s*=\s*'([0-9a-f]{64})'", s).group(1)
 
 
 def ensure_maplibre():
@@ -53,7 +57,8 @@ def ensure_maplibre():
 
 
 def html_pages(root):
-    return HTML + [p + 'index.html' for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))]
+    return HTML + [p + 'index.html' for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+        ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else [])
 
 
 def static_checks(root):
@@ -115,7 +120,8 @@ async def browser_checks(root, port, shots):
                                        is_mobile=phone, has_touch=phone)
             await ctx.add_init_script(f"try{{localStorage.setItem('oakforest-gate','{h}')}}catch(e){{}}")
             await ctx.route('**/*', route)
-            for path in PAGES + [p for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))]:
+            for path in PAGES + [p for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+                    ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else []):
                 pg = await ctx.new_page(); errs, bad = [], []
                 pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
                 pg.on('console', lambda m: errs.append('CSP: ' + m.text[:200]) if 'Content Security Policy' in m.text else None)

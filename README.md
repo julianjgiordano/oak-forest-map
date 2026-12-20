@@ -25,6 +25,10 @@ A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for
 - `assets/basemap/`: a stored copy of the OpenFreeMap positron style for Greene County (see its README).
 - `data.js`, `data/`: `tools/build_data.py` (village map data and downloads).
 
+**Page not found.** `404.html` (20 Dec 2026) is what GitHub Pages shows for a missing address; it sets its own `<base>` so its links work at any depth, on the custom domain and the github.io copy.
+
+**Password screen.** `assets/gate.js`; since 20 Dec 2026 it checks a slow hash (PBKDF2-SHA-256, 600,000 rounds) once `HASH2` is set. Make the hash on your own computer with `python3 tools/make_gate_hash.py` (the password is never typed anywhere else); while `HASH2` is empty the older SHA-256 check (`HASH`) still works.
+
 **Checking and publishing.**
 1. `python3 tools/tests/sitecheck.py <checkout>`: every page at desktop and phone size, password screen, no script errors, no missing files (details at the top of the script).
 2. `python3 tools/publish.py --drafts <drafts checkout> --main <main checkout> <files…>`: copies the chosen files, rebuilds the story if needed, runs the check. Then add a `CHANGELOG.md` entry, commit and push `main`, and check the live site.
