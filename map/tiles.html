@@ -21,7 +21,6 @@
 <link href="../assets/fonts/fonts.css" rel="stylesheet">
 <link href="../assets/vendor/maplibre-gl/maplibre-gl.css" rel="stylesheet" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <script src="../assets/vendor/maplibre-gl/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
-<script src="../assets/vendor/pmtiles/pmtiles.js" integrity="sha384-pbKNZbDshUsLnZMIVsn/t+j3xEY9PGfuX5Z22l5rcy/obXz3EwaMx1F5d9sRsJMn" crossorigin="anonymous"></script>
 <script src="../assets/basemap/base.js"></script>
 <link href="../assets/site.css" rel="stylesheet">
 <style>
@@ -360,7 +359,6 @@ map.addControl(new OakBtn(),'top-right');
 
 const DATA={};
 // Tiles test (20 Dec 2026): parcel shapes as vector tiles; the parcel list (owner, acres, extent) loads separately.
-maplibregl.addProtocol('pmtiles',new pmtiles.Protocol().tile);
 let idxP=null;
 const idx=()=>idxP||(idxP=fetch('data/parcel_index.json').then(r=>{if(!r.ok)throw new Error('parcel_index '+r.status);return r.json()}).then(d=>{
  P={features:d.r.map(r=>{const p=Object.assign({i:r[0],g:r[1],o:r[2],a:r[3]},r[8]||{});const f={properties:p,_bb:[[r[4],r[5]],[r[6],r[7]]]};byPid[p.i]=f;return f})};
@@ -484,7 +482,7 @@ function addLayers(){
  if(!map.hasImage('hatch'))map.addImage('hatch',hatch());
  map.addSource('minedout',{type:'geojson',data:DATA.minedout});
  map.addLayer({id:'minedout',type:'fill',source:'minedout',paint:{'fill-pattern':'hatch','fill-opacity':sat?0.7:0.45}},before);
- map.addSource('parcels',{type:'vector',url:'pmtiles://'+new URL('data/parcels.pmtiles',location.href).href,promoteId:{parcels:'i'}});
+ map.addSource('parcels',{type:'vector',tiles:[location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'data/parcel_tiles/{z}/{x}/{y}.pbf.json'],minzoom:7,maxzoom:15,bounds:[-80.53,39.71,-79.89,40.03],promoteId:{parcels:'i'}});
  map.addLayer({'source-layer':'parcels',id:'fill',type:'fill',source:'parcels',paint:{'fill-color':todayColor(),'fill-opacity':todayOpacity(),'fill-antialias':false}},before);  // no edge smoothing: it drew light seams where two coloured parcels meet (7 Dec)
  map.addLayer({'source-layer':'parcels',id:'line',type:'line',source:'parcels',minzoom:12,paint:{'line-color':sat?'rgba(255,255,255,.6)':['match',['get','g'],'I','#8a3a00','C','#00466e','O','#7a5f72','#777'],'line-opacity':['interpolate',['linear'],['zoom'],12,0,13.5,0.5,16,0.8],'line-width':['interpolate',['linear'],['zoom'],13,0.3,17,1]}},before);
  map.addSource('panels',{type:'geojson',data:DATA.panels});

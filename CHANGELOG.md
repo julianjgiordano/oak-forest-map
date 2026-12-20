@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): tiles test page works on the private preview
+- map/tiles.html now reads a folder of vector tiles (map/data/parcel_tiles/{z}/{x}/{y}.pbf.json, 2,525 tiles, made by tools/make_parcel_tiles.py) instead of the single parcels.pmtiles file: Cloudflare Pages ignores byte-range requests (it sent the whole file with a 200), so the parcels never drew on the preview. Named .json so GitHub Pages and Cloudflare compress them in transit. The PMTiles library and parcels.pmtiles are no longer used by any page.
+
 ## Draft (20 Dec 2026, not yet published): password screen easier on phones
 - assets/gate.js: a "Show password" box; the password box no longer lets the phone capitalize, autocorrect or autofill it; a wrong try keeps what was typed (selected) so it can be checked; if the password as typed doesn't match, it is tried once more with phone keyboard changes undone (curly quotes, long dashes, ellipsis, non-breaking and trailing spaces, Unicode form). The stored hash is unchanged.
 

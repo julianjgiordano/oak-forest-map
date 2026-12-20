@@ -1,6 +1,6 @@
 """Build map/tiles.html, the map drawn from vector tiles, from map/index.html (test of 20 Dec 2026,
 Julian: "yes please"). Everything else on the page is the real map's; only how parcels arrive changes:
-  - parcel shapes come as tiles (data/parcels.pmtiles), only for the part of the county on screen;
+  - parcel shapes come as tiles (data/parcel_tiles/), only for the part of the county on screen;
   - owners, acres and outlines' extents come from a small list (data/parcel_index.json), fetched once the
     map has drawn, and before that the first time someone searches or opens a parcel;
   - matching an address to the parcel under it uses the shapes on screen (the map moves there first).
@@ -15,9 +15,6 @@ def R(a, b, cnt=1):
     assert s.count(a) == cnt, (s.count(a), a[:90]); s = s.replace(a, b)
 
 R('<title>', '<title>Tiles test · ')
-R('<script src="../assets/vendor/maplibre-gl/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>',
-  '<script src="../assets/vendor/maplibre-gl/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>\n'
-  '<script src="../assets/vendor/pmtiles/pmtiles.js" integrity="sha384-pbKNZbDshUsLnZMIVsn/t+j3xEY9PGfuX5Z22l5rcy/obXz3EwaMx1F5d9sRsJMn" crossorigin="anonymous"></script>')
 R('<div id="loading">Loading 29,000 parcels…</div>', '<div id="loading">Loading the map…</div>')
 
 # Data: everything but parcels as before; parcels' list on demand.
@@ -25,7 +22,6 @@ R("const ready=Promise.all(['parcels','mines',", "const ready=Promise.all(['mine
 R(" P=DATA.parcels;P.features.forEach(f=>byPid[f.properties.i]=f);\n", "")
 R("const DATA={};\n", """const DATA={};
 // Tiles test (20 Dec 2026): parcel shapes as vector tiles; the parcel list (owner, acres, extent) loads separately.
-maplibregl.addProtocol('pmtiles',new pmtiles.Protocol().tile);
 let idxP=null;
 const idx=()=>idxP||(idxP=fetch('data/parcel_index.json').then(r=>{if(!r.ok)throw new Error('parcel_index '+r.status);return r.json()}).then(d=>{
  P={features:d.r.map(r=>{const p=Object.assign({i:r[0],g:r[1],o:r[2],a:r[3]},r[8]||{});const f={properties:p,_bb:[[r[4],r[5]],[r[6],r[7]]]};byPid[p.i]=f;return f})};
@@ -40,7 +36,7 @@ async function tilesAround(lon,lat){
 """)
 R(" if(!P||map.getSource('parcels'))return;", " if(map.getSource('parcels'))return;")
 R("map.addSource('parcels',{type:'geojson',data:P,promoteId:'i',tolerance:0.2});",
-  "map.addSource('parcels',{type:'vector',url:'pmtiles://'+new URL('data/parcels.pmtiles',location.href).href,promoteId:{parcels:'i'}});")
+  "map.addSource('parcels',{type:'vector',tiles:[location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'data/parcel_tiles/{z}/{x}/{y}.pbf.json'],minzoom:7,maxzoom:15,bounds:[-80.53,39.71,-79.89,40.03],promoteId:{parcels:'i'}});")
 for lid in ['fill', 'line', 'sel', 'near']:
     R(f"map.addLayer({{id:'{lid}',type:", f"map.addLayer({{'source-layer':'parcels',id:'{lid}',type:")
 R("{source:'parcels',id:hov}", "{source:'parcels',sourceLayer:'parcels',id:hov}", 3)
