@@ -6,7 +6,7 @@ Needs tippecanoe (Homebrew: brew install tippecanoe). Run from the web folder:
     python3 tools/make_parcel_tiles.py .
 Rerun whenever parcels.json changes.
 """
-import json, os, shutil, subprocess, sys
+import hashlib, json, os, shutil, subprocess, sys
 
 W = sys.argv[1] if len(sys.argv) > 1 else '.'
 D = os.path.join(W, 'map', 'data')
@@ -15,7 +15,8 @@ tc = shutil.which('tippecanoe') or '/opt/homebrew/bin/tippecanoe'
 
 # Tiles: zoom 7 (whole county) to 15; the map zooms past 15 by enlarging the zoom-15 tiles, which keep
 # full detail. Every parcel is kept at every zoom (no dropping of small or crowded shapes), and shared
-# borders are simplified together so no slivers open between neighbours.
+# borders are simplified together so no slivers open between neighbours. Zooms 7-14 store half the coordinate
+# detail (-D11, 20 Dec 2026: still finer than a screen pixel at those zooms); zoom 15 keeps full detail.
 # Written as a folder of small files (map/data/parcel_tiles/{z}/{x}/{y}.pbf.json), not one .pmtiles file:
 # Cloudflare Pages (the private preview) ignores byte-range requests, which a single .pmtiles file needs
 # (checked 20 Dec 2026; GitHub Pages does serve ranges). Tiles are written uncompressed and named .json so
@@ -24,7 +25,7 @@ tc = shutil.which('tippecanoe') or '/opt/homebrew/bin/tippecanoe'
 out = os.path.join(D, 'parcel_tiles')
 if os.path.exists(out): shutil.rmtree(out)
 subprocess.run([tc, '-e', out, '--force', '-l', 'parcels', '-Z7', '-z15',
-                '--no-feature-limit', '--no-tile-size-limit', '--no-tiny-polygon-reduction',
+                '-D11', '--no-feature-limit', '--no-tile-size-limit', '--no-tiny-polygon-reduction',
                 '--detect-shared-borders', '--no-tile-compression', '--quiet', src], check=True)
 n = 0
 for d, _, fs in os.walk(out):
@@ -49,5 +50,6 @@ for f in json.load(open(src))['features']:
     row = [p.pop('i'), p.pop('g'), p.pop('o'), p.pop('a')] + bbox(f['geometry'])
     row.append(p or 0)
     rows.append(row)
-json.dump({'v': 1, 'r': rows}, open(os.path.join(D, 'parcel_index.json'), 'w'), separators=(',', ':'))
+src_md5 = hashlib.md5(open(src, 'rb').read()).hexdigest()  # the page check compares this with parcels.json
+json.dump({'v': 1, 'src_md5': src_md5, 'n': len(rows), 'r': rows}, open(os.path.join(D, 'parcel_index.json'), 'w'), separators=(',', ':'))
 print('parcel_tiles', n, 'tiles,', 'parcel_index.json', os.path.getsize(os.path.join(D, 'parcel_index.json')), 'rows', len(rows))

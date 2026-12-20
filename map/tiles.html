@@ -363,6 +363,7 @@ let idxP=null;
 const idx=()=>idxP||(idxP=fetch('data/parcel_index.json').then(r=>{if(!r.ok)throw new Error('parcel_index '+r.status);return r.json()}).then(d=>{
  P={features:d.r.map(r=>{const p=Object.assign({i:r[0],g:r[1],o:r[2],a:r[3]},r[8]||{});const f={properties:p,_bb:[[r[4],r[5]],[r[6],r[7]]]};byPid[p.i]=f;return f})};
  if(document.activeElement===q&&q.value.trim())renderList()}));
+const TP={};  // fields of parcels clicked on the map, from the tiles (so a click needs no parcel list)
 let TF=[];  // shapes on screen, by parcel, for matching an address to the parcel under it
 async function tilesAround(lon,lat){
  map.jumpTo({center:[lon,lat],zoom:Math.max(map.getZoom(),15.5)});
@@ -516,7 +517,6 @@ function addLayers(){
 }
 map.on('style.load',()=>ready.then(addLayers));
 map.once('load',()=>ready.then(()=>{map.resize();addLayers();const h=location.hash.slice(1);if(h==='oak-forest'||h==='oak-forest/beneath'){map.fitBounds(OAK,{padding:24,duration:0});if(h==='oak-forest/beneath')setView('mines')}else if(h)idx().then(()=>{if(byPid[h])select(h,true)})}));
-map.once('idle',()=>idx());
 
 function seg(id,attr,cb){const g=document.getElementById(id);g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});cb(b.dataset[attr])})}
 seg('basemap','s',s=>{if(s===style)return;style=s;hov=null;map.setStyle(STY[s],{diff:false})});
@@ -545,7 +545,7 @@ map.on('mousemove','fill',e=>{
  const r=map.getContainer().getBoundingClientRect();tip.style.left=(r.left+e.point.x)+'px';tip.style.top=(r.top+e.point.y)+'px';tip.style.display='block';
 });
 map.on('mouseleave','fill',()=>{if(view==='mines')return;map.getCanvas().style.cursor='';tip.style.display='none';if(hov)map.setFeatureState({source:'parcels',sourceLayer:'parcels',id:hov},{hover:false});hov=null;});
-map.on('click','fill',e=>{if(view==='mines')return;const i=e.features[0].properties.i;if(i)select(i,false)});
+map.on('click','fill',e=>{if(view==='mines')return;const i=e.features[0].properties.i;if(i){TP[i]=e.features[0].properties;select(i,false)}});
 map.on('mousemove','panels',e=>{if(view==='mines')return;const p=e.features[0].properties;const y=+p.YEAR_COMPLETED;
  tip.innerHTML+=`<br><small>Longwall panel ${esc(p.PANEL_ID)} · ${esc(p.MINE_NAME)} Mine · ${y?'finished '+y:esc(String(p.PANEL_STATUS||'').toLowerCase())}</small>`});
 
@@ -673,7 +673,7 @@ function detailFor(pid){const k=Math.floor(+pid/500);if(!chunkCache[k])chunkCach
 const list=document.getElementById('list'),detail=document.getElementById('detail'),body=document.getElementById('body');
 const TAG={I:'Coal company',C:'Coal company',O:'Coal company',G:'Pennsylvania Game Commission',GC:'Pennsylvania Game Commission',N:''};
 async function select(pid,fly){
- if(!pid)return;await idx();const f=byPid[pid];if(!f)return;sel=pid;const p=f.properties;
+ if(!pid)return;if(!byPid[pid]&&!(TP[pid]&&!fly))await idx();const f=byPid[pid]||{properties:TP[pid]};if(!f.properties)return;sel=pid;const p=f.properties;
  selMine=null;selPanel=null;mineFilters();
  near=null;if(map.getLayer('near'))map.setFilter('near',['==',['get','i'],'__none__']);
  if(map.getLayer('sel'))map.setFilter('sel',['==',['get','i'],pid]);
@@ -701,7 +701,7 @@ async function select(pid,fly){
   h+=`<h3>Sales, newest first</h3><ol class="tl">`+R.map((r,i)=>{
    const prev=R[i+1],pi=priceInfo(r,prev),bk=book(r.book);
    const seller=prev?`<span class="fr">from</span> ${nameHTML(prev.buyer)} `:'';
-   const also=r.also.filter(x=>byPid[x]);
+   const also=r.also.filter(x=>!P||byPid[x]);
    const pr=r.price!==null&&r.price>10?`<b>${money(r.price)}</b>${pi.adj&&r.year<2025?` <span class="adj">≈ ${money(pi.adj)} in 2026 dollars</span>`:''}`:`<b>${esc(r.priceText||'no price')}</b>`;
    return `<li class="${r.grp?'k-'+r.grp:''}"><div class="d">${esc(r.dateText)}${bk?' · '+bk:''}</div>
     <div class="x">${seller}<span class="fr">to</span> <b>${nameHTML(r.buyer)}</b>${r.grp?` <span class="chip" style="background:${GR[r.grp].c};color:#fff">coal</span>`:''}</div>

@@ -68,6 +68,14 @@ def html_pages(root):
 
 def static_checks(root):
     problems = []
+    # Map tiles (20 Dec 2026): the parcel tiles and list must be rebuilt (tools/make_parcel_tiles.py) whenever
+    # map/data/parcels.json changes; the list records the md5 of the parcels.json it was built from.
+    pj, pi = os.path.join(root, 'map/data/parcels.json'), os.path.join(root, 'map/data/parcel_index.json')
+    if os.path.exists(pj) and os.path.exists(pi):
+        import hashlib
+        got = json.load(open(pi)).get('src_md5')
+        if got != hashlib.md5(open(pj, 'rb').read()).hexdigest():
+            problems.append('map tiles are out of date: rerun tools/make_parcel_tiles.py (parcels.json changed)')
     for p in html_pages(root):
         s = open(os.path.join(root, p)).read()
         for host in BANNED_HOSTS:

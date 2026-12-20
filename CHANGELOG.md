@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): tiles test page, lighter (Julian: "Sounds good!")
+- map/tiles.html loads the parcel list (data/parcel_index.json, 0.65 MB compressed) only when it is needed: a search, an address, a link to a parcel or a "same deed" link. Clicking a parcel on the map uses the tile's own fields. First view about 1.1 MB in all, against about 2.3 MB for map/.
+- Parcel tiles rebuilt with half the coordinate detail at zooms 7-14 (tippecanoe -D11; zoom 15 unchanged): about 10% smaller at the county view, no visible difference.
+- The page check fails if the tiles are older than map/data/parcels.json (the list records the md5 of the file it was built from).
+
 ## Draft (20 Dec 2026, not yet published): two small map fixes (Julian: "I like the pin change and the lighter panels - yes to both!")
 - map/index.html: the address-search pin is a 30 × 40 px red pin with a white edge and centre dot (was a small dark teardrop); the 2020s longwall-panel shade is #4f4b45 (was #3f3c37) in the map and the legend, so Oak Forest's panels don't read as black in the Mines view. Built 11 Dec in the Mac's _work/map_fixes_2026-12-11/. map/tiles.html rebuilt to match.
 
