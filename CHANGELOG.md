@@ -2,6 +2,13 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (21 Dec 2026, not yet published): more power lines in the Panel 75 model
+- beneath/ and the story: 22 new spans from the 2019 lidar (Hoy Hill Road junction, Hoy Hill Road to the substation, the line running north west of Oak Forest Road), and the village: 24 poles and 24 spans, with thin electric wires at the pole tops and two heavier telephone cables lower down along Oak Forest Road; three transformers and a street light.
+- Village lines placed from the PEMA 2022 orthophoto and checked against Google Street View (May 2023, September 2026; no Google imagery used on the site). The wires along Water Street and Maple Run Road are assumed; to be checked against drone photos.
+- buildPower3d(): poles without wires no longer stop the page. tools/build_beneath_power.py: equipment and telephone cables. Sources lines on beneath/ and about/.
+- sw.js: cache version raised.
+- Known flaw: the telephone cables cut the corner of one house block, whose porch the model draws at full roof height.
+
 ## Published as v2.10 (main e3a882c, 20 Dec 2026): the draft below (Oak Forest definition), without graphics/coal-purchases/
 
 ## Draft (20 Dec 2026): Oak Forest defined from the historical record
