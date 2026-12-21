@@ -93,7 +93,7 @@ for b in bld:
         if hit: break
     if hit:
         blinks.append({"pid": hit["pid"], "coal": bool(hit.get("coal_owner_class")) or hit["map_class"].endswith("_coal"),
-                       "company": hit.get("company", ""), "village": int(hit.get("in_village", 0)), "first_coal_year": hit.get("first_coal_year", "")})
+                       "company": hit.get("company", ""), "village": 1 if int(hit.get("in_village") or 0) else (2 if int(hit.get("deeds_read") or 0) else 0), "first_coal_year": hit.get("first_coal_year", "")})
     else:
         blinks.append(None)
 print("buildings", len(blinks), "linked", sum(1 for x in blinks if x))

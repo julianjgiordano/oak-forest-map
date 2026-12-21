@@ -2,6 +2,15 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.10 (20 Dec 2026): Oak Forest defined from the historical record (Julian: "you have my okay")
+- The village is now an outline (15.1 acres) drawn from the 1876 atlas plat and the 1961 USGS map. A parcel counts if at least 10 percent of it is inside, or if a building the 1961 map shows inside the outline stands on it: 24 parcels, 22 owned by coal companies (92 percent), 25 of 44 listed acres (56 percent). It was 26 of 31 parcels, 255 of 474 acres (54 percent), chosen during the deed research.
+- Landing page, map/ and about/: wording and numbers. About explains the definition and gives the old count; the purchase waves are now 2007-2011 and 2016-2021 (the 1998-2003 purchases were on parcels beside the village).
+- map/: "Oak Forest village" tag on the 24; "Beside Oak Forest" on the other 7 whose deeds were read (they keep their deed histories). beneath/ and story/ tooltips the same.
+- map/data/village_outline.json: the new outline (story opening).
+- data/oak_forest_parcels.geojson, data.js: in_village = the 24; new field deeds_read = the 31. data/oak_forest_village_deeds.csv unchanged.
+- sw.js: cache version raised so browsers drop the old data files.
+- Not published: the graphics previews, the vanished buildings and the R2 address stay on drafts.
+
 ## v2.9 (20 Dec 2026): map parcels as vector tiles; no OpenFreeMap at run time (Julian: "Publish both now")
 - /map/ draws the 29,000 parcels from vector tiles (map/data/parcel_tiles/), only for the part of the county on screen; the parcel list (map/data/parcel_index.json) loads only when a search, an address or a link to a parcel needs it. First view about 1.1 MB instead of about 2.3 MB. map/data/parcels.json is no longer part of the site (it stays on Julian's Mac as the source; tools/make_parcel_tiles.py builds the tiles from it).
 - Story opening map: state lines and state and city names from story/data/region.json (tools/make_story_region.py) and label fonts from the stored base map, instead of OpenFreeMap's live tiles; story rebuilt. The OpenFreeMap fallbacks in map/ and through-time/ removed, and tiles.openfreemap.org removed from every page's Content-Security-Policy.
