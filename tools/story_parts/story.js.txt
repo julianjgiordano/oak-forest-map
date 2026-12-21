@@ -440,9 +440,9 @@ const P75C = [-80.2405, 39.8335];                       // replaced by the panel
 async function buildMap2d() {
   if (MAP2.map || typeof maplibregl === 'undefined') return;
   const j = u => fetch(u).then(r => r.json()).catch(() => ({ type: 'FeatureCollection', features: [] }));
-  const [extent, mined, panelsG, panelsPA, mines, county, village] = await Promise.all([
+  const [extent, mined, panelsG, panelsPA, mines, county, village, region] = await Promise.all([
     j('data/pgh_extent.json'), j('data/pgh_mined.json'), j('../map/data/panels.json'), j('data/pa_panels.json'), j('../map/data/mines.json'),
-    j('../map/data/county_outline.json'), j('../map/data/village_outline.json')]);
+    j('../map/data/county_outline.json'), j('../map/data/village_outline.json'), j('data/region.json')]);
   // statewide panels if they are there, otherwise Greene County's (as on /map/)
   const panels = panelsPA.features && panelsPA.features.length ? panelsPA : panelsG;
   for (const f of panels.features) f.properties.Y = +f.properties.YEAR_COMPLETED || 0;
@@ -452,11 +452,14 @@ async function buildMap2d() {
   const label = (id, src, field, size, extra = {}) => ({ id, type: 'symbol', source: src, ...extra,
     layout: { 'text-field': ['get', field], 'text-font': ['Noto Sans Regular'], 'text-size': size, 'text-letter-spacing': 0.04, ...(extra.layout || {}) },
     paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(20,19,17,.85)', 'text-halo-width': 1.4, 'text-opacity': 0, ...(extra.paint || {}) } });
-  const style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  // 20 Dec 2026: label fonts from the site's stored base map, and state lines / state and city names from
+  // data/region.json (tools/make_story_region.py), instead of OpenFreeMap's live planet tiles.
+  const here = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+  const style = { version: 8, glyphs: here + '../assets/basemap/fonts/{fontstack}/{range}.pbf',
     sources: {
       sat: { type: 'raster', tiles: ['https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=' + MAPBOX_TOKEN], tileSize: 512, maxzoom: 22,
              attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © Maxar' },
-      omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenStreetMap contributors' },
+      region: { type: 'geojson', data: region, attribution: 'State lines: Natural Earth · places © OpenStreetMap contributors' },
       extent: { type: 'geojson', data: extent }, mined: { type: 'geojson', data: mined }, panels: { type: 'geojson', data: panels },
       mines: { type: 'geojson', data: mines }, county: { type: 'geojson', data: county }, village: { type: 'geojson', data: village } },
     layers: [
@@ -464,7 +467,7 @@ async function buildMap2d() {
       { id: 'extent', type: 'fill', source: 'extent', paint: { 'fill-color': '#E2B65A', 'fill-opacity': 0 } },
       { id: 'extentL', type: 'line', source: 'extent', paint: { 'line-color': '#F3D48C', 'line-width': 0.8, 'line-opacity': 0 } },
       { id: 'mined', type: 'fill', source: 'mined', paint: { 'fill-color': '#1B1B1B', 'fill-opacity': 0 } },
-      { id: 'states', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
+      { id: 'states', type: 'line', source: 'region', filter: ['==', ['get', 'kind'], 'state_line'],
         paint: { 'line-color': '#ffffff', 'line-width': 1.3, 'line-dasharray': [3, 2], 'line-opacity': 0.85 } },
       { id: 'county', type: 'line', source: 'county', paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-opacity': 0 } },
       { id: 'minesL', type: 'line', source: 'mines', paint: { 'line-color': '#ffffff', 'line-width': 1, 'line-dasharray': [2, 1.5], 'line-opacity': 0 } },
@@ -473,8 +476,8 @@ async function buildMap2d() {
       { id: 'p75', type: 'line', source: 'panels', filter: ['all', ['==', ['get', 'MINE_NAME'], 'Cumberland'], ['==', ['to-string', ['get', 'PANEL_ID']], '75']],
         paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-opacity': 0 } },
       { id: 'village', type: 'line', source: 'village', paint: { 'line-color': '#ffffff', 'line-width': 1.6, 'line-dasharray': [2, 1], 'line-opacity': 0 } },
-      label('stateN', 'omt', 'name', 15, { 'source-layer': 'place', filter: ['==', ['get', 'class'], 'state'], layout: { 'text-transform': 'uppercase', 'text-letter-spacing': 0.2 }, paint: { 'text-opacity': 0.9 } }),
-      label('cities', 'omt', 'name', 13, { 'source-layer': 'place', filter: ['in', ['get', 'name'], ['literal', ['Pittsburgh', 'Morgantown', 'Wheeling', 'Fairmont', 'Washington', 'Uniontown', 'Steubenville', 'Clarksburg', 'Waynesburg']]],
+      label('stateN', 'region', 'name', 15, { filter: ['==', ['get', 'kind'], 'state_label'], layout: { 'text-transform': 'uppercase', 'text-letter-spacing': 0.2 }, paint: { 'text-opacity': 0.9 } }),
+      label('cities', 'region', 'name', 13, { filter: ['in', ['get', 'name'], ['literal', ['Pittsburgh', 'Morgantown', 'Wheeling', 'Fairmont', 'Washington', 'Uniontown', 'Steubenville', 'Clarksburg', 'Waynesburg']]],
         layout: { 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.5 }, paint: { 'text-opacity': 0.9 } }),
       label('minesN', 'mines', 'label', 12, { filter: ['==', ['get', 'status'], 'active'], layout: { 'text-max-width': 6 } }),
       label('villageN', 'village', 'name', 13, { layout: { 'text-offset': [0, -1.4] } }) ] };

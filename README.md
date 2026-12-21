@@ -45,3 +45,15 @@ Julian, 20 Dec 2026: nothing findable before publication; very findable after. O
 2. Add `robots.txt` (allow all; point to the sitemap), `sitemap.xml` (every public page), a `<link rel="canonical">` on each page (the custom domain, so the github.io copy doesn't compete), and structured data (Article for the story, Dataset for the downloads/methods) where useful.
 3. Verify the domain in Google Search Console and Bing Webmaster Tools, submit the sitemap, and request indexing of the main pages.
 4. Check the Open Graph previews (title, description, image) on each page with a link-preview tester.
+5. **Analytics** (Julian, 20 Dec 2026: Google Analytics, his choice, plus Cloudflare Web Analytics):
+   - Google Analytics 4: Julian gives the measurement ID (`G-…`) on the day. Add the gtag snippet to every page's `<head>` (after the CSP tag), with `anonymize_ip` and no advertising features; add `https://www.googletagmanager.com` to `script-src` and `https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com` to `connect-src` (and `img-src`) in every page's CSP, including the story's source page before rebuilding the story.
+   - Cloudflare Web Analytics: add the site in the Cloudflare dashboard (Analytics & Logs → Web Analytics; cookie-free) and its beacon script (`https://static.cloudflareinsights.com/beacon.min.js` with the site token) to every page; add `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src`.
+   - About page: a short privacy line saying what is measured (page views, no names or addresses; Google Analytics sets cookies, Cloudflare's does not) and linking to the privacy contact. Decide whether a cookie notice is needed for Google Analytics.
+   - Run the page check (CSP violations show up there) and confirm both dashboards receive a visit.
+
+## Map parcels as vector tiles (since 20 Dec 2026)
+
+`/map/` draws the 29,000 parcels from vector tiles (`map/data/parcel_tiles/{z}/{x}/{y}.pbf.json`), loading only the part of the county on screen, and fetches the parcel list (`map/data/parcel_index.json`: owner, acres, extent) only when a search, an address or a link to a parcel needs it.
+The county parcels file (`parcels.json`) is **not part of the site**: it stays on Julian's Mac as the source, written by `Greene County Web Map/02_Scripts/build_web_data_vgsi_v3.py` to `1 Our Work/Greene County Web Map/01_Data/web_vgsi3/parcels.json`.
+After the source changes, rebuild on the Mac from the web folder: `python3 tools/make_parcel_tiles.py .` (needs tippecanoe; finds the source by itself, or pass its path as a second argument). The page check fails if `map/data/parcels.json` is back in the site, and, when run in the Mac web copy, if the tiles were built from an older source.
+The test page `map/tiles.html`, `tools/make_tiles_test.py`, `map/data/parcels.pmtiles` and the PMTiles library were deleted on 20 Dec 2026 with Julian's OK (all in the git history).

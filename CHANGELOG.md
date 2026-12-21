@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.9 (20 Dec 2026): map parcels as vector tiles; no OpenFreeMap at run time (Julian: "Publish both now")
+- /map/ draws the 29,000 parcels from vector tiles (map/data/parcel_tiles/), only for the part of the county on screen; the parcel list (map/data/parcel_index.json) loads only when a search, an address or a link to a parcel needs it. First view about 1.1 MB instead of about 2.3 MB. map/data/parcels.json is no longer part of the site (it stays on Julian's Mac as the source; tools/make_parcel_tiles.py builds the tiles from it).
+- Story opening map: state lines and state and city names from story/data/region.json (tools/make_story_region.py) and label fonts from the stored base map, instead of OpenFreeMap's live tiles; story rebuilt. The OpenFreeMap fallbacks in map/ and through-time/ removed, and tiles.openfreemap.org removed from every page's Content-Security-Policy.
+- Page check: fails on links to OpenFreeMap, on parcels.json back in the site, or missing tiles; checks that /map/ draws parcels. Weekly services check no longer tests OpenFreeMap. README: map tiles section; analytics added to the "Publication day" checklist.
+
 ## v2.8.2 (20 Dec 2026): two small map fixes (Julian: "Please go ahead with publishing the red pin and lighter 2020s panels to the live site.")
 - map/index.html: the address-search pin is a 30 × 40 px red pin with a white edge and centre dot (was a small dark teardrop); the 2020s longwall-panel shade is #4f4b45 (was #3f3c37) in the map and the legend.
 

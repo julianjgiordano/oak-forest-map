@@ -32,11 +32,13 @@ HTML = ['index.html', 'map/index.html', 'through-time/index.html', 'beneath/inde
         'story/index.html', 'about/index.html']
 # Unlinked preview pages: checked when they exist (they are on `drafts`, not on `main`).
 EXTRA_PAGES = ['graphics/static/', 'graphics/coal-purchases/']
+# Single-file pages outside PAGES, checked when they exist (none at present; map/tiles.html deleted 20 Dec 2026).
+EXTRA_FILES = []
 # The "page not found" page (20 Dec 2026), served by GitHub Pages for any missing address.
 NOT_FOUND = '404.html'
 # Since 20 Dec 2026 fonts and MapLibre are served from the site itself (assets/fonts/, assets/vendor/).
 # No page may go back to these hosts.
-BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com']
+BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'tiles.openfreemap.org']  # OpenFreeMap: 20 Dec 2026, all maps use stored files
 
 
 def gate_hash(root):
@@ -60,11 +62,27 @@ def ensure_maplibre():
 
 def html_pages(root):
     return HTML + [p + 'index.html' for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+        [p for p in EXTRA_FILES if os.path.exists(os.path.join(root, p))] + \
         ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else [])
 
 
 def static_checks(root):
     problems = []
+    # Map tiles (20 Dec 2026): /map/ draws parcels from map/data/parcel_tiles/ and parcel_index.json. The
+    # county parcels file is not part of the site any more; it stays on the Mac as the source
+    # (Greene County Web Map/01_Data/web_vgsi3/parcels.json). When the check runs in the Mac web copy it can see
+    # the source, and the tiles must have been built from it (the list records the source's md5).
+    pi = os.path.join(root, 'map/data/parcel_index.json')
+    if os.path.exists(os.path.join(root, 'map/data/parcels.json')):
+        problems.append('map/data/parcels.json is in the site: it is no longer served (the map uses tiles); keep it only as the Mac source')
+    if not (os.path.exists(pi) and os.path.isdir(os.path.join(root, 'map/data/parcel_tiles'))):
+        problems.append('map tiles missing: map/data/parcel_index.json or map/data/parcel_tiles/')
+    src = os.path.join(root, '..', '..', 'Greene County Web Map', '01_Data', 'web_vgsi3', 'parcels.json')
+    if os.path.exists(pi) and os.path.exists(src):
+        import hashlib
+        got = json.load(open(pi)).get('src_md5')
+        if got != hashlib.md5(open(src, 'rb').read()).hexdigest():
+            problems.append('map tiles are out of date: rerun tools/make_parcel_tiles.py (the parcels source changed)')
     for p in html_pages(root):
         s = open(os.path.join(root, p)).read()
         for host in BANNED_HOSTS:
@@ -122,6 +140,7 @@ async def browser_checks(root, port, shots):
             await ctx.add_init_script(f"try{{localStorage.setItem('oakforest-gate','{h}')}}catch(e){{}}")
             await ctx.route('**/*', route)
             for path in PAGES + [p for p in EXTRA_PAGES if os.path.exists(os.path.join(root, p, 'index.html'))] + \
+                    [p for p in EXTRA_FILES if os.path.exists(os.path.join(root, p))] + \
                     ([NOT_FOUND] if os.path.exists(os.path.join(root, NOT_FOUND)) else []):
                 pg = await ctx.new_page(); errs, bad = [], []
                 pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
@@ -130,6 +149,10 @@ async def browser_checks(root, port, shots):
                       if r.url.startswith(f'http://127.0.0.1:{port}') and r.status >= 400 else None)
                 await pg.goto(f'http://127.0.0.1:{port}/{path}'); await pg.wait_for_timeout(7000)
                 sw, vw = await pg.evaluate('[document.documentElement.scrollWidth, innerWidth]')
+                if path == 'map/':  # 20 Dec 2026: parcels come as tiles; at least some must be on screen
+                    n = await pg.evaluate("(()=>{try{return map.querySourceFeatures('parcels',{sourceLayer:'parcels'}).length}catch(e){return -1}})()")
+                    if n <= 0:
+                        errs.append(f'no parcels drawn from the tiles ({n})')
                 fams = await pg.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/[\"']/g, ''))")
                 if 'Inter' not in fams:
                     errs.append(f'the site font Inter did not load (loaded: {sorted(set(fams))})')
@@ -153,7 +176,7 @@ def main():
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
     problems = static_checks(root)
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1'], cwd=root,
+    srv = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'serve.py'), str(a.port)], cwd=root,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
     try:

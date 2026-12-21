@@ -27,8 +27,6 @@ def token():
 def checks():
     t = token()
     return [
-        ('OpenFreeMap style', 'https://tiles.openfreemap.org/styles/positron', 'json'),
-        ('OpenFreeMap glyphs', 'https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf', None),
         ('Mapbox satellite tile', f'https://api.mapbox.com/v4/mapbox.satellite/10/283/386@2x.jpg90?access_token={t}', 'image'),
         ('Mapbox address search', f'https://api.mapbox.com/search/geocode/v6/forward?q=Waynesburg&limit=1&access_token={t}', 'json'),
         ('AWS terrain tile', 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/10/283/386.png', 'image'),
