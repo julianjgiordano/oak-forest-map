@@ -32,7 +32,7 @@ HTML = ['index.html', 'map/index.html', 'through-time/index.html', 'beneath/inde
         'story/index.html', 'about/index.html']
 # Unlinked preview pages: checked when they exist (they are on `drafts`, not on `main`).
 EXTRA_PAGES = ['graphics/static/', 'graphics/coal-purchases/']
-# Unlinked test pages that are single files (20 Dec 2026: the map drawn from vector tiles).
+# Single-file pages outside PAGES (20 Dec 2026: map/tiles.html, the old tiles test page, now only points to /map/).
 EXTRA_FILES = ['map/tiles.html']
 # The "page not found" page (20 Dec 2026), served by GitHub Pages for any missing address.
 NOT_FOUND = '404.html'
@@ -68,14 +68,21 @@ def html_pages(root):
 
 def static_checks(root):
     problems = []
-    # Map tiles (20 Dec 2026): the parcel tiles and list must be rebuilt (tools/make_parcel_tiles.py) whenever
-    # map/data/parcels.json changes; the list records the md5 of the parcels.json it was built from.
-    pj, pi = os.path.join(root, 'map/data/parcels.json'), os.path.join(root, 'map/data/parcel_index.json')
-    if os.path.exists(pj) and os.path.exists(pi):
+    # Map tiles (20 Dec 2026): /map/ draws parcels from map/data/parcel_tiles/ and parcel_index.json. The
+    # county parcels file is not part of the site any more; it stays on the Mac as the source
+    # (Greene County Web Map/01_Data/web_vgsi3/parcels.json). When the check runs in the Mac web copy it can see
+    # the source, and the tiles must have been built from it (the list records the source's md5).
+    pi = os.path.join(root, 'map/data/parcel_index.json')
+    if os.path.exists(os.path.join(root, 'map/data/parcels.json')):
+        problems.append('map/data/parcels.json is in the site: it is no longer served (the map uses tiles); keep it only as the Mac source')
+    if not (os.path.exists(pi) and os.path.isdir(os.path.join(root, 'map/data/parcel_tiles'))):
+        problems.append('map tiles missing: map/data/parcel_index.json or map/data/parcel_tiles/')
+    src = os.path.join(root, '..', '..', 'Greene County Web Map', '01_Data', 'web_vgsi3', 'parcels.json')
+    if os.path.exists(pi) and os.path.exists(src):
         import hashlib
         got = json.load(open(pi)).get('src_md5')
-        if got != hashlib.md5(open(pj, 'rb').read()).hexdigest():
-            problems.append('map tiles are out of date: rerun tools/make_parcel_tiles.py (parcels.json changed)')
+        if got != hashlib.md5(open(src, 'rb').read()).hexdigest():
+            problems.append('map tiles are out of date: rerun tools/make_parcel_tiles.py (the parcels source changed)')
     for p in html_pages(root):
         s = open(os.path.join(root, p)).read()
         for host in BANNED_HOSTS:
@@ -142,6 +149,10 @@ async def browser_checks(root, port, shots):
                       if r.url.startswith(f'http://127.0.0.1:{port}') and r.status >= 400 else None)
                 await pg.goto(f'http://127.0.0.1:{port}/{path}'); await pg.wait_for_timeout(7000)
                 sw, vw = await pg.evaluate('[document.documentElement.scrollWidth, innerWidth]')
+                if path == 'map/':  # 20 Dec 2026: parcels come as tiles; at least some must be on screen
+                    n = await pg.evaluate("(()=>{try{return map.querySourceFeatures('parcels',{sourceLayer:'parcels'}).length}catch(e){return -1}})()")
+                    if n <= 0:
+                        errs.append(f'no parcels drawn from the tiles ({n})')
                 fams = await pg.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/[\"']/g, ''))")
                 if 'Inter' not in fams:
                     errs.append(f'the site font Inter did not load (loaded: {sorted(set(fams))})')

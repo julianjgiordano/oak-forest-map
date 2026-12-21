@@ -134,7 +134,7 @@ dialog.about::backdrop{background:rgba(20,18,15,.45)}
   <a href="../../about/">About</a>
 </nav>
 <div id="map" role="region" aria-label="Map of Greene County parcels colored by owner. The search in the side panel offers the same information."></div>
-<div id="loading">Loading 29,000 parcels…</div>
+<div id="loading">Loading the map…</div>
 <aside id="side" aria-label="Map information and parcel search">
  <header>
   <button id="sheetbtn" aria-label="Expand or collapse panel" aria-expanded="false"></button>
@@ -351,8 +351,10 @@ map.addControl(new Reset(),'top-right');
 
 const DATA={};
 const load=n=>fetch('../../map/data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' '+r.status);return r.json()});
-const ready=Promise.all(['parcels','mines','panels','minedout','village_outline','county_outline','places'].map(n=>load(n).then(d=>DATA[n]=d))).then(()=>{
- P=DATA.parcels;P.features.forEach(f=>byPid[f.properties.i]=f);
+const ready=Promise.all(['parcel_index','mines','panels','minedout','village_outline','county_outline','places'].map(n=>load(n).then(d=>DATA[n]=d))).then(()=>{
+ // 20 Dec 2026: parcels.json is no longer on the site; the list (owner, acres, coal periods, extent) comes from
+ // parcel_index.json and the shapes from the map's vector tiles (../../map/data/parcel_tiles/).
+ P={features:DATA.parcel_index.r.map(r=>{const p=Object.assign({i:r[0],g:r[1],o:r[2],a:r[3]},r[8]||{});const f={properties:p,_bb:[[r[4],r[5]],[r[6],r[7]]]};byPid[p.i]=f;return f})};
  DATA.mines.features.forEach(f=>f.properties.kind=/permit/i.test(f.properties.source)?'permit':'legacy');
  DATA.mineLabels={type:'FeatureCollection',features:DATA.mines.features.map(f=>({type:'Feature',properties:{label:f.properties.label.replace(/ Mine$/,''),status:f.properties.status,kind:f.properties.kind},geometry:{type:'Point',coordinates:labelPoint(f.geometry)}}))};
  prepAnim();
@@ -402,9 +404,9 @@ function addLayers(){
  }
  map.addSource('minedout',{type:'geojson',data:DATA.minedout});
  map.addLayer({id:'minedout',type:'fill',source:'minedout',paint:{'fill-pattern':'hatch','fill-opacity':sat?0.7:0.45}},before);
- map.addSource('parcels',{type:'geojson',data:P,promoteId:'i',tolerance:0.2});
- map.addLayer({id:'fill',type:'fill',source:'parcels',paint:{'fill-color':todayColor(),'fill-opacity':todayOpacity()}},before);
- map.addLayer({id:'line',type:'line',source:'parcels',minzoom:12,paint:{'line-color':sat?'rgba(255,255,255,.6)':['match',['get','g'],'I','#8a3a00','C','#00466e','O','#7a5f72','#777'],'line-opacity':['interpolate',['linear'],['zoom'],12,0,13.5,0.5,16,0.8],'line-width':['interpolate',['linear'],['zoom'],13,0.3,17,1]}},before);
+ map.addSource('parcels',{type:'vector',tiles:[new URL('../../map/data/parcel_tiles/{z}/{x}/{y}.pbf.json',location.href).href.replace(/%7B/g,'{').replace(/%7D/g,'}')],minzoom:7,maxzoom:15,bounds:[-80.53,39.71,-79.89,40.03],promoteId:{parcels:'i'}});
+ map.addLayer({'source-layer':'parcels',id:'fill',type:'fill',source:'parcels',paint:{'fill-color':todayColor(),'fill-opacity':todayOpacity()}},before);
+ map.addLayer({'source-layer':'parcels',id:'line',type:'line',source:'parcels',minzoom:12,paint:{'line-color':sat?'rgba(255,255,255,.6)':['match',['get','g'],'I','#8a3a00','C','#00466e','O','#7a5f72','#777'],'line-opacity':['interpolate',['linear'],['zoom'],12,0,13.5,0.5,16,0.8],'line-width':['interpolate',['linear'],['zoom'],13,0.3,17,1]}},before);
  map.addSource('panels',{type:'geojson',data:DATA.panels});
  map.addLayer({id:'panels',type:'fill',source:'panels',paint:{'fill-color':sat?'#ffffff':'#2a2a2a','fill-opacity':sat?0.3:0.35}});
  map.addLayer({id:'panels-line',type:'line',source:'panels',paint:{'line-color':sat?'#ffffff':'#2a2a2a','line-width':0.5,'line-opacity':0.6}});
@@ -417,7 +419,7 @@ function addLayers(){
  map.addLayer({id:'county',type:'line',source:'county',paint:{'line-color':sat?'#fff':'#444','line-width':1.6,'line-opacity':0.8}});
  map.addSource('village',{type:'geojson',data:DATA.village_outline});
  map.addLayer({id:'village',type:'line',source:'village',paint:{'line-color':sat?'#fff':'#111','line-width':['interpolate',['linear'],['zoom'],10,1,15,2.4],'line-dasharray':[2,1]}});
- map.addLayer({id:'sel',type:'line',source:'parcels',filter:['==',['get','i'],sel||'__none__'],paint:{'line-color':sat?'#ffffff':'#111','line-width':3.2}});
+ map.addLayer({'source-layer':'parcels',id:'sel',type:'line',source:'parcels',filter:['==',['get','i'],sel||'__none__'],paint:{'line-color':sat?'#ffffff':'#111','line-width':3.2}});
  map.addSource('minelab',{type:'geojson',data:DATA.mineLabels});
  map.addLayer({id:'mine-lab',type:'symbol',source:'minelab',layout:{'text-field':['get','label'],'text-size':['interpolate',['linear'],['zoom'],8,10.5,12,13],'text-font':FONT,'text-allow-overlap':false},
   paint:{'text-color':sat?'#FFD84D':['match',['get','kind'],'legacy','#555','#222'],'text-halo-color':sat?'rgba(0,0,0,.7)':'rgba(255,255,255,.9)','text-halo-width':1.5}});
@@ -465,7 +467,7 @@ function drawChart(){
 }
 function setYear(y,force){
  curYear=y;document.getElementById('slider').value=y;document.getElementById('yr').textContent=y>=YN?'Today':y;
- if(map.getSource('parcels'))for(const pid of animPids){const g=groupAt(byPid[pid].properties.cp,y);if(force||cur[pid]!==g){cur[pid]=g;map.setFeatureState({source:'parcels',id:pid},{a:g})}}
+ if(map.getSource('parcels'))for(const pid of animPids){const g=groupAt(byPid[pid].properties.cp,y);if(force||cur[pid]!==g){cur[pid]=g;map.setFeatureState({source:'parcels',sourceLayer:'parcels',id:pid},{a:g})}}
  const i=y-Y0;if(series){const t=series.C[i]+series.I[i]+series.O[i];
   document.getElementById('acount').innerHTML=`<b>${Math.round(t).toLocaleString('en-US')} acres</b> owned by coal companies${y>=YN?' today (mapped parcels)':' at the end of '+y+' (mapped parcels, county records)'}`;
   const ln=document.getElementById('cy');if(ln){const xx=i/(YN-Y0)*350;ln.setAttribute('x1',xx);ln.setAttribute('x2',xx)}}
@@ -483,12 +485,12 @@ document.getElementById('slider').oninput=e=>{stop();setYear(+e.target.value)};
 const tip=document.getElementById('tip');
 map.on('mousemove','fill',e=>{
  const p=e.features[0].properties;map.getCanvas().style.cursor='pointer';
- if(hov!==p.i){if(hov)map.setFeatureState({source:'parcels',id:hov},{hover:false});hov=p.i;map.setFeatureState({source:'parcels',id:hov},{hover:true});}
+ if(hov!==p.i){if(hov)map.setFeatureState({source:'parcels',sourceLayer:'parcels',id:hov},{hover:false});hov=p.i;map.setFeatureState({source:'parcels',sourceLayer:'parcels',id:hov},{hover:true});}
  const nm=isPerson(p.o)&&!SHOW_PRIVATE_NAMES?'Private owner':title(p.o);
  tip.innerHTML=p.i?`${esc(nm)} <small>· ${esc(acresTxt(p.a))}</small>`:'<small>No county record for this shape</small>';
  const r=map.getContainer().getBoundingClientRect();tip.style.left=(r.left+e.point.x)+'px';tip.style.top=(r.top+e.point.y)+'px';tip.style.display='block';
 });
-map.on('mouseleave','fill',()=>{map.getCanvas().style.cursor='';tip.style.display='none';if(hov)map.setFeatureState({source:'parcels',id:hov},{hover:false});hov=null;});
+map.on('mouseleave','fill',()=>{map.getCanvas().style.cursor='';tip.style.display='none';if(hov)map.setFeatureState({source:'parcels',sourceLayer:'parcels',id:hov},{hover:false});hov=null;});
 map.on('click','fill',e=>{const i=e.features[0].properties.i;if(i)select(i,false)});
 
 // ---------- side panel: search and jump-to ----------
@@ -523,7 +525,7 @@ const TAG={I:'Coal company',C:'Coal company',O:'Coal company',G:'Pennsylvania Ga
 async function select(pid,fly){
  if(!pid)return;const f=byPid[pid];if(!f)return;sel=pid;const p=f.properties;
  if(map.getLayer('sel'))map.setFilter('sel',['==',['get','i'],pid]);
- if(fly)map.fitBounds(bboxOf(f.geometry),{padding:80,maxZoom:17,duration:reduce?0:700});
+ if(fly)map.fitBounds(f._bb,{padding:80,maxZoom:17,duration:reduce?0:700});
  history.replaceState(null,'','#'+pid);
  list.style.display='none';detail.style.display='block';detail.innerHTML='<div class="note">Loading…</div>';
  const det=await detailFor(pid);if(sel!==pid)return;

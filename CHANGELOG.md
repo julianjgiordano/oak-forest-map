@@ -2,6 +2,13 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): /map/ draws parcels from vector tiles (Julian: "I like it!")
+- map/index.html is now the tiles version (what map/tiles.html was): parcel shapes come as vector tiles (map/data/parcel_tiles/), only for the part of the county on screen, and the parcel list (map/data/parcel_index.json) loads only when a search, an address or a link to a parcel needs it. First view about 1.1 MB instead of about 2.3 MB; phones no longer parse an 11 MB file. Everything else on the page is unchanged.
+- map/data/parcels.json is no longer part of the site. It stays on Julian's Mac as the source (Greene County Web Map/01_Data/web_vgsi3/parcels.json); tools/make_parcel_tiles.py reads it from there.
+- map/tiles.html now only points to /map/ (old links keep working); tools/make_tiles_test.py retired.
+- Page check: fails if map/data/parcels.json is back in the site or the tiles are missing; checks that /map/ draws parcels from the tiles; in the Mac web copy, that the tiles match the source.
+- README: the map tiles section rewritten; analytics (Google Analytics and Cloudflare Web Analytics) added to the "Publication day" checklist.
+
 ## Draft (20 Dec 2026, not yet published): no more OpenFreeMap at run time
 - Story opening map: state lines, state names and the nine city names now come from story/data/region.json (60 KB; made by tools/make_story_region.py from Natural Earth state lines and label points and the place points in the site's stored base map tiles), and label fonts from assets/basemap/fonts/, instead of OpenFreeMap's live planet tiles. "Washington" is now Washington, Pa. only (the old name filter could also label Washington, D.C.). Story rebuilt.
 - map/, through-time/, graphics/coal-purchases/: the OpenFreeMap fallback (used only if the site's own stored base map failed to load) removed.

@@ -1,4 +1,7 @@
-"""Build map/tiles.html, the map drawn from vector tiles, from map/index.html (test of 20 Dec 2026,
+"""RETIRED 20 Dec 2026: map/index.html is now the tiles version itself (Julian: "I like it!"), so there is
+nothing left to convert, and map/tiles.html is only a pointer to /map/. Kept for the record; running it stops.
+
+Was: build map/tiles.html, the map drawn from vector tiles, from map/index.html (test of 20 Dec 2026,
 Julian: "yes please"). Everything else on the page is the real map's; only how parcels arrive changes:
   - parcel shapes come as tiles (data/parcel_tiles/), only for the part of the county on screen;
   - owners, acres and outlines' extents come from a small list (data/parcel_index.json), fetched only when
@@ -8,6 +11,7 @@ Julian: "yes please"). Everything else on the page is the real map's; only how p
 Run from the web folder after make_parcel_tiles.py:  python3 tools/make_tiles_test.py .
 """
 import os, sys
+sys.exit('make_tiles_test.py is retired (20 Dec 2026): map/index.html already draws parcels from tiles. Edit map/index.html directly.')
 W = sys.argv[1] if len(sys.argv) > 1 else '.'
 s = open(os.path.join(W, 'map', 'index.html')).read()
 
