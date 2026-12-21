@@ -174,7 +174,7 @@ dialog.about::backdrop{background:rgba(20,18,15,.45)}
  <div class="in">
   <button class="x" onclick="about.close()" aria-label="Close">×</button>
   <h2 id="abouth">About this map</h2>
-  <p>This map shows who owns the surface of every parcel in Greene County, Pennsylvania, with land owned by coal companies in color. It began with the village of Oak Forest, where coal companies own 26 of 31 parcels, and asks how far that pattern extends. Click a parcel to see its owner, its recorded sales and the mines beneath it.</p>
+  <p>This map shows who owns the surface of every parcel in Greene County, Pennsylvania, with land owned by coal companies in color. It began with the village of Oak Forest, where coal companies own 22 of 24 parcels, and asks how far that pattern extends. Click a parcel to see its owner, its recorded sales and the mines beneath it.</p>
   <h4>Key findings</h4>
   <ul>
    <li>Coal companies own 51,920 acres of Greene County's surface, about one acre in seven (14.1 percent of the county's land area). Two groups hold most of it: CONSOL / Core and affiliates (29,019 acres) and Iron Senergy and its predecessors (16,368 acres). Each owns more of the county than the Pennsylvania Game Commission (16,145 acres).</li>
@@ -187,7 +187,7 @@ dialog.about::backdrop{background:rgba(20,18,15,.45)}
   <h4>Sources</h4>
   <ul>
    <li><b>Ownership, acreage, sales and land use</b>: Greene County assessment records via Vision Government Solutions, accessed 17–18 November 2026, classified in the Greene County Coal-Company Land Ownership Dataset, version 5.6.</li>
-   <li><b>Oak Forest deeds</b>: the 31 village parcels' deeds, read at the Greene County Recorder of Deeds, Waynesburg, and transcribed by Julian Giordano. Where a deed or the county shows $0 or a nominal sum, the price was calculated from the realty transfer tax recorded on the deed where possible.</li>
+   <li><b>Oak Forest deeds</b>: the deeds of 31 parcels in and around the village (24 in the village, 7 beside it), read at the Greene County Recorder of Deeds, Waynesburg, and transcribed by Julian Giordano. Where a deed or the county shows $0 or a nominal sum, the price was calculated from the realty transfer tax recorded on the deed where possible.</li>
    <li><b>Parcel boundaries</b>: Pennsylvania Department of Environmental Protection, PA_Parcels map service (simplified for the web by about 1 m). Boundaries are approximate.</li>
    <li><b>Mines</b>: Pennsylvania DEP District Mining Operations: underground mine permit boundaries, longwall panels and mined-out areas (downloaded 22 November 2026).</li>
    <li><b>Game lands</b>: parcels recorded to the Pennsylvania Game Commission (by name or its Harrisburg headquarters address) in the county records.</li>
@@ -267,6 +267,9 @@ function natural(s){
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fmtDate(iso,long){if(!iso)return 'date not recorded';const [y,m,d]=iso.split('-').map(Number);return long?`${MON[m-1]} ${y}`:`${MS[m-1]} ${d}, ${y}`}
+// The 24 parcels of Oak Forest village: at least 10% inside the outline drawn from the 1876 plat and the 1961 USGS map,
+// or holding a building that map shows inside it (Julian, 20 Dec 2026). p.v marks the 31 parcels whose deeds were read.
+const OAK_FOREST=new Set(["4848","4850","4851","4852","4853","4855","4860","4869","4870","4871","4872","4873","4876","4877","4878","4879","4880","4881","4882","4883","4884","4885","4886","4887"]);
 function parseVDate(s){ // village dates come as "Nov 23, 2010" or "06/05/2017"
  s=String(s||'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
  m=s.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})$/);if(m){const i=MS.indexOf(m[1]);if(i>=0)return `${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}
@@ -529,13 +532,13 @@ async function select(pid,fly){
  history.replaceState(null,'','#'+pid);
  list.style.display='none';detail.style.display='block';detail.innerHTML='<div class="note">Loading…</div>';
  const det=await detailFor(pid);if(sel!==pid)return;
- const R=rowsFor(pid,det),coal=['I','C','O'].includes(p.g),vill=!!p.v;
+ const R=rowsFor(pid,det),coal=['I','C','O'].includes(p.g),vill=!!p.v,inOak=OAK_FOREST.has(pid);
  const head=coal&&det.vh&&det.vh.company?esc(det.vh.company):(coal?esc(GR[p.g].n):nameHTML(p.o));
  let h=`<button class="linkbtn back">← Back</button><h2 tabindex="-1">${head}</h2>`;
  if(coal)h+=`<div class="rec">Recorded owner: ${nameHTML(p.o)}</div>`;
  const tg=TAG[p.g];
  if(tg)h+=`<span class="tag" style="background:${p.g==='G'?'#4f8a47':GR[p.g].c}">${esc(tg)}${coal?' · '+esc(GR[p.g].n):''}</span>`;
- if(vill)h+=` <span class="tag" style="background:#555">Oak Forest village</span>`;
+ if(inOak||vill)h+=` <span class="tag" style="background:#555">${inOak?'Oak Forest village':'Beside Oak Forest'}</span>`;
  h+=`<div class="summary">${summary(pid,p,det,R)}</div>`;
  if(det.vh&&det.vh.photo)h+=`<img class="photo" src="../../${esc(det.vh.photo)}" alt="Photograph of parcel ${esc(pid)}">`;
  if(det.vh&&det.vh.history_text)h+=`<div class="hist">${esc(det.vh.history_text)}</div>`;

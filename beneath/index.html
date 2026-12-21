@@ -1891,7 +1891,7 @@ function pick(ev) {
 }
 function showTip(ev, l) {
   const own = l.coal ? `Owned by a coal company${l.company ? ' (' + l.company + ')' : ''}${l.first_coal_year ? ', since ' + l.first_coal_year : ''}.` : 'Not owned by a coal company.';
-  tip.innerHTML = `<b>Parcel ${l.pid}</b>${l.village ? ' · Oak Forest' : ''}<br>${own}<br><span class="k">Click to open it on the property map</span>`;
+  tip.innerHTML = `<b>Parcel ${l.pid}</b>${l.village === 1 ? ' · Oak Forest' : l.village === 2 ? ' · beside Oak Forest' : ''}<br>${own}<br><span class="k">Click to open it on the property map</span>`;
   tip.style.display = 'block';
   const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8);
   tip.style.left = x + 'px'; tip.style.top = y + 'px';

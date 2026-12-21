@@ -46,6 +46,7 @@ open(os.path.join(root, 'data.js'), 'w').write('const PARCELS=' + json.dumps(P, 
 json.dump(P, open(os.path.join(root, 'data', 'oak_forest_parcels.geojson'), 'w'))
 with open(os.path.join(root, 'data', 'oak_forest_village_deeds.csv'), 'w', newline='') as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+# in_village = the 24 parcels of the village outline (20 Dec 2026); deeds_read = the 31 whose deeds were read
 v = [f['properties'] for f in P['features'] if str(f['properties'].get('in_village')) == '1']
 from collections import Counter
 print('village', len(v), 'first coal years', sorted(Counter(p['first_coal_year'] for p in v).items(), key=lambda x: str(x[0])))
