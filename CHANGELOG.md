@@ -2,7 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
-## Draft (20 Dec 2026, not yet published): Oak Forest defined from the historical record
+## Published as v2.10 (main e3a882c, 20 Dec 2026): the draft below (Oak Forest definition), without graphics/coal-purchases/
+
+## Draft (20 Dec 2026): Oak Forest defined from the historical record
 - The village is now an outline (15.1 acres) drawn from the 1876 atlas plat and the 1961 USGS map. A parcel counts if at least 10 percent of it is inside, or if a building the 1961 map shows inside the outline stands on it: 24 parcels, 22 owned by coal companies (92 percent), 25 of 44 listed acres (56 percent). It was 26 of 31 parcels, 255 of 474 acres (54 percent), chosen during the deed research.
 - index.html, map/, about/, graphics/coal-purchases/: wording and numbers; About explains the definition and gives the old count; purchase waves are now 2007-2011 and 2016-2021 (the 1998-2003 purchases were on parcels beside the village).
 - map/ and graphics/coal-purchases/: "Oak Forest village" tag on the 24; "Beside Oak Forest" on the other 7 whose deeds were read (they keep their deed histories). beneath/ and story tooltips the same.
