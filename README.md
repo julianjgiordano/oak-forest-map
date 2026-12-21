@@ -51,6 +51,10 @@ Julian, 20 Dec 2026: nothing findable before publication; very findable after. O
    - About page: a short privacy line saying what is measured (page views, no names or addresses; Google Analytics sets cookies, Cloudflare's does not) and linking to the privacy contact. Decide whether a cookie notice is needed for Google Analytics.
    - Run the page check (CSP violations show up there) and confirm both dashboards receive a visit.
 
+## Large media on Cloudflare R2 (since 20 Dec 2026)
+
+The drone title video and the drone map images are too big for this repo; they go in the R2 bucket `oak-forest-media` (Julian's Cloudflare account, free plan: 10 GB-month storage, 1M writes and 10M reads a month, no egress fees; a $1 budget alert emails him). Public address: `https://pub-e745be405e6243fc9c7182d3f3fb4e33.r2.dev/<file>` (Cloudflare's rate-limited r2.dev address; a custom domain such as `media.juliangiordano.com` would need the domain's DNS on Cloudflare). CORS allows GET and HEAD with Range from the live domain, the github.io address, the private preview and `localhost`/`127.0.0.1:8792`. Every page's CSP lists the address under `img-src`, `media-src` and `connect-src`. Uploads: dashboard (bucket → Objects → Upload, up to 300 MB a file) or the S3 API; keep the original files on the Mac.
+
 ## Map parcels as vector tiles (since 20 Dec 2026)
 
 `/map/` draws the 29,000 parcels from vector tiles (`map/data/parcel_tiles/{z}/{x}/{y}.pbf.json`), loading only the part of the county on screen, and fetches the parcel list (`map/data/parcel_index.json`: owner, acres, extent) only when a search, an address or a link to a parcel needs it.

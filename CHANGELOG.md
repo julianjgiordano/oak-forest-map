@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (20 Dec 2026, not yet published): R2 address in the CSP
+- Cloudflare R2 bucket oak-forest-media for the drone title video and drone map images (empty until Julian's exports). Its public address (https://pub-e745be405e6243fc9c7182d3f3fb4e33.r2.dev) added to img-src, connect-src and a new media-src in every page's Content-Security-Policy; story rebuilt. README section "Large media on Cloudflare R2".
+
+## Published as v2.9 (main 1eca973, 20 Dec 2026): the two drafts below (tiles map; no OpenFreeMap)
+
 ## Draft (20 Dec 2026, not yet published): /map/ draws parcels from vector tiles (Julian: "I like it!")
 - map/index.html is now the tiles version (what map/tiles.html was): parcel shapes come as vector tiles (map/data/parcel_tiles/), only for the part of the county on screen, and the parcel list (map/data/parcel_index.json) loads only when a search, an address or a link to a parcel needs it. First view about 1.1 MB instead of about 2.3 MB; phones no longer parse an 11 MB file. Everything else on the page is unchanged.
 - map/data/parcels.json is no longer part of the site. It stays on Julian's Mac as the source (Greene County Web Map/01_Data/web_vgsi3/parcels.json); tools/make_parcel_tiles.py reads it from there.
