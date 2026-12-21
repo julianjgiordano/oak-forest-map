@@ -32,8 +32,8 @@ HTML = ['index.html', 'map/index.html', 'through-time/index.html', 'beneath/inde
         'story/index.html', 'about/index.html']
 # Unlinked preview pages: checked when they exist (they are on `drafts`, not on `main`).
 EXTRA_PAGES = ['graphics/static/', 'graphics/coal-purchases/']
-# Single-file pages outside PAGES (20 Dec 2026: map/tiles.html, the old tiles test page, now only points to /map/).
-EXTRA_FILES = ['map/tiles.html']
+# Single-file pages outside PAGES, checked when they exist (none at present; map/tiles.html deleted 20 Dec 2026).
+EXTRA_FILES = []
 # The "page not found" page (20 Dec 2026), served by GitHub Pages for any missing address.
 NOT_FOUND = '404.html'
 # Since 20 Dec 2026 fonts and MapLibre are served from the site itself (assets/fonts/, assets/vendor/).

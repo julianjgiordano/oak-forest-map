@@ -7,6 +7,7 @@ Every change is a commit on GitHub (Commits tab). To see or restore an earlier v
 - map/data/parcels.json is no longer part of the site. It stays on Julian's Mac as the source (Greene County Web Map/01_Data/web_vgsi3/parcels.json); tools/make_parcel_tiles.py reads it from there.
 - map/tiles.html now only points to /map/ (old links keep working); tools/make_tiles_test.py retired.
 - Page check: fails if map/data/parcels.json is back in the site or the tiles are missing; checks that /map/ draws parcels from the tiles; in the Mac web copy, that the tiles match the source.
+- Deleted with Julian's OK: map/tiles.html, tools/make_tiles_test.py, map/data/parcels.pmtiles, assets/vendor/pmtiles/ (no page used them; all in the git history).
 - README: the map tiles section rewritten; analytics (Google Analytics and Cloudflare Web Analytics) added to the "Publication day" checklist.
 
 ## Draft (20 Dec 2026, not yet published): no more OpenFreeMap at run time

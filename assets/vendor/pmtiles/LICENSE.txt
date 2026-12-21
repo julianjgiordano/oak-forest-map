@@ -1,2 +1,0 @@
-pmtiles 4.5.0 (npm, dist/pmtiles.js), https://github.com/protomaps/PMTiles
-License: BSD-3-Clause, Copyright (c) 2021 Protomaps LLC. Full text: https://github.com/protomaps/PMTiles/blob/main/LICENSE
