@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (22 Dec 2026, late evening, not yet published): graphic i, version 2, and the year-by-year animation (i2)
+- graphics/static/ (unlinked preview page): graphic i redrawn from the corrected outline positions, now 36 buildings in 2006 (22 houses, a church, 13 outbuildings) and 8 in 2026. The added one is a small outbuilding. The note now says that 12 of the 34 buildings lost were gone before a coal-company purchase, or stood on land with none on record (was "at least six"). Replaces the 35-building version below.
+- New graphic i2 below it: the same map for every year from 2006 to 2026, with play, pause and a button for each year. It starts when it scrolls into view, and stays still for readers who ask their device for less motion. Where two photographs are more than a year apart, the year shown is the middle of the gap. No photo is shown.
+
 ## Draft (22 Dec 2026, not yet published): story graphic i, Oak Forest before and after the buyouts
 - graphics/static/ (unlinked preview page): two outline maps drawn to one scale, 35 buildings in 2006 (22 houses, a church, 12 outbuildings) and 8 in 2026 (3 houses, 5 outbuildings); two stood in both years. Buildings traced from the 2006 aerial photo and checked in drone photos of April to August 2026; no photo is shown. The note says that not every loss followed a coal-company purchase.
 
