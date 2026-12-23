@@ -9,7 +9,7 @@ Every change is a commit on GitHub (Commits tab). To see or restore an earlier v
 ## Draft (22 Dec 2026, not yet published): Through Time photographs lined up with each other
 - through-time/tiles/: 15 of the 17 aerial years re-cut so every photograph sits on one frame, the USGS lidar of 2019 (1939, 1950, 1958, 1967, 1982, 1992, 2006, 2008, 2010, 2013, 2015, 2017, 2019, 2022, 2024). 2009 and 2018 already fitted. Typical leftover error in the village about 0.2 to 0.5 m (1939 about 0.8 m; before, up to 4.4 m). Positions only, no change of color. The earlier tiles stay in the git history.
 - through-time/ captions and about/: the new errors and how the photographs were lined up. The 1876 plat is unchanged.
-- Vanished-building outlines: no longer moved year by year, except on the two unchanged photographs.
+- The "Vanished buildings" layer, its counter and its About section are off: no outlines go on top of the photographs (Julian, 22 Dec). What was lost is shown by story graphics i and i2 instead. The data file through-time/ghost_buildings.geojson stays in the repository, unused.
 - sw.js: cache version raised so browsers drop the old tiles.
 
 ## Draft (22 Dec 2026, not yet published): story graphic i, Oak Forest before and after the buyouts

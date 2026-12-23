@@ -8,7 +8,7 @@
    - Everything else (scripts, fonts, data, base-map and Through Time tiles): the saved copy is
      shown at once and refreshed in the background.
    To make every browser drop its old copies (e.g. after a big data change), raise VERSION. */
-const VERSION = 'v4-2026-12-22';
+const VERSION = 'v5-2026-12-22';
 const PAGES = 'oakforest-pages-' + VERSION;
 const FILES = 'oakforest-files-' + VERSION;
 

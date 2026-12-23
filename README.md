@@ -21,7 +21,7 @@ A static site on GitHub Pages: plain HTML, CSS and JavaScript, no build step for
 - `story/index.html` is generated: edit `tools/story_parts/` (and `beneath/index.html`, whose head and scene it reuses), then run `python3 tools/make_story.py .`. Never edit the story page by hand.
 - `beneath/data/p75.json`: `tools/build_beneath_data.py`, `build_beneath_extra.py`, `build_beneath_gates.py`, `fix_beneath_roads.py`, `build_beneath_power.py` (the source data live in the project's Mac folder).
 - `map/data/`: `build_web_data.py` in the Mac folder "Greene County Web Map".
-- `through-time/ghost_buildings.geojson` (drafts): `web_export.py` in the Mac folder "Oak Forest Through Time/ghost_buildings".
+- `through-time/ghost_buildings.geojson` (drafts; no page uses it since 22 Dec 2026): `web_export.py` in the Mac folder "Oak Forest Through Time/ghost_buildings".
 - `assets/basemap/`: a stored copy of the OpenFreeMap positron style for Greene County (see its README).
 - `data.js`, `data/`: `tools/build_data.py` (village map data and downloads).
 
