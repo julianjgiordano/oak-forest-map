@@ -2,6 +2,9 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (22 Dec 2026, not yet published): story graphic i, Oak Forest before and after the buyouts
+- graphics/static/ (unlinked preview page): two outline maps drawn to one scale, 35 buildings in 2006 (22 houses, a church, 12 outbuildings) and 8 in 2026 (3 houses, 5 outbuildings); two stood in both years. Buildings traced from the 2006 aerial photo and checked in drone photos of April to August 2026; no photo is shown. The note says that not every loss followed a coal-company purchase.
+
 ## Draft (21 Dec 2026, not yet published): more power lines in the Panel 75 model
 - beneath/ and the story: 22 new spans from the 2019 lidar (Hoy Hill Road junction, Hoy Hill Road to the substation, the line running north west of Oak Forest Road), and the village: 24 poles and 24 spans, with thin electric wires at the pole tops and two heavier telephone cables lower down along Oak Forest Road; three transformers and a street light.
 - Village lines placed from the PEMA 2022 orthophoto and checked against Google Street View (May 2023, September 2026; no Google imagery used on the site). The wires along Water Street and Maple Run Road are assumed; to be checked against drone photos.
