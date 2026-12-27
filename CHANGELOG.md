@@ -2,6 +2,15 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## v2.11 (27 Dec 2026): Through Time photographs lined up; the 1876 plat realigned; village outline 13.8 acres (Julian: "yes" to all three)
+- through-time/tiles/: 15 of the 17 aerial years re-cut so every photograph sits on one frame, the USGS lidar of 2019 (1939, 1950, 1958, 1967, 1982, 1992, 2006, 2008, 2010, 2013, 2015, 2017, 2019, 2022, 2024). 2009 and 2018 already fitted. Typical leftover error in the village about 0.2 to 0.5 m (1939 about 0.8 m; before, up to 4.4 m). Positions only, no change of color. The earlier tiles stay in the git history.
+- through-time/tiles/1876/: the plat placed again as a whole (shift, rotation and scale only, so the drawing keeps its shape), fitted to Main and Water Streets, Pursley Creek, the bridge and today's lot corners. The earlier placement, from five street points, drew the village about 8 percent too large. Now about 1 m across the streets and 5 to 10 m at the creek and the bridge (the bridge was 26 m off, now 5). 64 tiles; 17 tiles at the edge of the earlier, larger placement are removed.
+- map/data/village_outline.json: the village outline follows the realigned plat: 13.8 acres (was 15.1). Same 24 parcels, 22 coal-owned. Drawn in the story opening.
+- through-time/ captions and about/: the new errors and how the photographs and the plat were lined up; "an outline of about 14 acres" (was 15); the plat is drawn at "about 163 ft to the inch" (was 177).
+- about/: the Through Time paragraph now says the property lines are from Greene County's own parcel map (they have been since v2.7; it still named the PA DEP parcel layer).
+- sw.js: cache version raised so browsers drop the old tiles and outline.
+- Not published: the graphics previews, the added power lines, the search-engine line and the R2 address stay on drafts.
+
 ## v2.10 (20 Dec 2026): Oak Forest defined from the historical record (Julian: "you have my okay")
 - The village is now an outline (15.1 acres) drawn from the 1876 atlas plat and the 1961 USGS map. A parcel counts if at least 10 percent of it is inside, or if a building the 1961 map shows inside the outline stands on it: 24 parcels, 22 owned by coal companies (92 percent), 25 of 44 listed acres (56 percent). It was 26 of 31 parcels, 255 of 474 acres (54 percent), chosen during the deed research.
 - Landing page, map/ and about/: wording and numbers. About explains the definition and gives the old count; the purchase waves are now 2007-2011 and 2016-2021 (the 1998-2003 purchases were on parcels beside the village).
