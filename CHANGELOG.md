@@ -2,6 +2,11 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Published as v2.11 (main 34bdb0f, 27 Dec 2026): the two drafts below marked "25 Dec" and "22 Dec ... Through Time photographs lined up", plus one About sentence
+- Live now: the realigned 1876 plat, the 13.8-acre village outline, the 15 lined-up aerial years, their captions and About wording, sw.js v6.
+- about/ (here and on main): the Through Time paragraph says the property lines are from Greene County's own parcel map (they have been since v2.7; it still named the PA DEP parcel layer).
+- Still on drafts only: graphics/static/, graphics/coal-purchases/, the added power lines (beneath/, story, their About sentence), the search-engine line and the R2 address.
+
 ## Draft (25 Dec 2026, not yet published): the 1876 plat realigned, and the village outline redrawn on it (13.8 acres)
 - through-time/tiles/1876/: the plat placed again as a whole (shift, rotation and scale only, so the drawing keeps its shape), fitted to Main and Water Streets, Pursley Creek, the bridge and today's lot corners. The earlier placement, from five street points, drew the village about 8 percent too large. Now about 1 m across the streets and 5 to 10 m at the creek and the bridge (the bridge was 26 m off, now 5). 64 tiles; 17 tiles at the edge of the earlier, larger placement are removed. No change of color. The earlier tiles stay in the git history.
 - map/data/village_outline.json: the village outline follows the realigned plat: 13.8 acres (was 15.1). Same 24 parcels, 22 coal-owned. Drawn in the story opening and on graphics/coal-purchases/.
