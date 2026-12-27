@@ -2,6 +2,13 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (25 Dec 2026, not yet published): the 1876 plat realigned, and the village outline redrawn on it (13.8 acres)
+- through-time/tiles/1876/: the plat placed again as a whole (shift, rotation and scale only, so the drawing keeps its shape), fitted to Main and Water Streets, Pursley Creek, the bridge and today's lot corners. The earlier placement, from five street points, drew the village about 8 percent too large. Now about 1 m across the streets and 5 to 10 m at the creek and the bridge (the bridge was 26 m off, now 5). 64 tiles; 17 tiles at the edge of the earlier, larger placement are removed. No change of color. The earlier tiles stay in the git history.
+- map/data/village_outline.json: the village outline follows the realigned plat: 13.8 acres (was 15.1). Same 24 parcels, 22 coal-owned. Drawn in the story opening and on graphics/coal-purchases/.
+- about/: "an outline of about 14 acres" (was 15); the 1876 row and the paragraph on lining up the images describe the new placement ("about 163 ft to the inch", was 177).
+- through-time/: the 1876 caption describes the new placement.
+- sw.js: cache version raised so browsers drop the old tiles and outline.
+
 ## Draft (22 Dec 2026, night, not yet published): roads corrected in graphics i and i2
 - graphics/static/ (unlinked preview page): the roads were checked against the lined-up 2006, 2009, 2018 and 2022 photographs and redrawn where they were off: Oak Forest Road at the bridge (about 2.3 m), the old and new south bends of Water Street (up to 3.3 and 4 m; the old one ran through a house) and the side road at the south end (about 1 to 2.3 m). The "Church" label moved slightly left. Buildings, counts and wording unchanged. The old bend is the least certain, about 1 m, where a tree and shadow hide it.
 
