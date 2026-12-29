@@ -1177,6 +1177,48 @@ class Kit {
     const m = new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()), new THREE.Vector3(1, 1, 1));
     return this.add(new THREE.CylinderGeometry(r, r, len, seg, 1, true), key, m, grime);
   }
+  // rounded shapes (29 Dec 2026, for the story's test look; nothing on this page uses them yet)
+  // rbox: a box with every edge and corner rounded to radius r (n steps per quarter turn)
+  rbox(w, h, d, r, key, x, y, z, rx = 0, ry = 0, rz = 0, n = 2) {
+    r = Math.min(r, w / 2, h / 2, d / 2);
+    const half = [w / 2, h / 2, d / 2], N = 2 * n + 1, g = new THREE.BoxGeometry(2, 2, 2, N, N, N), P = g.attributes.position, Q = g.attributes.normal;
+    for (let i = 0; i < P.count; i++) {
+      const c = [P.getX(i), P.getY(i), P.getZ(i)], core = [], off = [];
+      for (let k = 0; k < 3; k++) {                               // grid lines 0..n belong to one rounded edge, n+1..N to the other
+        const j = Math.round((c[k] + 1) / 2 * N), lo = j <= n, t = lo ? 1 - j / n : (j - n - 1) / n;
+        core[k] = (lo ? -1 : 1) * (half[k] - r); off[k] = (lo ? -1 : 1) * Math.tan(t * Math.PI / 4);
+      }
+      const L = Math.hypot(...off) || 1;
+      P.setXYZ(i, core[0] + off[0] / L * r, core[1] + off[1] / L * r, core[2] + off[2] / L * r); Q.setXYZ(i, off[0] / L, off[1] / L, off[2] / L);
+    }
+    return this.add(g, key, TM(x, y, z, rx, ry, rz));
+  }
+  // turn: a lathe-turned part from [radius, height] pairs, bottom to top; each length of the profile keeps its own crisp face
+  turn(prof, seg, key, m) {
+    const P = [], Q = [];
+    for (let k = 0; k < prof.length - 1; k++) {
+      const [r0, y0] = prof[k], [r1, y1] = prof[k + 1], l = Math.hypot(r1 - r0, y1 - y0); if (l < 1e-6) continue;
+      const nr = (y1 - y0) / l, ny = -(r1 - r0) / l;
+      for (let i = 0; i < seg; i++) {
+        const a = i / seg * 2 * Math.PI, b = (i + 1) / seg * 2 * Math.PI, v = (r, y, t) => { P.push(r * Math.sin(t), y, r * Math.cos(t)); Q.push(nr * Math.sin(t), ny, nr * Math.cos(t)); };
+        v(r0, y0, a); v(r0, y0, b); v(r1, y1, b); v(r0, y0, a); v(r1, y1, b); v(r1, y1, a);
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3));
+    return this.add(g, key, m);
+  }
+  // plate: a side profile ([x, y] points, corners rounded to r) given a thickness d across z, with a small bevel
+  plate(pts, r, d, key, z = 0, bevel = 0.04) {
+    const s = new THREE.Shape(), n = pts.length, at = (i, j, t) => [pts[i][0] + (pts[j][0] - pts[i][0]) * t, pts[i][1] + (pts[j][1] - pts[i][1]) * t];
+    for (let i = 0; i < n; i++) {
+      const a = (i + n - 1) % n, b = (i + 1) % n, cut = k => Math.min(0.49, r / Math.hypot(pts[k][0] - pts[i][0], pts[k][1] - pts[i][1]));
+      const p = at(i, a, cut(a)), q = at(i, b, cut(b)); if (i) s.lineTo(...p); else s.moveTo(...p); s.quadraticCurveTo(...pts[i], ...q);
+    }
+    s.closePath();
+    return this.add(new THREE.ExtrudeGeometry(s, { depth: d - 2 * bevel, curveSegments: 4, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 }), key, TM(0, 0, z - d / 2 + bevel));
+  }
+  // hose: a round tube through [x, y, z] points
+  hose(pts, r, key) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), pts.length * 5, r, 8), key, null); }
   geo() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
@@ -2561,7 +2603,7 @@ const secPose = (dist, up, dx, el) => () => { const st = machineState, a = st ? 
   const tx = a - dx + (camera.aspect > 1 ? -0.22 * half : 0);
   return { p: V3(tx - 2, y + up + dist * Math.sin(el * deg), -(dCut - dist)), t: V3(tx, y + up, -dCut - 3) }; };
 S({ part: 2, mode: 'long', html: '<p>Behind the machine, each support lowers, steps forward and resets against the roof. The conveyor is pushed after it.</p><p class="note">Time-lapse: two passes. Cut-away through one support.</p>',
-    pose: secPose(44, 5.5, 6, 10), noRubble: true, enter() { sectFix = { d: dCut, side: 1 }; }, update(p) { lapse(K0, 0.45, K0 + 2, 0.45, p); }, xr: 0, rock: true, cut: true, lbl: [1, 2, 3, 5] });
+    pose: secPose(44, 5.5, 6, 10), noRubble: true, look: true, enter() { sectFix = { d: dCut, side: 1 }; }, update(p) { lapse(K0, 0.45, K0 + 2, 0.45, p); }, xr: 0, rock: true, cut: true, lbl: [1, 2, 3, 5] });
 S({ part: 2, mode: 'long', html: '<p>Behind the supports the roof is left to fall. The rock above sags into the space, breaking as it bends.</p><p class="note">Time-lapse: ten passes, about 35 feet of advance.</p>',
     pose: secPose(150, 18, 34, 7), enter() { sectFix = { d: dCut, side: 1 }; }, update(p) { lapse(K0 + 2, 0.45, K0 + 12, 0.45, p); }, xr: 0, rock: true, cut: true, lbl: [3, 4, 5] });
 S({ part: 2, mode: 'long', html: '<p>Each pass moves the face 42 inches. Panel 75 took about 3,200 passes, around the clock.</p>',
@@ -2911,6 +2953,247 @@ function storyFrame(now) {
   camera.position.copy(camP); controls.target.copy(camT); camera.lookAt(camT); phoneCam();
   for (const m of houseLineMats) m.resolution.set(innerWidth, innerHeight);
 }
+// ---------- TEST LOOK for the single-support cut-away (29 Dec 2026). Off unless the address has ?look=dark, ?look=pale or
+// ?look=current; it then opens at that step and shows a three-way switch. Every other step, and this step without ?look, is
+// drawn exactly as before. What it adds: cast shadows, surroundings that metal reflects, a surface of its own for each
+// substance (paint, chrome, bare steel, rubber, glass, wet coal, dry rock) and rounded shapes for the nearest supports.
+// Colours elsewhere on the page are used as given (color management is off), so this look turns its colours into linear light
+// in its own shaders and switches the output curve on only while it is showing.
+const LOOK = { name: null, on: null, built: false, near: isPhone ? 10 : 24, parts: [], swap: new Map(), envs: {} };
+const LOOKS = {
+  dark: { bg: 0x0F0D0B, tone: THREE.ACESFilmicToneMapping, exposure: 1.1, env: 0.5, rockEnv: 0.22, rock: 0.6, tilt: 0.16, pale: 0, key: 2.3, keyColor: 0xFFF3E0, lamps: 62, open: 1 },
+  pale: { bg: 0xF2F0EB, tone: THREE.NeutralToneMapping, exposure: 1.06, env: 0.46, rockEnv: 0.66, rock: 0.95, tilt: 0.3, pale: 1, key: 3.5, keyColor: 0xFFFBF4, lamps: 0, open: 1 },
+};
+// how each kind of part answers light: roughness, metalness, varnish (clear coat), glow
+const PHYS = { paint: [0.46, 0, 0.55, 0], worn: [0.62, 0.1, 0.15, 0], chrome: [0.12, 1, 0, 0], steel: [0.4, 0.85, 0, 0], dull: [0.58, 0.7, 0, 0], rubber: [0.62, 0, 0, 0],
+  glass: [0.06, 0.1, 1, 0], lamp: [0.4, 0, 0, 1], cloth: [0.95, 0, 0, 0], block: [0.92, 0, 0, 0] };
+const PHYS_OF = { sh: 'paint', shD: 'worn', shL: 'paint', shU: 'worn', chrome: 'chrome', barrel: 'paint', hose: 'rubber', hoseR: 'rubber', hoseB: 'rubber', valve: 'paint', lamp: 'lamp',
+  afc: 'steel', afcD: 'dull', spill: 'worn', flight: 'dull', chain: 'steel', body: 'paint', bodyL: 'paint', bodyD: 'worn', arm: 'paint', drum: 'worn', vane: 'dull', pick: 'steel', glass: 'glass',
+  suit: 'cloth', band: 'cloth', hat: 'paint', skin: 'cloth', boot: 'rubber', belt: 'rubber', frame: 'dull', crush: 'paint', can: 'block', block: 'block', motor: 'paint' };
+function physAttr(g) {
+  if (g.attributes.aPhys || !g.userData.keys) return g;
+  const K = g.userData.keys, A = new Float32Array(K.length * 4);
+  for (let i = 0; i < K.length; i++) A.set(PHYS[PHYS_OF[KEYS[K[i]]]], i * 4);
+  g.setAttribute('aPhys', new THREE.BufferAttribute(A, 4)); return g;
+}
+const LU = { uPale: { value: 0 }, uCutZ: { value: -dCut }, uOpen: { value: 1 }, uGlow: { value: 1 }, uBands: { value: null }, uRock: { value: 1 }, uTilt: { value: 0.4 } };
+const toLinear = h => new THREE.Color(h).convertSRGBToLinear();
+// one factory for all the look's surfaces. kind: 'kit' (parts, surface per vertex), 'strata' (rock and coal in section), 'coal', 'rock'
+function lookSurface(kind, o = {}, planes = [secClip]) {
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, clearcoat: kind === 'kit' ? 1 : 0, clearcoatRoughness: 0.28, roughness: 0.95, metalness: 0, specularIntensity: kind === 'strata' ? 0.25 : 1, ...o });
+  m.clippingPlanes = planes; m.clipShadows = true; m.shadowSide = kind === 'strata' ? THREE.FrontSide : THREE.DoubleSide;   // the beds' section faces wind inwards: only their far sides cast
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, LU);
+    const strata = kind === 'strata', kit = kind === 'kit';
+    sh.vertexShader = `varying vec3 vLw;\n${kit ? 'attribute vec4 aPhys; varying vec4 vPhys;' : ''}${strata ? 'attribute float aH; varying float vH;' : ''}\n` + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 lw_ = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        lw_ = instanceMatrix * lw_;
+      #endif
+      vLw = (modelMatrix * lw_).xyz; ${kit ? 'vPhys = aPhys;' : ''} ${strata ? 'vH = aH;' : ''}`);
+    let f = sh.fragmentShader;
+    f = `uniform float uPale, uCutZ, uOpen, uGlow, uRock, uTilt; uniform sampler2D uBands; varying vec3 vLw;\n${kit ? 'varying vec4 vPhys;' : ''}${strata ? 'varying float vH;' : ''}
+      vec3 linOf(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+      float rnd2(vec2 p) { return fract(sin(dot(p, vec2(41.31, 289.17))) * 24634.6345); }
+      float soft2(vec2 p) { vec2 i = floor(p), u = p - i; u = u * u * (3.0 - 2.0 * u);
+        return mix(mix(rnd2(i), rnd2(i + vec2(1.0, 0.0)), u.x), mix(rnd2(i + vec2(0.0, 1.0)), rnd2(i + 1.0), u.x), u.y) - 0.5; }
+      float coalK = 0.0;\n` + f;
+    f = f.replace('#include <color_fragment>', strata ? `
+      vec3 bc = texture2D(uBands, vec2((vH + 10.0) / 80.0, 0.5)).rgb;
+      coalK = 1.0 - smoothstep(0.17, 0.24, bc.g);
+      float g1 = rnd2(floor(vec2(vLw.x * 2.3 + vLw.z * 1.7, vH * 6.0))), g2 = rnd2(floor(vec2(vLw.x * 0.35 + vLw.z * 0.3, vH * 0.9)));
+      bc *= 0.93 + 0.07 * g1 + 0.06 * g2;
+      bc = mix(bc, mix(mix(bc, vec3(0.95, 0.94, 0.915), 0.36), bc * 1.25 + 0.03, coalK), uPale);
+      diffuseColor.rgb *= linOf(bc) * mix(uRock, 1.0, coalK);` : `
+      #if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+        diffuseColor.rgb *= linOf(vColor);
+      #endif
+      ${kind === 'rock' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.72, 0.68, 0.6), 0.32), uPale) * mix(0.7, 1.0, uPale);' : ''}`);
+    if (kit) {
+      f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPhys.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPhys.y;')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= vPhys.z;')
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vPhys.w * uGlow * vec3(1.0, 0.86, 0.62);');
+    }
+    if (strata) {                      // wet coal: glossier than the rock, breaking into small faces that catch the light
+      f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.44, coalK);')
+        .replace('#include <normal_fragment_maps>', `
+        { vec2 q = vec2(vLw.x + vLw.z, vH * 2.2);
+          vec3 tilt = vec3(soft2(q * 1.9) + 0.6 * soft2(q * 5.3 + 11.0), 1.3 * soft2(q * 2.3 + 31.0) + 0.7 * soft2(q * 6.1 + 5.0), 0.0);
+          normal = normalize(normal + coalK * uTilt * (viewMatrix * vec4(tilt, 0.0)).xyz); }`);
+    }
+    // light from the surroundings comes in through the open side of the cut and fades with depth behind it
+    f = f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      { float in_ = max(0.0, uCutZ - vLw.z), o_ = mix(0.16, 1.0, exp(-in_ / 16.0)) * uOpen;
+        reflectedLight.indirectDiffuse *= o_; reflectedLight.indirectSpecular *= mix(0.3, 1.0, o_); }`);
+    sh.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => 'look-' + kind;
+  return m;
+}
+// the surroundings that metal reflects: a dark working with a few long lamps, or a pale room. Drawn once, then blurred by three.js.
+function lookEnv(name) {
+  if (LOOK.envs[name]) return LOOK.envs[name];
+  const sc = new THREE.Scene(), pale = name === 'pale', put = (w, h, d, x, y, z, r, g, b) => {
+    const c = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); c.color.setRGB(r, g, b); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), c); m.position.set(x, y, z); sc.add(m); };
+  if (pale) { put(60, 40, 60, 0, 0, 0, 0.74, 0.72, 0.68); put(58, 1, 58, 0, -18, 0, 0.42, 0.39, 0.34); put(34, 1, 12, 0, 18, 12, 5, 4.9, 4.7); put(1, 20, 26, -28, 4, 6, 2.6, 2.6, 2.6); put(1, 30, 20, 28, 0, -8, 0.16, 0.15, 0.14); }
+  else { put(60, 40, 60, 0, 0, 0, 0.055, 0.05, 0.044); put(30, 0.6, 2.4, 0, 17, 10, 16, 13, 9.4); put(1, 3, 34, -27, 6, 4, 5, 6, 7.4); put(24, 10, 1, 4, 4, 28, 0.9, 0.92, 1); put(1, 26, 14, 28, -2, 0, 0.02, 0.02, 0.02); }
+  const cut = renderer.clippingPlanes; renderer.clippingPlanes = [];                // the section cut must not slice the surroundings
+  const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(sc, 0.03, 0.1, 100).texture; pm.dispose(); renderer.clippingPlanes = cut;
+  sc.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return LOOK.envs[name] = t;
+}
+// the supports nearest the cut, remodelled with rounded, turned and profiled parts at the same sizes and in the same positions
+function lookSupports() {
+  const W2 = SHW / 2, HP = Math.PI / 2, pin = (k, x, y, len, r, key = 'chrome') => k.turn([[0, -len / 2], [r * 0.8, -len / 2], [r, -len / 2 + r * 0.2], [r, len / 2 - r * 0.2], [r * 0.8, len / 2], [0, len / 2]], 18, key, TM(x, y, 0, HP, 0, 0));
+  const bolt = (k, x, y, z, s, key = 'afc') => k.turn([[0.085, 0], [0.085, 0.045], [0.06, 0.07], [0, 0.07]], 6, key, TM(x, y, z, s > 0 ? HP : -HP, 0, 0));
+  const base = new Kit();
+  for (const zc of [-1.42, 1.42]) {
+    base.plate([[-17.55, 0.02], [-9.35, 0.02], [-8.65, 0.42], [-8.75, 0.72], [-9.6, 1.08], [-17.55, 1.08]], 0.2, 2.25, 'sh', zc, 0.07);
+    base.rbox(7.0, 0.1, 1.7, 0.05, 'shD', -13.6, 1.11, zc);
+    base.plate([[-17.5, 0.9], [-15.3, 0.9], [-15.35, 1.75], [-15.9, 2.2], [-17.1, 2.3], [-17.5, 1.9]], 0.3, 0.42, 'sh', zc * 1.5, 0.05);
+    base.turn([[0.98, 1.05], [0.98, 1.22], [0.86, 1.36], [0.82, 1.62], [0.72, 1.7], [0.6, 1.58], [0, 1.5]], 28, 'shD', TM(-12.2, 0, zc * 1.09));
+    for (let k = 0; k < 6; k++) bolt(base, -16.9 + k * 1.25, 0.55, zc + Math.sign(zc) * 1.12, Math.sign(zc));
+  }
+  pin(base, -16.4, 1.35, SHW - 1.0, 0.2); pin(base, -15.6, 1.62, SHW - 1.0, 0.2);
+  // the ram that pulls the support forward: barrel, gland and bright rod
+  base.turn([[0, -2.3], [0.34, -2.3], [0.4, -2.2], [0.4, 1.9], [0.48, 1.95], [0.48, 2.25], [0.4, 2.32], [0, 2.32]], 22, 'barrel', TM(-12.0, 0.62, 0, 0, 0, -HP));
+  base.turn([[0.2, 2.3], [0.2, 3.4]], 18, 'chrome', TM(-12.0, 0.62, 0, 0, 0, -HP));
+  // control unit
+  base.rbox(1.1, 1.3, 1.45, 0.14, 'valve', -10.7, 2.55, 0); base.rbox(0.1, 0.5, 0.8, 0.04, 'glass', -10.14, 2.72, 0); base.rbox(0.12, 0.14, 0.4, 0.05, 'lamp', -10.13, 3.12, 0);
+  for (let k = 0; k < 4; k++) base.turn([[0.075, 0], [0.075, 0.07], [0.05, 0.1], [0, 0.1]], 12, 'afc', TM(-10.15, 2.22, -0.45 + k * 0.3, 0, 0, -HP));
+  base.turn([[0.12, 1.05], [0.12, 1.95]], 12, 'afc', TM(-10.7, 0, 0));
+  // hoses: up to the canopy, across to the leg, and along the face from support to support
+  base.hose([[-10.8, 3.15, -0.45], [-10.7, 4.0, -0.5], [-11.05, 5.0, -0.85], [-11.0, 6.1, -0.75]], 0.075, 'hose'); base.hose([[-10.8, 3.15, 0.45], [-10.55, 4.1, 0.55], [-10.95, 5.1, 0.9], [-11.1, 6.1, 0.8]], 0.075, 'hoseR');
+  base.hose([[-10.7, 3.15, 0.1], [-10.9, 3.7, 0.5], [-11.5, 3.75, 1.0], [-11.9, 3.3, 1.3]], 0.06, 'hoseB');
+  for (const [x, r, key] of [[-9.95, 0.1, 'hose'], [-10.2, 0.09, 'hoseB'], [-10.42, 0.075, 'hoseR']]) base.hose([[x, 1.38, -W2], [x, 1.27, -W2 * 0.5], [x + 0.03, 1.22, 0], [x, 1.27, W2 * 0.5], [x, 1.38, W2]], r, key);
+  // canopy: a plate that thins to the tip, box girders beneath, side shields, leg pockets, a lamp
+  const can = new Kit(false);
+  can.plate([[-17.3, 0], [-0.35, 0], [-0.3, -0.24], [-2.2, -0.4], [-6.5, -0.66], [-17.3, -0.66]], 0.1, SHW - 0.35, 'sh', 0, 0.05);
+  for (const s of [-1, 1]) {
+    can.plate([[-16.9, -0.6], [-3.4, -0.5], [-4.6, -0.78], [-7.4, -1.0], [-10.2, -1.0], [-16.9, -0.86]], 0.12, 0.3, 'shD', s * 0.7, 0.04);
+    can.plate([[-17.2, 0.02], [-1.2, 0.02], [-1.15, -0.34], [-1.9, -0.72], [-3.0, -0.9], [-16.2, -0.9], [-17.2, -0.7]], 0.16, 0.12, 'shL', s * (W2 - 0.1), 0.035);
+    can.turn([[0, -1.18], [0.5, -1.18], [0.62, -1.08], [0.62, -0.66], [0.74, -0.6]], 26, 'shD', TM(-8.4, 0, s * 1.55));
+    for (let k = 0; k < 8; k++) bolt(can, -15.8 + k * 1.75, -0.45, s * (W2 - 0.04), s);
+  }
+  pin(can, -17.1, -0.6, SHW - 0.6, 0.34, 'shD'); pin(can, -17.1, -0.6, SHW - 0.24, 0.19);
+  can.rbox(0.85, 0.16, 0.42, 0.06, 'afcD', -4.5, -0.66, 0); can.rbox(0.7, 0.08, 0.28, 0.035, 'lamp', -4.5, -0.76, 0);
+  const spr = new Kit(false);
+  spr.rbox(0.3, 2.2, SHW - 0.8, 0.12, 'sh', 0.05, -1.2, 0); for (const z of [-1.4, 0, 1.4]) spr.rbox(0.16, 1.9, 0.26, 0.06, 'shD', -0.16, -1.15, z); pin(spr, 0, -0.12, SHW - 0.9, 0.16);
+  // links and legs are stretched to length by the page: built at true length, then scaled to one unit
+  const unit = (k, sx, sy) => { const g = k.geo(); g.scale(sx, sy, 1); return g; };
+  const cav = new Kit(false);
+  cav.rbox(4.6, 0.5, SHW - 0.45, 0.14, 'sh', 0, 0, 0); for (const z of [-1.5, 0, 1.5]) cav.rbox(3.8, 0.4, 0.28, 0.08, 'shD', 0, -0.36, z);
+  for (const s of [-1, 1]) cav.plate([[-2.3, 0.22], [2.3, 0.22], [2.3, -0.4], [1.6, -0.74], [-1.6, -0.74], [-2.3, -0.4]], 0.2, 0.12, 'shL', s * (W2 - 0.12), 0.035);
+  const lem = new Kit(false);
+  for (const z of [-1.2, 1.2]) { lem.rbox(2.9, 0.42, 0.62, 0.14, 'shD', 0, 0, z); for (const x of [-1.65, 1.65]) { lem.turn([[0.18, -0.33], [0.36, -0.33], [0.4, -0.28], [0.4, 0.28], [0.36, 0.33], [0.18, 0.33]], 20, 'shD', TM(x, 0, z, HP, 0, 0)); pin(lem, x, 0, 3.2, 0.17); } }
+  const LB = 3.3, LR = 2.72, bar = new Kit(false), ram = new Kit(false);
+  bar.turn([[0, -LB / 2 - 0.12], [0.36, -LB / 2 - 0.08], [0.56, -LB / 2 + 0.12], [0.62, -LB / 2 + 0.3], [0.62, LB / 2 - 0.62], [0.7, LB / 2 - 0.56], [0.7, LB / 2 - 0.1], [0.64, LB / 2], [0.45, LB / 2 + 0.03], [0.43, LB / 2 - 0.02]], 32, 'barrel', null);
+  bar.turn([[0.705, LB / 2 - 0.42], [0.715, LB / 2 - 0.4], [0.715, LB / 2 - 0.28], [0.705, LB / 2 - 0.26]], 32, 'afc', null); bar.rbox(0.34, 0.42, 0.3, 0.07, 'afc', 0.66, -LB / 2 + 0.62, 0);
+  ram.turn([[0.42, -LR / 2 - 0.1], [0.42, LR / 2 - 0.42], [0.4, LR / 2 - 0.38], [0.34, LR / 2 - 0.36]], 32, 'chrome', null); ram.turn([[0.34, LR / 2 - 0.36], [0.36, LR / 2 - 0.2], [0.44, LR / 2 - 0.08], [0.44, LR / 2 + 0.1], [0, LR / 2 + 0.2]], 28, 'afc', null);
+  const relay = new Kit(false); relay.rbox(1, 0.36, 0.7, 0.06, 'afcD', 0, 0, 0);
+  // face conveyor: one pan, drawn from its cross-section
+  const pan = new Kit(), LP = SHW - 0.05;
+  pan.plate([[-3.75, 0.05], [-0.4, 0.05], [-0.4, 0.55], [-3.75, 0.55]], 0.08, LP, 'afcD', 0, 0.02);
+  pan.plate([[-3.6, 0.88], [-0.5, 0.88], [-0.5, 1.02], [-3.6, 1.02]], 0.03, LP, 'afc', 0, 0.015);
+  for (const [x, s] of [[-3.62, 1], [-0.5, -1]]) pan.plate([[x - 0.14, 0.4], [x + 0.14, 0.4], [x + 0.14, 0.72], [x + 0.14 + s * 0.06, 1.0], [x + 0.14, 1.3], [x + 0.1, 1.42], [x - 0.1, 1.42], [x - 0.14, 1.3]], 0.06, LP, 'afcD', 0, 0.015);
+  pan.plate([[-0.42, 0.03], [0.42, 0.03], [0.46, 0.14], [-0.2, 0.95], [-0.42, 0.95]], 0.07, LP, 'spill', 0, 0.02);
+  pan.plate([[-4.12, 0.3], [-3.86, 0.3], [-3.86, 2.5], [-3.95, 2.62], [-4.12, 2.55]], 0.07, LP, 'spill', 0, 0.02);
+  pan.plate([[-4.1, 1.92], [-4.1, 2.06], [-5.05, 2.06], [-5.17, 2.2], [-5.17, 2.76], [-5.31, 2.76], [-5.31, 2.1], [-5.1, 1.92]], 0.06, LP, 'spill', 0, 0.02);
+  pan.rbox(0.28, 0.3, LP - 0.3, 0.06, 'afcD', -3.72, 1.66, 0); for (let k = 0; k < 10; k++) pan.turn([[0.09, 0], [0.09, 0.3], [0, 0.33]], 10, 'afc', TM(-3.72, 1.72, -W2 + 0.45 + k * 0.53));
+  for (const x of [-2.55, -1.55]) pan.turn([[0.07, -LP / 2], [0.07, LP / 2]], 10, 'chain', TM(x, 1.1, 0, HP, 0, 0));
+  pan.rbox(0.75, 0.55, 0.65, 0.12, 'afcD', -4.45, 0.42, 0); pin(pan, -4.6, 0.55, 0.95, 0.14);
+  return { base: base.geo(), canopy: can.geo(), spr: spr.geo(), cav: unit(cav, 1 / 4.6, 1), lem: unit(lem, 1 / 3.5, 1), bar: unit(bar, 1, 1 / LB), ram: unit(ram, 1, 1 / LR), relay: relay.geo(), pan: pan.geo() };
+}
+function lookBuild() {
+  if (LOOK.built) return; LOOK.built = true;
+  const R = M_, g = LOOK.group = new THREE.Group(); machine.add(g); LU.uBands.value = bandTexture();
+  const farPlane = new THREE.Plane(V3(0, 0, -1), -(dCut + LOOK.near * SHW));       // the page's own supports take over beyond the remodelled ones
+  LOOK.mats = { kit: lookSurface('kit', { vertexColors: true }), kitFar: lookSurface('kit', { vertexColors: true }, [farPlane]), strata: lookSurface('strata'),
+    coal: lookSurface('coal', { color: toLinear(0x211F1D), roughness: 0.28, flatShading: true }), rock: lookSurface('rock', { flatShading: true }) };
+  const geos = lookSupports();
+  for (const k of Object.keys(geos)) {
+    const src = R[k], per = src.count / NSH, im = new THREE.InstancedMesh(physAttr(geos[k]), LOOK.mats.kit, LOOK.near * per);
+    im.frustumCulled = im.castShadow = false; im.castShadow = im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(im); LOOK.parts.push({ im, src, per });
+  }
+  const L = LOOK.lights = new THREE.Group(); L.visible = false; scene.add(L);
+  const spot = LOOK.spot = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 1, 0), dir = LOOK.dir = new THREE.DirectionalLight(0xffffff, 1);
+  for (const l of [spot, dir]) { l.castShadow = true; l.shadow.mapSize.setScalar(isPhone ? 1024 : 2048); l.shadow.bias = -0.0006; l.shadow.normalBias = 0.12; l.shadow.radius = 3; L.add(l, l.target); }
+  Object.assign(dir.shadow.camera, { left: -42, right: 42, bottom: -26, top: 26, near: 5, far: 170 }); spot.shadow.camera.near = 8; spot.shadow.camera.far = 170;
+  LOOK.lamps = Array.from({ length: isPhone ? 2 : 6 }, () => { const p = new THREE.PointLight(0xFFD8A2, 1, 24, 2); L.add(p); return p; });
+}
+// the look's version of one of the page's materials
+function lookMat(m, mesh) {
+  const K = LOOK.mats;
+  if (mesh.geometry.userData.keys) return LOOK.parts.some(q => q.src === mesh) ? K.kitFar : K.kit;
+  if (mesh.geometry.attributes.aH && !mesh.isInstancedMesh && m.customProgramCacheKey() === 'strata') return K.strata;
+  if (m === coalGloss) return K.coal;
+  if (!m.userData.look) {
+    const o = { color: m.color.clone().convertSRGBToLinear(), vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite };
+    m.userData.look = m.isMeshBasicMaterial ? Object.assign(m.clone(), { color: o.color, toneMapped: true }) : lookSurface('rock', o);
+    if (mesh.geometry.attributes.aH) m.userData.look.shadowSide = THREE.FrontSide;
+  }
+  return m.userData.look;
+}
+function lookSet(name) {
+  if (LOOK.on === name) return;
+  if (name && !LOOK.built) lookBuild();
+  const was = LOOK.on; LOOK.on = name;
+  if (was) { for (const [o, q] of LOOK.swap) { o.material = q.m; o.castShadow = q.c; o.receiveShadow = q.r; } LOOK.swap.clear(); }
+  if (LOOK.built) LOOK.group.visible = LOOK.lights.visible = !!name;
+  for (const l of scene.children) if (l.isLight) l.visible = !name;                // the page's own two lights rest while the look is on
+  renderer.shadowMap.enabled = !!name; renderer.shadowMap.type = THREE.PCFShadowMap;
+  if (!name) {
+    renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    if (mode === 'long') { renderer.setClearColor(0x24211d, 1); coalSlabMat.visible = true; setLayerVis('gates', true); }
+    return;
+  }
+  const P = LOOKS[name], env = lookEnv(name);
+  renderer.toneMapping = P.tone; renderer.toneMappingExposure = P.exposure; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(P.bg, 1);
+  coalSlabMat.visible = false; setLayerVis('gates', false);                        // see-through overlays that lie inside the solid section
+  LU.uPale.value = P.pale; LU.uRock.value = P.rock; LU.uTilt.value = P.tilt; LU.uOpen.value = P.open; LU.uGlow.value = P.lamps ? 7 : 1.6;
+  const roots = [machine]; if (gateRoof) roots.push(gateRoof);
+  for (const root of roots) root.traverse(o => {
+    if (!o.isMesh || LOOK.parts.some(q => q.im === o)) return;
+    LOOK.swap.set(o, { m: o.material, c: o.castShadow, r: o.receiveShadow }); physAttr(o.geometry);
+    o.material = lookMat(o.material, o); o.castShadow = o.receiveShadow = !o.material.transparent;
+  });
+  const all = new Set([LOOK.mats.kit, ...[...LOOK.swap.keys()].map(o => o.material)]);
+  for (const m of all) if (m.isMeshPhysicalMaterial) { m.envMap = env; m.envMapIntensity = m === LOOK.mats.kit || m === LOOK.mats.kitFar ? P.env : P.rockEnv; }
+  LOOK.spot.visible = !P.pale; LOOK.dir.visible = !!P.pale;
+  for (const l of [LOOK.spot, LOOK.dir]) { l.color.copy(toLinear(P.keyColor)); l.intensity = P.key; }
+  for (const l of LOOK.lamps) { l.visible = !!P.lamps; l.intensity = P.lamps; }
+}
+// after the page has moved the machine: the remodelled supports take the same positions, and the lights follow the support
+{ const before = updateMachine, mx = new THREE.Matrix4();
+  updateMachine = function (h, now) {
+    before(h, now); if (!LOOK.on || !M_) return;
+    for (const { im, src, per } of LOOK.parts) { for (let i = 0; i < im.count; i++) { src.getMatrixAt(iCut * per + i, mx); im.setMatrixAt(i, mx); } im.instanceMatrix.needsUpdate = true; }
+    const x = M_.shieldH[iCut], y = M_.y0[iCut];
+    LOOK.spot.target.position.set(x - 6, y + 4, -dCut - 6); LOOK.spot.position.set(x - 30, y + 15, -dCut + 40);
+    LOOK.dir.target.position.set(x - 6, y + 6, -dCut - 14); LOOK.dir.position.set(x - 50, y + 30, -dCut + 46);
+    LOOK.lamps.forEach((l, i) => { const j = Math.min(NSH - 1, iCut + i * 2); l.position.set(M_.shieldH[j] - 4.5, M_.y0[j] + 5.7, -(b0 + (j + 0.5) * SHW)); });
+  }; }
+{ const q = new URLSearchParams(location.search).get('look');
+  if (q === 'current' || LOOKS[q]) {
+    LOOK.name = q; const i = stepsDef.findIndex(s => s.look), before = storyFrame;
+    storyFrame = function (now) { before(now); const s = stepsDef[curI]; lookSet(LOOKS[LOOK.name] && s && s.look && mode === 'long' && M_ ? LOOK.name : null); };
+    const bar = document.createElement('div'); bar.id = 'looksw'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Test look');
+    Object.assign(bar.style, { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 5, display: 'flex', gap: '4px', padding: '4px', borderRadius: '20px', background: 'rgba(251,249,244,.95)', font: '500 13px Inter, system-ui, sans-serif' });
+    for (const n of ['current', 'dark', 'pale']) { const b = document.createElement('button'); b.textContent = n[0].toUpperCase() + n.slice(1); b.dataset.n = n;
+      Object.assign(b.style, { border: 0, borderRadius: '16px', padding: '7px 14px', cursor: 'pointer', font: 'inherit' });
+      b.onclick = () => { LOOK.name = n; paint(); }; bar.appendChild(b); }
+    const paint = () => { for (const b of bar.children) { const on = b.dataset.n === LOOK.name; b.style.background = on ? '#1B1B1B' : 'transparent'; b.style.color = on ? '#fff' : '#1B1B1B'; b.setAttribute('aria-pressed', on); } };
+    paint(); document.body.appendChild(bar);
+    // speed reading for timing on real devices: average frames a second over the last two seconds, and the longest gap between frames
+    const fps = document.createElement('span'); fps.id = 'lookfps'; Object.assign(fps.style, { padding: '7px 10px', color: '#4a4640', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }); bar.appendChild(fps);
+    let t0 = 0, tl = 0, n = 0, worst = 0, seen = null;
+    const count = now => { requestAnimationFrame(count);
+      if (seen !== LOOK.name || document.hidden || !tl) { seen = LOOK.name; t0 = tl = now; n = worst = 0; fps.textContent = '…'; return; }
+      n++; worst = Math.max(worst, now - tl); tl = now;
+      if (now - t0 >= 2000) { fps.textContent = Math.round(n * 1000 / (now - t0)) + ' fps · slowest ' + Math.round(worst) + ' ms'; t0 = now; n = worst = 0; } };
+    requestAnimationFrame(count);
+    history.scrollRestoration = 'manual'; setTimeout(() => { measure(); const o = offs[i]; scrollTo(0, o.top + o.h * 0.72 - innerHeight / 2); }, 300);
+  } }
 function explore(where) {
   if (where === 'top') { scrollTo({ top: 0, behavior: 'auto' }); return; }
   if (where === 'countymap') {            // the county map (/map/), opened in place over the story; Esc or Close returns

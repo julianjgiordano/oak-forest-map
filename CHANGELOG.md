@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (29 Dec 2026, not yet published): test look for the longwall cut-away, hidden behind ?look=
+- story/: `/story/?look=dark` (or `pale`, `current`) opens at the single-support cut-away with a Current / Dark / Pale switch and a speed reading (frames a second), so the look can be timed on a real phone. Cast shadows, reflected light, a surface for each substance, and rounded shapes for the nearest supports. Without `?look` the story is drawn as before. Landscape and imagery unchanged.
+- beneath/index.html: four new shape methods in `Kit` (`rbox`, `turn`, `plate`, `hose`), not used by /beneath/ itself.
+
 ## Published as v2.11 (main 34bdb0f, 27 Dec 2026): the two drafts below marked "25 Dec" and "22 Dec ... Through Time photographs lined up", plus one About sentence
 - Live now: the realigned 1876 plat, the 13.8-acre village outline, the 15 lined-up aerial years, their captions and About wording, sw.js v6.
 - about/ (here and on main): the Through Time paragraph says the property lines are from Greene County's own parcel map (they have been since v2.7; it still named the PA DEP parcel layer).
