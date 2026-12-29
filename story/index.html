@@ -3478,7 +3478,7 @@ function rkMeasure() {
 const TV = { frame: null, step: -1, t: 0, on: false, built: false, key: '', y: 0, plan: null, frames: null, tint: null, lbl: {}, E0: 0 };
 const TVD = { SD: 78, CW: 22, KINK: 58, GROUP: 7, BODY: 88, ARM: 22, CUT: -112, SH: [172, 50], AFC: [262, 220] };     // drawn sizes and lags, ft
 const TVC = { floor: 0x5C5850, solid: 0x2B2925, pillar: 0x3B3934, entry: 0x8A867B, coal: 0x4A473F, gob: 0x7C776D, sup: 0xC9A23A, supD: 0x9A7A2B, conv: 0x23221F,
-  body: 0xC8641F, bodyL: 0xDB7C33, drum: 0xB9A245, drumD: 0x8C7830, belt: 0x1F1F1F, arrow: 0xE6E3DC, rock: [0x8D8778, 0x9A927F, 0x6A675F, 0x5A5751, 0xA39C88, 0x77736B] };
+  body: 0xC8641F, bodyL: 0xDB7C33, bodyD: 0x8C4416, drum: 0xC9B04A, drumD: 0x7D6A26, pick: 0xE6E3DC, belt: 0x1F1F1F, arrow: 0xE6E3DC, rock: [0x8D8778, 0x9A927F, 0x6A675F, 0x5A5751, 0xA39C88, 0x77736B] };
 const TVF = {
   a1wide: { name: 'Plan: whole panel', html: '<p>The longwall: about 210 hydraulic roof supports in a row, holding up the rock, with a cutting machine running along the coal.</p><p class="note">A diagram, seen from straight above, north at the top. Behind the face the roof has caved in; ahead of it is the coal still to be mined.</p>' },
   a1: { name: 'Plan: at the face', html: '<p>The longwall: about 210 hydraulic roof supports in a row, holding up the rock, with a cutting machine running along the coal.</p><p class="note">A diagram, seen from straight above, north at the top. Not to scale: the supports, the cutting machine and the step in the face are drawn larger than life, and each block stands for seven supports.</p>' },
@@ -3505,7 +3505,8 @@ function tvPlan() {
   const key = tPos.toFixed(6); if (key === TV.key) return; TV.key = key;
   const S = shearerAt(faceH('75', tPos)), s = (S.k + S.f) * FACE_W, top = S.k + 1, E0 = a0 + WEB * top, pos = [], col = [];
   const y = TV.y = yS(E0, (b0 + b1) / 2) + CUT / 2; TV.E0 = E0;
-  const tri = (a, b, c, q) => { pos.push(a[0], y, -a[1], b[0], y, -b[1], c[0], y, -c[1]); col.push(...q, ...q, ...q); };
+  const tri = (a, b, c, q) => { if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) [b, c] = [c, b];      // one winding for every triangle, whichever way its corners were listed
+    pos.push(a[0], y, -a[1], b[0], y, -b[1], c[0], y, -c[1]); col.push(...q, ...q, ...q); };
   const poly = (pts, hex) => { const q = rgb(hex); for (let i = 1; i < pts.length - 1; i++) tri(pts[0], pts[i], pts[i + 1], q); };
   const rect = (h0, h1, d0, d1, hex) => poly([[h0, d0], [h1, d0], [h1, d1], [h0, d1]], hex);
   const blob = (h, d, r, n, seed, hex) => { const P = []; for (let i = 0; i < n; i++) { const a = (i + 0.7 * hsh(seed, i + 3)) / n * 2 * Math.PI, rr = r * (0.6 + 0.4 * hsh(seed, i + 11)); P.push([h + rr * Math.cos(a), d + rr * Math.sin(a)]); }
@@ -3515,6 +3516,7 @@ function tvPlan() {
     sup: E0 - TVD.CW - TVD.KINK * (top - advanced(d, s, S.k, TVD.SH[0], TVD.SH[1]).n) });
   const NE = Math.ceil(FACE_W / 8), dE = i => Math.min(b1 - 0.01, Math.max(b0 + 0.01, b0 + FACE_W * i / NE)), A = Array.from({ length: NE + 1 }, (_, i) => at(dE(i)));
   const N = Math.round(NSH / TVD.GROUP), dd = FACE_W / N, B = Array.from({ length: N }, (_, j) => at(b0 + (j + 0.5) * dd));
+  const disc = (h, d, r, hex) => { const q = rgb(hex), n = 20; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI; tri([h, d], [h + r * Math.cos(a), d + r * Math.sin(a)], [h + r * Math.cos(b), d + r * Math.sin(b)], q); } };
   // 1 solid coal all round; 2 the gate roads, three entries on each side, driven the whole length before the panel was mined
   rect(H0 - 30000, H1 + 30000, D0 - 30000, D1 + 30000, TVC.solid);
   for (const g of ['north', 'south']) { const e = GT.gates[g].entries_d, sh = gateShift(g); rect(H0, H1, Math.min(...e.map(x => x[0])) + sh, Math.max(...e.map(x => x[1])) + sh, TVC.entry); }
@@ -3537,11 +3539,28 @@ function tvPlan() {
   for (let i = 0; i < NE; i++) poly([[A[i].conv - TVD.CW, dE(i)], [A[i].conv, dE(i)], [A[i + 1].conv, dE(i + 1)], [A[i + 1].conv - TVD.CW, dE(i + 1)]], TVC.conv);
   const cN = A[NE].conv, cS = A[0].conv; rect(cN - TVD.CW, cN, b1, HG[0] + 9, TVC.conv); rect(cS - TVD.CW, cS, TG[0] - 9, b0, TVC.conv);
   rect(cN, H1, HG[0] - 4.5, HG[0] + 4.5, TVC.belt); rect(cN + 14, cN + 74, HG[0] - 9, HG[0] + 9, TVC.body);
-  // 7 the shearer: its body on the conveyor, a drum at each end in the slice being cut, a mark for the way it is going
-  { const d = S.d, c = at(d).conv, dir = S.north ? 1 : -1, hm = c - TVD.CW / 2 + 1;
-    for (const g of [-1, 1]) { const dc = d + g * (TVD.BODY + TVD.ARM); rect(c - 7, c + 12, Math.min(d + g * TVD.BODY, dc), Math.max(d + g * TVD.BODY, dc), TVC.body); blob(E0 - TVD.KINK / 2, dc, TVD.KINK / 2 + 3, 14, 5 + g, TVC.drumD); blob(E0 - TVD.KINK / 2, dc, TVD.KINK / 2 - 3, 14, 5 + g, TVC.drum); }
-    rect(c - TVD.CW - 4, c + 7, d - TVD.BODY, d + TVD.BODY, TVC.body);
-    poly([[hm - 10, d + dir * 14], [hm + 10, d + dir * 14], [hm, d + dir * 48]], TVC.bodyL); rect(hm - 3, hm + 3, d - dir * 40, d + dir * 14, TVC.bodyL); }
+  // 7 the shearer, drawn after the 3D model seen from straight above (Julian, 29 Dec, 3:18 pm: it "needs to look more clearly like a
+  // shearer from above"): the body in three sections riding on the conveyor, a ranging arm at each end with its round gearhead, and
+  // at the end of each arm a cutting drum lying across the slice being cut, its axis pointing into the coal: hub, spiral vanes, the
+  // ring on the coal side, picks. The same drawn sizes as before (TVD). u runs along the face from the shearer's centre, v from the
+  // conveyor's coal-side edge towards the coal.
+  { const d = S.d, c = at(d).conv, dir = S.north ? 1 : -1, K = TVD.KINK, DC = TVD.BODY + TVD.ARM, BW = TVD.CW + 4;
+    const Q = (pts, hex) => poly(pts.map(([u, v]) => [c + v, d + u]), hex), Rr = (u0, u1, v0, v1, hex) => rect(c + v0, c + v1, d + Math.min(u0, u1), d + Math.max(u0, u1), hex);
+    for (const g of [-1, 1]) { const ua = g * (DC - 26), ub = g * (DC + 26);
+      Rr(ua, ub, 5, K - 3, TVC.drumD);                                                                             // the drum's barrel
+      for (let i = 0; i < 4; i++) { const v = 4 + i * 12.5; Q([[ua, v + 9], [ub, v], [ub, v + 6.5], [ua, v + 15.5]], TVC.drum); }      // spiral vanes
+      Rr(g * (DC - 30), g * (DC + 30), K - 9, K + 1, TVC.drum); Rr(g * (DC - 30), g * (DC + 30), K - 10.5, K - 8.5, TVC.drumD);   // the ring on the coal side
+      for (let i = 0; i < 5; i++) { const v = 9 + i * 9.5; for (const [ue, o] of [[ua, -g], [ub, g]]) Q([[ue, v - 3], [ue + o * 7.5, v], [ue, v + 3]], TVC.pick); }
+      for (let i = 0; i < 6; i++) { const u = g * (DC - 25 + i * 10); Q([[u - 3, K + 1], [u, K + 8], [u + 3, K + 1]], TVC.pick); }
+      for (const [ue, o] of [[g * (DC - 30), -g], [g * (DC + 30), g]]) Q([[ue, K - 7], [ue + o * 6, K - 4], [ue, K - 1]], TVC.pick);
+      Q([[g * 60, -17], [g * 60, 7], [g * (DC + 2), 12], [g * (DC + 2), -9]], TVC.bodyD); Q([[g * 60, -15], [g * 60, 5], [g * DC, 10], [g * DC, -7]], TVC.body);      // ranging arm
+      Q([[g * 68, -9], [g * 68, 0], [g * (DC - 16), 3.5], [g * (DC - 16), -4]], TVC.bodyL);
+      disc(c + 1.5, d + g * DC, 14.5, TVC.bodyD); disc(c + 1.5, d + g * DC, 12.5, TVC.body); disc(c + 1.5, d + g * DC, 5, TVC.bodyD); }      // gearhead, drum shaft
+    Rr(-72, 72, -BW - 2, 9, TVC.bodyD); Rr(-70, 70, -BW, 7, TVC.body);                                             // the body
+    for (const [u0, u1] of [[-66, -46], [-39, -15], [-12, 12], [15, 39], [46, 66]]) Rr(u0, u1, -BW + 4, 3, TVC.bodyL);
+    for (const u of [-42.5, 42.5]) Rr(u - 1.5, u + 1.5, -BW, 7, TVC.bodyD);
+    for (const [u0, u1] of [[10, 30], [-28, -12]]) { Rr(u0 - 1.5, u1 + 1.5, -BW - 8.5, -BW, TVC.bodyD); Rr(u0, u1, -BW - 7, -BW, TVC.body); }      // control boxes on the walkway side
+    const vm = (-BW + 4 + 3) / 2; Q([[dir * 6, vm - 9], [dir * 6, vm + 9], [dir * 32, vm]], TVC.arrow); Rr(-dir * 30, dir * 6, vm - 3, vm + 3, TVC.arrow); }      // the way it is going
   // 8 an arrow for the way the face moves
   { const h = E0 + 170, d = b0 + FACE_W * 0.2; rect(h, h + 190, d - 5, d + 5, TVC.arrow); poly([[h + 190, d - 19], [h + 240, d], [h + 190, d + 19]], TVC.arrow); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -3551,6 +3570,77 @@ function tvPlan() {
 function tvCanopies() { const R = M_, m = R.canopy.instanceMatrix.array;
   for (let i = 0; i < NSH; i++) { const roof = m[i * 16 + 13] - R.y0[i], x = R.shieldH[i] + SHL.get(roof).p[0] - SHG.pivot[0], z = -(b0 + (i + 0.5) * SHW);
     shPut(TV.tint, i, x, R.y0[i] + roof + 0.03, z); shPut(TV.frames, i, x, R.y0[i] + roof + 0.06, z); } }
+// ---------- CAVED ROCK SEEN FROM ABOVE (29 Dec 2026; Julian, 3:18 pm: the old rubble "looks silly ... like rows of little rocks
+// neatly aligned"; he likes the caved rock of the plan diagram). In the 3D views from above (frames a2 and a2t) the page's own low
+// wedges and lumps are hidden and this is drawn in their place, after the diagram: one broken field with no rows, lying against the
+// backs of the supports; pieces of mixed size, shape and direction, coarse slabs just behind the supports, smaller and fewer further
+// back, where the pale field of finer rock shows. Sizes follow the rock section (weak beds in slabs about 2 to 4 ft long, the
+// limestone in blocks up to about 8 ft). Everything is fixed to the ground and follows from where the supports stand, so it reads
+// the same forwards and backwards. New code only; it runs only while a frame from above is shown.
+const GB = { built: false, on: false, key: '', G: 2.6, BACK: isPhone ? 160 : 175, BAND: 115, HALF: isPhone ? 170 : 240, cap: isPhone ? 2600 : 5200, X0: -16.45,
+  field: 0x847E72, rock: [0x8D8778, 0x9A927F, 0x6A675F, 0x5A5751, 0xA39C88, 0x77736B, 0x9A927F, 0x8D8778], fine: [0x8D8778, 0x9A927F, 0x77736B, 0xA39C88, 0x6A675F] };
+const gbN = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, ax = fx * fx * (3 - 2 * fx), ay = fy * fy * (3 - 2 * fy), q = (i, j) => hsh(i * 57 + j * 131, s);
+  return (q(xi, yi) * (1 - ax) + q(xi + 1, yi) * ax) * (1 - ay) + (q(xi, yi + 1) * (1 - ax) + q(xi + 1, yi + 1) * ax) * ay; };
+// top of the caved rock above the seam floor, u ft behind the back edge of the canopies: level with them where it lies against the
+// caving shields, a little higher just behind, lower further back where it has packed down; uneven everywhere but at the edge
+const gbTop = (u, h, d) => CUT + 0.12 + 1.4 * smoothS(u / 6) - 1.9 * smoothS((u - 30) / 110) + smoothS(u / 3.5) * (1.7 * (gbN(h / 12, d / 12, 1) - 0.5) + 0.8 * (gbN(h / 4.1, d / 4.1, 2) - 0.5));
+function gbBuild() {
+  GB.built = true; GB.g = new THREE.Group(); GB.g.visible = false; machine.add(GB.g);
+  GB.surf = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); GB.surf.frustumCulled = false; GB.g.add(GB.surf);
+  // eight broken pieces: an uneven outline of 4 to 7 corners, the top smaller than the bottom, off-centre and tilted; darker down the sides
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); GB.im = [];
+  for (let k = 0; k < 8; k++) { const n = 4 + (k % 4), P = [], C = [], B = [], T = [], ox = (hsh(k, 41) - 0.5) * 0.24, oz = (hsh(k, 42) - 0.5) * 0.24, tx = (hsh(k, 43) - 0.5) * 0.5, tz = (hsh(k, 44) - 0.5) * 0.5, ins = 0.8 + 0.14 * hsh(k, 45);
+    for (let i = 0; i < n; i++) { const a = (i + 0.15 + 0.7 * hsh(k * 9 + i, 46)) / n * 2 * Math.PI, r = 0.78 + 0.22 * hsh(k * 9 + i, 47), x = r * Math.cos(a), z = r * Math.sin(a);
+      B.push([x, -0.5, z]); T.push([ox + x * ins, 0.5 + tx * x + tz * z, oz + z * ins]); }
+    const tri = (a, b, c, ca, cb, cc) => { P.push(...a, ...b, ...c); C.push(ca, ca, ca, cb, cb, cb, cc, cc, cc); };
+    for (let i = 1; i < n - 1; i++) tri(T[0], T[i + 1], T[i], 1, 1, 1);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(B[i], T[i], T[j], 0.6, 0.86, 0.86); tri(B[i], T[j], B[j], 0.6, 0.86, 0.6); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+    const m = new THREE.InstancedMesh(g, mat, Math.ceil(GB.cap / 8 * 1.5)); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.count = 0; GB.g.add(m); GB.im.push(m); }
+}
+const gbC = new THREE.Color();
+function gbUpdate(dc) {
+  const R = M_, Yv = VE, G = GB.G, x0 = GB.X0, ix = d => Math.min(NSH - 1, Math.max(0, Math.floor((d - b0) / SHW)));
+  const dA = Math.max(b0 + 0.4, dc - GB.HALF), dB = Math.min(b1 - 0.4, dc + GB.HALF), iA = ix(dA), iB = ix(dB);
+  let key = Math.round(dc / 20) + ':' + Yv, fMax = -1e9; for (let i = iA; i <= iB; i++) { key += ':' + R.shieldH[i].toFixed(2); fMax = Math.max(fMax, R.shieldH[i] + x0); }
+  if (key === GB.key) return; GB.key = key;
+  // the back edge of the canopies at d, and the furthest-back edge within e ft either side (so nothing lies on a neighbour's canopy at the step in the row)
+  const fr = (d, e = 0) => e ? Math.min(R.shieldH[ix(d - e)], R.shieldH[ix(d)], R.shieldH[ix(d + e)]) + x0 : R.shieldH[ix(d)] + x0;
+  // 1 the field: a net of triangles fixed to the ground, its corners shifted a little so that no lines run through it; the front row is drawn up to the supports
+  { const i0 = Math.floor((dA - b0) / G), i1 = Math.ceil((dB - b0) / G), j1 = Math.ceil((fMax - a0) / G) + 1, j0 = j1 - Math.ceil(GB.BACK / G) - 2, ni = i1 - i0 + 1, nj = j1 - j0 + 1;
+    const H = new Float32Array(ni * nj), D = new Float32Array(ni * nj), Yy = new Float32Array(ni * nj), pos = new Float32Array((ni - 1) * (nj - 1) * 18), col = new Float32Array((ni - 1) * (nj - 1) * 18), base = rgb(GB.field);
+    for (let i = 0; i < ni; i++) { const dn = b0 + (i0 + i) * G, f = fr(Math.min(dB, Math.max(dA, dn)), G * 1.1) - 0.3;
+      for (let j = 0; j < nj; j++) { const sd = (i0 + i) * 7919 + (j0 + j) * 104729, q = i * nj + j; let h = a0 + (j0 + j) * G + (hsh(sd, 31) - 0.5) * 0.72 * G, d = dn + (i > 0 && i < ni - 1 ? (hsh(sd, 32) - 0.5) * 0.72 * G : 0);
+        if (h > f) { h = f; d = dn; } d = Math.min(dB, Math.max(dA, d)); H[q] = h; D[q] = d; Yy[q] = yS(h, d) + Yv * gbTop(f - h, h, d); } }
+    let n = 0; const put = (q, t) => { pos[n] = H[q]; pos[n + 1] = Yy[q]; pos[n + 2] = -D[q]; col[n] = base[0] * t; col[n + 1] = base[1] * t; col[n + 2] = base[2] * t; n += 3; };
+    for (let i = 0; i < ni - 1; i++) for (let j = 0; j < nj - 1; j++) { const a = i * nj + j, b = a + nj, c = b + 1, e = a + 1, sd = (i0 + i) * 7919 + (j0 + j) * 104729, t1 = 0.94 + 0.12 * hsh(sd, 33), t2 = 0.94 + 0.12 * hsh(sd, 34);
+      if (hsh(sd, 35) < 0.5) { put(a, t1); put(b, t1); put(c, t1); put(a, t2); put(c, t2); put(e, t2); } else { put(a, t1); put(b, t1); put(e, t1); put(b, t2); put(c, t2); put(e, t2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); GB.surf.geometry.dispose(); GB.surf.geometry = g; }
+  // 2 the pieces, in three sizes. Each lies somewhere in a square of ground of its own size, some squares hold two and many none,
+  // and where they are thick or thin follows a slow change across the field: no rows. How many and how big depends on how far
+  // behind the supports the square is, counted from where the supports stood at the last full step.
+  const cnt = GB.im.map(() => 0), lim = GB.im[0].instanceMatrix.count;
+  for (const [L, C, per, dens, l0, l1, wr, t0, t1, tilt] of [[0, 6.2, 1, 1.0, 4.6, 9.4, 0.42, 0.9, 1.9, 0.22], [1, 3.6, 2, 0.7, 2.0, 4.6, 0.5, 0.55, 1.2, 0.34], [2, 2.3, 2, isPhone ? 0.22 : 0.3, 0.8, 2.1, 0.55, 0.3, 0.7, 0.42]]) {
+    const cj1 = Math.floor((fMax - a0) / C), cj0 = cj1 - Math.ceil(GB.BAND / C) - 1, ci0 = Math.floor((dA - b0) / C), ci1 = Math.ceil((dB - b0) / C);
+    for (let ci = ci0; ci <= ci1; ci++) for (let cj = cj0; cj <= cj1; cj++) for (let p = 0; p < per; p++) { const sd = ci * 7919 + cj * 104729 + p * 613 + L * 7, r = k => hsh(sd, 50 + k);
+      const h = a0 + (cj - 0.25 + 1.5 * r(1)) * C, d = b0 + (ci - 0.25 + 1.5 * r(2)) * C; if (d < dA + 2 || d > dB - 2) continue;
+      const fq = a0 + WEB * Math.floor((fr(d) - x0 - a0) / WEB + 1e-6) + x0, f = 1 - (fq - h) / GB.BAND; if (f <= 0) continue;
+      const clump = Math.min(1, 0.45 + 1.1 * gbN(h / 26, d / 26, 3 + L)); if (r(3) > dens * clump * (L ? f ** 1.3 : f ** 1.9)) continue;      // the biggest slabs keep closest to the supports
+      const len = (l0 + (l1 - l0) * r(4) ** (L ? 1.7 : 1.3)) * (0.6 + 0.4 * f), wid = len * (wr + (1 - wr) * 0.75 * r(5)), th = (t0 + (t1 - t0) * r(6)) * (0.7 + 0.3 * f), yaw = r(7) * 2 * Math.PI;
+      const eh = Math.abs(Math.cos(yaw)) * len / 2 + Math.abs(Math.sin(yaw)) * wid / 2, ed = Math.abs(Math.sin(yaw)) * len / 2 + Math.abs(Math.cos(yaw)) * wid / 2, u = fr(d, ed + 0.3) - h;
+      const grow = smoothS((u - eh - 0.1) / 1.2); if (grow <= 0) continue;                                 // not yet behind the supports
+      const k = Math.floor(r(8) * 8) % 8; if (cnt[k] >= lim) continue;
+      _e.set((r(9) - 0.5) * 2 * tilt, yaw, (r(10) - 0.5) * 2 * tilt); _q.setFromEuler(_e); _p.set(h, yS(h, d) + Yv * (gbTop(u, h, d) + th * (0.5 - (0.3 + 0.45 * r(11))) * grow), -d); _s.set(len / 2 * grow, th * Yv * grow, wid / 2 * grow);
+      const m = GB.im[k]; m.setMatrixAt(cnt[k], _m.compose(_p, _q, _s)); m.setColorAt(cnt[k]++, gbC.setHex(L < 2 ? GB.rock[Math.floor(r(12) * GB.rock.length)] : GB.fine[Math.floor(r(12) * GB.fine.length)]).multiplyScalar(0.9 + 0.2 * r(13))); } }
+  GB.n = 0; GB.im.forEach((m, k) => { m.count = cnt[k]; GB.n += cnt[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+}
+function gbShow(on, dc) {
+  const R = M_; if (!R) return;
+  if (on !== GB.on) { GB.on = on; R.gob.visible = R.rock.visible = !on; if (GB.built) GB.g.visible = on; GB.key = ''; }
+  if (!on) return;
+  if (!GB.built) { gbBuild(); GB.g.visible = true; }
+  if (R.shieldH[0] > 0 || R.shieldH[0] < 0) gbUpdate(dc);
+}
 function tvPose() {
   const asp = camera.aspect, port = asp < 0.8, k2 = 2 * Math.tan(15 * deg), f = TV.frame, st = machineState, S = shearerAt(faceH('75', tPos)), E0 = a0 + WEB * (S.k + 1), dM = (b0 + b1) / 2;
   const down = (h, d, V) => { const y = yS(h, d); return { p: V3(h, y + V / k2, -d + 0.0015 * V / k2), t: V3(h, y, -d) }; };      // V: feet from the top of the picture to the bottom
@@ -3579,6 +3669,7 @@ function tvFrame() {
   if (on !== TV.on) { TV.on = on; camP = null;
     if (!on) { setLayerVis('trees', mode !== 'house'); setLayerVis('lines', mode !== 'house'); if (gateRoof) gateRoof.visible = mode === 'long';
       if (TV.built) { TV.plan.visible = TV.frames.visible = TV.tint.visible = false; for (const k in TV.lbl) TV.lbl[k].visible = false; }
+      gbShow(false);
       if (SH2.built) for (const q of SH2.sets) q.canopy.visible = true; } }
   if (!on) return;
   if (!TV.built) tvBuild();
@@ -3587,6 +3678,7 @@ function tvFrame() {
   const plan = TV.frame === 'a1' || TV.frame === 'a1wide', glass = TV.frame === 'a2';
   TV.plan.visible = plan; if (plan) tvPlan();
   TV.frames.visible = TV.tint.visible = glass; if (SH2.built) for (const q of SH2.sets) q.canopy.visible = !glass;
+  gbShow(!plan, machineState ? machineState.d : shearerAt(faceH('75', tPos)).d);
   lblSet.clear(); document.getElementById('labels').style.display = ''; tvLabels();
 }
 { const q = new URLSearchParams(location.search), f0 = q.get('frame');
@@ -3613,7 +3705,7 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; } };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbUpdate, get TV() { return TV; } };
 
 for (const m_ of [treeMat, wallBMat, roofBMat]) xray(m_, 0, 'land' + m_.id);
 
