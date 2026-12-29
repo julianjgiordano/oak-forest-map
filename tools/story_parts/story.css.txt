@@ -48,6 +48,7 @@
   @media (prefers-reduced-motion: reduce) { #dim { transition:none; } }
   body.p2 .mlbl span { color:#fff; text-shadow:none; background:rgba(20,19,17,.78); padding:3px 8px; border-radius:3px; font-size:12.5px; }
   body.p2 .mlbl span::after { border-left-color:#fff; opacity:.7; }
+  .mlbl.tvflat span { transform:translate(-50%,-50%); padding-bottom:3px; } .mlbl.tvflat span::after { display:none; }   /* labels of the test frames that name an area, not a point */
   .hlbl { position:relative; width:0; height:0; pointer-events:none; }
   .hlbl span { position:absolute; white-space:nowrap; transform:translate(-50%,-100%); margin-top:-16px; font:500 12.5px Inter, system-ui, sans-serif; color:#1B1B1B;
                background:rgba(251,249,244,.95); border:1px solid #CFCAC0; padding:3px 8px; border-radius:3px; box-shadow:0 1px 4px rgba(0,0,0,.12); }
