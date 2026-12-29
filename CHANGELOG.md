@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (29 Dec 2026, not yet published): 2 m shields, an 8 ft cut, and the rock above and behind the shields rebuilt (behind ?look=clean)
+- Numbers (every look, and /beneath/'s close-up): shields 2 m wide, as at Cumberland since 2002, so about 210 across the face (was 1.75 m, about 240); the close-up cuts 8 ft, the 7 ft of coal and the foot of draw slate (MSHA: average mining height 8 ft, October 2022); the panel in the landscape is drawn 10 x 8 ft too (`seam_ft` 8), so the mining height is the same everywhere, and the coal is still described as about 7 ft thick; conveyor card "about six feet a second" (371 ft a minute). "Face sprags" taken out of the text and no longer drawn: shields for this seam have none.
+- story/: `?look=clean` (new, the fourth switch position) draws the new supports and a new section of rock in the page's own flat style. The rock is one column: weak beds fall as slabs when the support steps forward, the limestone above hangs a few feet and breaks off in blocks, the beds above bend and crack, and all of it settles as the fallen rock packs down. Positions follow from the face advance, so it runs the same forward and backward. Sources and assumptions: project notes. `?look=current` and the plain page keep the old section.
+
 ## Draft (29 Dec 2026, not yet published): longwall rebuild, stage 1: the roof supports, behind ?look=
 - story/: with `?look=dark` or `?look=pale`, every support along the face is a new two-leg shield drawn from its side profile (tapered canopy, rigid base with walking plates, caving shield on two pairs of links that move as a linkage, two-stage legs, control unit, hoses, round lamps). No hinged face plates: shields for this seam have none. Proportions from published cross-sections; our own drawing. `?look=current`, and the page without `?look`, are unchanged.
 - beneath/index.html: one more colour name (`under`), not used on that page.

@@ -10,7 +10,7 @@
 | 3.08 to 3.42 | Bearing-in coal | Thin soft bench, 3–10 in; "the persistence of the 4-inch bench" (Stone 1932; Sisler 1926; USGS PP 1625-C fig. 4) |
 | 3.42 to 3.5 | Parting | as above |
 | 3.5 to 7 | Breast coal | Top and thickest bench of the main bench (Sisler 1926; USGS PP 1625-C) |
-| 0 to 7 | Main bench (mined) | Cumberland extraction 6.83–7.33 ft, seam 7–8.1 ft (DEP, longwall forest-land study, Table 1); nearest USGS drill holes 6.04 and 6.39 ft (partings excluded), median within 12 km 6.83 ft (USGS PP 1625-C data) |
+| 0 to 7 | Main bench (mined; since 29 Dec 2026 the cut is drawn at 8 ft, the bench and the draw slate: MSHA, average mining height 8 ft, Oct 2022) | Cumberland extraction 6.83–7.33 ft, seam 7–8.1 ft (DEP, longwall forest-land study, Table 1); nearest USGS drill holes 6.04 and 6.39 ft (partings excluded), median within 12 km 6.83 ft (USGS PP 1625-C data) |
 | 7 to 8 | Draw slate | Thin-bedded dark grey to black carbonaceous shale with coal stringers and sandstone lenses, generally < 4 ft (McCulloch and others 1975); 3–18 in in Greene County mines (Stone 1932) |
 | 8 to 8.6 | Roof coal | Roof coal 6–10 in above the draw slate (Stone 1932; Sisler 1926; USGS PP 1625-C); I-699 draws an upper bench about 1.5 ft thick here, above a thin pinching parting |
 | 8.6 to 9.6 | Dark (carbonaceous) shale | "Grayish-black carbonaceous shale" between the main bench and the upper benches (Roen 1972, I-699, column text) |

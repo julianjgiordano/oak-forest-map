@@ -56,7 +56,7 @@ meta = {
     "grid": {"h0": H0, "d0": D0, "step": STEP, "nh": len(Hg), "nd": len(Dg), "h1": H1, "d1": D1},
     "seam_q": B["seam_q"], "seam_rms": B.get("seam_rms"),
     # seam floor grid made by tools/seam/fit_seam_grid.py (spline through the DEP seam elevations)
-    **({"seam_grid": json.load(open(os.path.join(os.path.dirname(__file__), "seam", "p75_seam_grid.json")))} if os.path.exists(os.path.join(os.path.dirname(__file__), "seam", "p75_seam_grid.json")) else {}), "seam_ft": 7.0, "slab_scale": 10.0, "zbot": 250.0,
+    **({"seam_grid": json.load(open(os.path.join(os.path.dirname(__file__), "seam", "p75_seam_grid.json")))} if os.path.exists(os.path.join(os.path.dirname(__file__), "seam", "p75_seam_grid.json")) else {}), "seam_ft": 8.0, "slab_scale": 10.0, "zbot": 250.0,
     "panel": panel, "roads": roads, "streams": streams, "power": power, "towers": towers, "poles": poles,
     "subs": subs, "buildings": blds, "labels": LAB,
     "bin": {"terrain_i16": [0, int(terr.size)], "trees_i16": [int(terr.nbytes), int(t_i16.size)],

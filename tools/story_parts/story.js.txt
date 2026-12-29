@@ -379,7 +379,7 @@ function updateSpall(dt) {
     let n = Math.min(4, Math.round(run * 28 + Math.random() * 0.6));
     while (n-- > 0 && spall.length < 120) {
       const behind = 2 + Math.random() * 14, d = st.d - dirN * (15.8 + 9.5 + behind) * (Math.random() < 0.5 ? 1 : 1), r = Math.random;
-      spall.push({ x: st.afcS + 1.3 + r() * 0.6, y: 1.5 + r() * 5, z: -d + (r() - 0.5) * 1.5, vx: -(1.5 + r() * 2.5), vy: r() * 1.5, vz: 0, t: 0, s: 0.25 + r() * 0.5, landed: -1 });
+      spall.push({ x: st.afcS + 1.3 + r() * 0.6, y: 1.5 + r() * (CUT - 2), z: -d + (r() - 0.5) * 1.5, vx: -(1.5 + r() * 2.5), vy: r() * 1.5, vz: 0, t: 0, s: 0.25 + r() * 0.5, landed: -1 });
     }
   }
   const NS_ = R.spall.count;
@@ -405,8 +405,8 @@ function afterMachine() {
     R.coalStrip.instanceColor.needsUpdate = true; }
   if (renderer.clippingPlanes.length && R.secInfo) {
     const i = Math.min(NSH - 1, iCut + 1), d = b0 + (i + 0.5) * SHW, y0 = R.y0[i], ref = R.shieldH[i];
-    mLabels[1].position.set(ref - 9, y0 + 7.4 * VE, -d); mLabels[2].position.set(R.afcX[i] - 2.4, y0 + 2.6 * VE, -d);
-    mLabels[3].position.set(R.secInfo.fcw + 9, y0 + 7.6 * VE, -dCut); mLabels[5].position.set(ref - 40, y0 + 4 * VE, -dCut);
+    mLabels[1].position.set(ref - 9, y0 + (CUT + 0.4) * VE, -d); mLabels[2].position.set(R.afcX[i] - 2.4, y0 + 2.6 * VE, -d);
+    mLabels[3].position.set(R.secInfo.fcw + 9, y0 + (CUT + 0.6) * VE, -dCut); mLabels[5].position.set(ref - 40, y0 + 4 * VE, -dCut);
     mLabels[4].position.set(R.secInfo.fcw - 20, y0 + 36 * VE, -dCut);
     R.srock.visible = !(st_ && st_.noRubble);              // close in, the big blocks on the section face would hide the support
     for (const k of lblSet) mLabels[k].visible = true;
@@ -543,15 +543,15 @@ S({ part: 2, title: true, mode: 'long', html: '<p class="kicker">Part two</p><h2
 const base2 = () => tForPass(K0, 0.5);
 // Part 2 is drawn as a clear, simplified close-up (see "Part 2 look" below): translucent coal, the slice about to be cut in amber,
 // glossy black coal against matte grey rock, a few labels per step, and a section cut for the shield and caving steps.
-S({ part: 2, mode: 'long', html: '<p>The longwall: about 240 hydraulic roof supports in a row, holding up the rock, with a cutting machine running along the coal.</p><p class="note">Real time. The coal is drawn see-through; amber marks the slice cut on this pass.</p>',
+S({ part: 2, mode: 'long', html: '<p>The longwall: about 210 hydraulic roof supports in a row, holding up the rock, with a cutting machine running along the coal.</p><p class="note">Real time. The coal is drawn see-through; amber marks the slice cut on this pass.</p>',
     pose() { const { ac } = F2(), d = dS(0.5) + 70, y = yS(ac, d); return { p: V3(ac + 2.6, y + 4.6, -d), t: V3(ac - 1.5, y + 3.4, -(d - 60)) }; },
     enter() { realTime(base2() - 0.0004); }, xr: 0, rock: false, lbl: [0, 1, 2],
     pin(R) { const d0 = dS(0.5) + 70, i1 = Math.round((d0 - 34 - b0) / SHW), i2 = Math.round((d0 - 18 - b0) / SHW);
-      mLabels[1].position.set(R.shieldH[i1] - 8.5, R.y0[i1] + 6.6, -(b0 + (i1 + 0.5) * SHW)); mLabels[2].position.set(R.afcX[i2] - 2, R.y0[i2] + 1.6, -(b0 + (i2 + 0.5) * SHW)); } });
+      mLabels[1].position.set(R.shieldH[i1] - 8.5, R.y0[i1] + CUT - 0.4, -(b0 + (i1 + 0.5) * SHW)); mLabels[2].position.set(R.afcX[i2] - 2, R.y0[i2] + 1.6, -(b0 + (i2 + 0.5) * SHW)); } });
 S({ part: 2, mode: 'long', html: '<p>Two spinning drums shear a slice 42 inches deep from the coal on every pass, sprayed with water to keep down the dust.</p><p class="note">Real time. Seen from inside the coal seam.</p>',
     pose() { const S_ = machineState, d = S_ ? S_.d : dS(0.5), x = S_ ? S_.afcS : F2().ac, y = yS(x, d); return { p: V3(x + 16, y + 6.5, -(d + 40)), t: V3(x + 0.8, y + 3.4, -(d + 17)) }; },
     enter() { realTime(base2()); }, xr: 0, rock: false, lbl: [] });
-S({ part: 2, mode: 'long', html: '<p>The cut coal falls onto a chain conveyor that drags it along the face, about seven feet a second.</p><p class="note">Real time.</p>',
+S({ part: 2, mode: 'long', html: '<p>The cut coal falls onto a chain conveyor that drags it along the face, about six feet a second.</p><p class="note">Real time.</p>',
     pose() { const S_ = machineState, d = (S_ ? S_.d : dS(0.5)) + 80, x = F2().ac, y = yS(x, d); return { p: V3(x - 2.2, y + 5.3, -d), t: V3(x - 1.8, y + 1.2, -(d + 70)) }; },
     enter() { realTime(base2()); }, xr: 0, rock: false, lbl: [2] });
 S({ part: 2, mode: 'long', html: '<p>At the corner it is crushed and loaded onto a belt that carries it toward the surface.</p><p class="note">Real time.</p>',
@@ -745,7 +745,7 @@ function buildRoof() {
   if (gateRoof && Math.abs(x0 - gateRoofX) < 60) return;
   if (gateRoof) { scene.remove(gateRoof); gateRoof.geometry.dispose(); }
   gateRoofX = x0; const P = [], NU = 40, NV = 6, dA = b1 + 0.5, dB = HG[2] + 12;
-  const v = (u, w) => { const h = x0 + 1020 * u / NU, d = dA + (dB - dA) * w / NV; return [h, Y(seam(h, d)) + 7.05, -d]; };
+  const v = (u, w) => { const h = x0 + 1020 * u / NU, d = dA + (dB - dA) * w / NV; return [h, Y(seam(h, d)) + CUT + 0.05, -d]; };
   for (let u = 0; u < NU; u++) for (let w = 0; w < NV; w++) { const a = v(u, w), b = v(u + 1, w), c = v(u + 1, w + 1), d = v(u, w + 1); P.push(...a, ...b, ...c, ...a, ...c, ...d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
   gateRoof = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x5A5650, side: THREE.DoubleSide })); scene.add(gateRoof);
@@ -1131,7 +1131,7 @@ function lookSet(name) {
     const x = M_.shieldH[iCut], y = M_.y0[iCut];
     LOOK.spot.target.position.set(x - 6, y + 4, -dCut - 6); LOOK.spot.position.set(x - 30, y + 15, -dCut + 40);
     LOOK.dir.target.position.set(x - 6, y + 6, -dCut - 14); LOOK.dir.position.set(x - 50, y + 30, -dCut + 46);
-    LOOK.lamps.forEach((l, i) => { const j = Math.min(NSH - 1, iCut + i * 2); l.position.set(M_.shieldH[j] - 4.5, M_.y0[j] + 5.7, -(b0 + (j + 0.5) * SHW)); });
+    LOOK.lamps.forEach((l, i) => { const j = Math.min(NSH - 1, iCut + i * 2); l.position.set(M_.shieldH[j] - 4.5, M_.y0[j] + CUT - 1.3, -(b0 + (j + 0.5) * SHW)); });
   }; }
 // ---------- SHIELDS, stage 1 of the longwall rebuild (29 Dec 2026). Used only while the address has ?look=dark or ?look=pale; with
 // ?look=current, or no ?look, the page's own supports are drawn. A two-leg shield drawn from its side profile: tapered canopy, rigid
@@ -1273,13 +1273,142 @@ function shieldsUpdate() {
   }
 }
 { const before = updateMachine; updateMachine = function (h, now) { before(h, now); shieldsUpdate(); }; }
+// ---------- ROCK above and behind the shields: the rock part of stage 4 of the longwall rebuild (29 Dec 2026). Used only while the
+// address has ?look=clean, dark or pale; with ?look=current, or no ?look, the page's own section is drawn. One connected column of rock:
+// every bed is intact ahead of the face and over the shields, breaks behind them, rests on the fallen rock and settles as that packs down.
+// Nothing is timed: every position follows from how far the shield has moved on, so the picture is the same scrolling forward or back.
+//   beds 8 to 15.5 ft (roof coal, shale, rider coal, shale: weak, thin-bedded) fall as slabs as soon as the shield steps forward;
+//   beds 15.5 to 30 ft (limestone with a sandstone lens: strong) hang a few feet, then break off in blocks and drop onto the slabs;
+//   beds above 30 ft bend down as one, cracking where they bend most, and go on sinking as the fallen rock below is pressed together.
+// The fallen rock first takes up the room of the 8 ft cut by lying loose (the loosest at the bottom), so the beds above start level
+// and then sink; far behind the face the 30 ft bed is 5.3 ft lower. Sources and what is assumed: project notes, "The rock: research".
+// Frame: the section's own (x towards the coal from the coal face, y up in feet, z into the rock); u = feet behind the break line,
+// which sits just behind the rear edge of the canopy of the support at the section's face.
+const RK = { on: false, built: false, key: '', top: 60, N: isPhone ? 2600 : 5200, rowsB: isPhone ? 2 : 4, o: { x: 0, y: 0, rz: 0, rx: 0, ry: 0, q: 0 } };
+const RKQ = { imm: 7.5, th: Math.tan(20 * deg), thUp: Math.tan(12 * deg), lag: 16.5, S30: 5.3, S60: 5.15, x0: -16.4 };
+const rkF = v => v <= 0 ? 0 : 1 - Math.exp(-Math.pow(v / 45, 1.6));                       // share of the final sinking, v ft behind where a bed starts to bend
+const rkLag = y => RKQ.lag + Math.max(0, y - 30) * RKQ.thUp;                              // higher beds start to bend further back
+const rkD = (y, u) => (RKQ.S30 - (RKQ.S30 - RKQ.S60) * clamp01((y - 30) / 30)) * rkF(u - rkLag(y));   // sinking of a bed above the fallen rock, ft
+const rkPhi = u => 1 - rkD(30, u) / CUT;                                                  // how loose the fallen rock still is: 1 when it has just fallen
+const rkChoke = u => 3.475 * (1 - smoothS(u / 6)) ** 2;                                   // against the shield the slabs are jammed up to the limestone
+const rkTimm = u => RKQ.imm * (1 + 0.55 * rkPhi(u)) + rkChoke(u);                         // top of the fallen slabs
+// the outer face of the caving shield, which the fallen rock lies against, in (u, y)
+const RKS = (() => { const L = SHL.get(CUT), P = [L.p[0], CUT + SHG.pivot[1]], dl = Math.hypot(L.a[0] - L.p[0], L.a[1] - L.p[1]), d = [(L.a[0] - L.p[0]) / dl, (L.a[1] - L.p[1]) / dl];
+  const n = d[0] <= 0 ? [d[1], -d[0]] : [-d[1], d[0]], at = s => [RKQ.x0 - (P[0] + s * d[0] + 1.15 * n[0]), P[1] + s * d[1] + 1.15 * n[1]];
+  const a = at(0.3), b = at(6.6); return { U0: a[0], Y0: Math.min(CUT, a[1]), U1: b[0], Y1: b[1] }; })();
+const rkShield = u => u <= RKS.U0 ? RKS.Y0 : u < RKS.U1 ? RKS.Y0 + (RKS.Y1 - RKS.Y0) * (u - RKS.U0) / (RKS.U1 - RKS.U0) : RKS.Y1 * (1 - smoothS((u - RKS.U1) / 1.5));
+// the beds that cave: bottom, top, how much room the bed takes when it first lies broken (1 = none extra), layers, piece length, soft?
+RK.layers = (() => { const out = []; let A = 0, B = 0, id = 0, prev = null;
+  for (const [y0, y1, K, n, P, soft] of [[8, 8.6, 1.55, 1, 3.2, 1], [8.6, 9.6, 1.55, 1, 2.6, 1], [9.6, 10.6, 1.55, 1, 3.4, 1], [10.6, 15.5, 1.55, 3, 3.6, 1], [15.5, 19, 1.4, 1, 6, 0], [19, 21.5, 1.3, 1, 5.2, 0], [21.5, 30, 1.203, 2, 7, 0]]) {
+    const t = (y1 - y0) / n, ym = (y0 + y1) / 2, col = new THREE.Color((STRATA.find(r => ym >= r[0] && ym < r[1]) || STRATA[0])[2]);
+    for (let k = 0; k < n; k++, id++) { const yb = y0 + k * t, Pk = P * (1 + 0.14 * ((id % 3) - 1)), nz = Math.round(SEC.W / (8 + (id % 3)));
+      const L = { id, y0: yb, t, K, P: Pk, soft, A, B, col, off: hsh(id, 77) * Pk, line: soft ? (yb - CUT) * RKQ.th : (y0 - CUT) * RKQ.th + 1.5 + k * 1.6, fall: soft ? 1.6 : 1.5,
+        up: soft ? 0 : (A - RKQ.imm + t / 2) / 14.5, nz, Pz: SEC.W / nz, below: soft ? null : (prev && !prev.soft ? prev : null) };
+      out.push(L); prev = L; A += t; B += t * (K - 1); } }
+  return out; })();
+// how far the break has gone past piece i of a layer, in feet of advance; a block waits for the blocks under it
+function rkPast(L, i, xBw) { const xf = (i + 1) * L.P + L.off; let s = xBw - L.line - xf;
+  if (L.below) { const j = Math.floor((xf - 1e-3 - L.below.off) / L.below.P); s = Math.min(s, rkPast(L.below, j, xBw) - 0.4); } return s; }
+// where piece i of a layer is: in its bed until the break passes it, then tilting and dropping to its place in the pile, then settling
+function rkPose(L, i, row, xBw, o) {
+  const xc = (i + 0.5) * L.P + L.off, s = rkPast(L, i, xBw);
+  o.x = xc; o.y = L.y0 + L.t / 2; o.rz = o.rx = o.ry = 0; o.q = 0; if (s <= 0) return o;
+  const h1 = hsh(i * 7 + L.id * 131, row + 3), h2 = hsh(i * 13 + L.id * 17, row + 31), h3 = hsh(i * 3 + L.id * 71, row + 57), q = smoothS(s / L.fall);
+  let yr, rz, rx = 0, ry = 0, dx = 0;
+  if (L.soft) { dx = (h3 - 0.6) * 0.9; const u = xBw - xc - dx, yb = rkShield(u), T = rkTimm(u), loose = clamp01(((T - yb) / RKQ.imm - 1) / 0.55);
+    yr = yb + (T - yb) * (L.A + L.t / 2) / RKQ.imm + (h2 - 0.5) * 0.3 * loose; rz = (h1 - 0.5) * 1.0 * loose; rx = (h2 - 0.5) * 0.25 * loose; ry = (h3 - 0.5) * 0.35 * loose; dx *= loose; }
+  else { dx = -0.3; const u = xBw - xc - dx, f = rkPhi(u), band = L.t * (1 + (L.K - 1) * f);
+    yr = L.A + L.B * f + band / 2; rz = (h1 < 0.5 ? -1 : 1) * (0.35 + 0.65 * h2) * Math.atan((band - L.t) / L.P) + Math.atan(rkD(30, u + 0.5) - rkD(30, u - 0.5)) * L.up; }
+  o.x = xc + dx * q; o.y += (yr - o.y) * (L.soft ? Math.pow(q, 1.5) : q * q); o.rz = rz * q + (L.soft ? 0 : 0.09 * Math.sin(Math.PI * q)); o.rx = rx * q; o.ry = ry * q; o.q = q; return o;
+}
+// the beds above the fallen rock, in the frame of the break line (x = -u): one sheet of rock that bends
+function rkGrid(x0, x1, nx, ys, W) {
+  const P = [], A = [], pt = (x, y, z) => [x, y - rkD(y, -x), z], q = (a, b, c, d, ha, hb, hc, hd) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); A.push(ha, hb, hc, ha, hc, hd); };
+  const yB = ys[0], yT = ys[ys.length - 1];
+  for (let i = 0; i < nx; i++) { const xa = x0 + (x1 - x0) * i / nx, xb = x0 + (x1 - x0) * (i + 1) / nx;
+    for (let k = 0; k < ys.length - 1; k++) { const a = ys[k], b = ys[k + 1];
+      q(pt(xa, a, 0), pt(xb, a, 0), pt(xb, b, 0), pt(xa, b, 0), a, a, b, b); q(pt(xa, a, W), pt(xa, b, W), pt(xb, b, W), pt(xb, a, W), a, b, b, a); }
+    q(pt(xa, yT, 0), pt(xb, yT, 0), pt(xb, yT, W), pt(xa, yT, W), yT, yT, yT, yT); q(pt(xa, yB, 0), pt(xa, yB, W), pt(xb, yB, W), pt(xb, yB, 0), yB, yB, yB, yB); }
+  for (let k = 0; k < ys.length - 1; k++) { const a = ys[k], b = ys[k + 1]; q(pt(x0, a, 0), pt(x0, b, 0), pt(x0, b, W), pt(x0, a, W), a, b, b, a); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aH', new THREE.Float32BufferAttribute(A, 1)); g.computeVertexNormals(); return g;
+}
+function rockBuild() {
+  if (RK.built || !M_) return; RK.built = true;
+  const g = RK.g = new THREE.Group(), gob = RK.gob = new THREE.Group(), smat = strataMaterial(bandTexture()), flat = y => () => y, W = SEC.W, { AHEAD, BACK } = SEC; machine.add(g); g.add(gob);
+  const add = (geo, mat, par = g, dz = 0) => { if (dz) geo.translate(0, 0, dz); const m = new THREE.Mesh(geo, mat); par.add(m); return m; }, plain = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
+  add(bedGeo(-BACK, AHEAD, 1, flat(-8), flat(0), -8, 0, W), smat);                                  // floor
+  add(bedGeo(0, AHEAD, 1, flat(0), flat(CUT), 0, CUT, W), smat);                                    // coal, and the draw slate cut with it
+  RK.front = add(bedGeo(0, 1, 1, flat(30), flat(RK.top), 30, RK.top, W), smat);                     // upper beds ahead of the break line
+  add(bedGeo(AHEAD - 14, AHEAD, 1, flat(CUT), flat(30), CUT, 30, W - 0.04), smat, g, 0.03);
+  RK.back = add(bedGeo(0, 1, 1, flat(CUT), flat(15.5), CUT, 15.5, W - 2.4), smat, g, 2.4);          // the weak beds, behind the row of slabs on the section face
+  add(rkGrid(-(BACK - 20), 0, 70, [30, 32, 36.5, 41, 41.6, 45, 50, 55, RK.top], W), smat, gob);     // upper beds, bending
+  add(bedGeo(-(BACK - 20), -0.4, 90, x => -x < RKS.U1 + 1.5 ? rkShield(-x) + 0.25 : 0, x => Math.max(rkShield(-x) + 0.3, rkTimm(-x) - 0.6), 0, 1, W - 2.2), plain(0x5F5B53), gob, 2.2);        // the body of the pile of slabs
+  add(bedGeo(-(BACK - 20), -18.5, 60, x => rkTimm(-x) - 0.2, x => 30 - rkD(30, -x) - 0.15, 0, 1, W - 1), plain(0x4A4640), gob, 1);                // fines between the blocks
+  const im = (n, mat) => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) m.setMatrixAt(i, _zero); g.add(m); return m; };
+  RK.box = im(RK.N, plain(0xffffff)); RK.box.setColorAt(0, new THREE.Color(1, 1, 1)); RK.crack = im(70, plain(0x45423D));
+}
+const rkM = new THREE.Matrix4(), rkQ = new THREE.Quaternion(), rkP = new THREE.Vector3(), rkS = new THREE.Vector3(), rkE = new THREE.Euler(), rkC = new THREE.Color();
+function rockUpdate() {
+  const R = M_, on = RK.on && mode === 'long' && !!R && R.sect.visible;
+  if (RK.built) RK.g.visible = on; if (!on) return;
+  if (!RK.built) rockBuild();
+  const S = R.sect, g = RK.g, W = SEC.W; S.visible = false; g.position.copy(S.position); g.scale.copy(S.scale); g.rotation.copy(S.rotation);
+  const fcw = S.position.x, side = S.scale.z > 0 ? -1 : 1, dF = -S.position.z + side * SHW / 2, iF = Math.min(NSH - 1, Math.max(0, Math.floor((dF - b0) / SHW)));
+  const xBw = R.shieldH[iF] + RKQ.x0, xB = xBw - fcw;
+  RK.gob.position.x = xB; RK.front.position.x = xB; RK.front.scale.x = SEC.AHEAD - xB; RK.back.position.x = xB + 1; RK.back.scale.x = SEC.AHEAD - xB - 1;
+  rockHideOld();
+  const key = xBw.toFixed(3) + ':' + fcw.toFixed(2); if (key === RK.key) return; RK.key = key;
+  const o = RK.o, bx = RK.box, put = (m, n, x, y, z, sx, sy, sz, rz = 0, rx = 0, ry = 0) => { rkQ.setFromEuler(rkE.set(rx, ry, rz)); m.setMatrixAt(n, rkM.compose(rkP.set(x, y, z), rkQ, rkS.set(sx, sy, sz))); };
+  let n = 0;
+  for (const L of RK.layers) { const rows = L.soft ? 1 + RK.rowsB : (isPhone ? Math.min(6, L.nz) : L.nz);
+    for (let r = 0; r < rows; r++) {
+      const a = L.soft && r ? xBw - 34 : fcw - SEC.BACK + 4, b = L.soft && r ? xBw + 1 : fcw + SEC.AHEAD - 5, i0 = Math.ceil((a - L.off) / L.P), i1 = Math.floor((b - L.off) / L.P) - 1;
+      const sz = L.soft ? (r ? 4 : 2.4) : L.Pz, zc = L.soft ? (r ? 2.4 + (r - 0.5) * 4 : 1.2) : (r + 0.5) * L.Pz;
+      for (let i = i0; i <= i1 && n < RK.N; i++, n++) { rkPose(L, i, r, xBw, o);
+        put(bx, n, o.x - fcw, o.y, zc + (L.soft ? 0.5 * o.q * hsh(i, r + 5) : 0), L.P, L.t, sz, o.rz, o.rx, o.ry); bx.setColorAt(n, rkC.copy(L.col).multiplyScalar(0.9 + 0.2 * hsh(i * 5 + L.id * 3, r + 9))); } } }
+  // loose rock that runs in under the tip of the caving shield, up to the back of the base (it moves with the support)
+  for (let k = 0; k < 16 && n < RK.N; k++, n++) { const u = 3.0 + hsh(k, 91) * (RKS.U1 + 0.9 - 3.0), ym = Math.max(0.35, RKS.Y1 - 1.3 - Math.max(0, RKS.U1 - u) * 0.9), s = 0.5 + hsh(k, 93) * 0.8;
+    put(bx, n, xB - u, 0.2 + hsh(k, 92) * (ym - 0.2) * 0.9, 0.5 + (k % 4) * 1.4, s * 1.5, s * 0.55, 1.3, (hsh(k, 94) - 0.5) * 1.2, (hsh(k, 95) - 0.5) * 0.6, hsh(k, 96)); bx.setColorAt(n, rkC.copy(RK.layers[3].col).multiplyScalar(0.9 + 0.2 * hsh(k, 97))); }
+  for (; n < RK.N; n++) bx.setMatrixAt(n, _zero);
+  bx.instanceMatrix.needsUpdate = true; bx.instanceColor.needsUpdate = true;
+  // cracks in the strong beds above, where they bend most; they close to hairlines further back
+  n = 0;
+  for (const [yb, yt, pitch] of [[32, 41, 9], [45, RK.top, 12]]) { const ym = (yb + yt) / 2, lg = rkLag(ym);
+    for (let c = Math.floor((xBw - (SEC.BACK - 24)) / pitch); c * pitch < xBw - lg + 2 && n < RK.crack.count; c++) { const xw = c * pitch + hsh(c, yb) * 3, u = xBw - xw, v = u - lg; if (v < -1) continue;
+      const open = clamp01((rkF(v + 0.5) - rkF(v - 0.5)) / 0.017), w = (0.035 + 0.1 * open) * smoothS((v + 1) / 5);
+      put(RK.crack, n++, xw - fcw, ym - rkD(ym, u) + 0.03, W / 2, w, (yt - yb) * 0.97 + 0.06, W + 0.06, (hsh(c, yb + 2) - 0.5) * 0.2); } }
+  for (; n < RK.crack.count; n++) RK.crack.setMatrixAt(n, _zero); RK.crack.instanceMatrix.needsUpdate = true;
+  RK.xBw = xBw;
+}
+function rockHideOld() {          // the page's own low wedge of fallen rock behind each shield: not drawn where the new section stands
+  const R = M_, S = R.sect, side = S.scale.z > 0 ? -1 : 1, d0 = -S.position.z, ia = Math.max(0, Math.floor((Math.min(d0, d0 + side * SEC.W) - b0) / SHW)), ib = Math.min(NSH - 1, Math.floor((Math.max(d0, d0 + side * SEC.W) - b0) / SHW));
+  for (let i = ia; i <= ib; i++) R.gob.setMatrixAt(i, _zero); R.gob.instanceMatrix.needsUpdate = true;
+  const k = R.rockKey + ia; if (k === RK.oldKey) return; RK.oldKey = k;
+  for (let r = 0; r < R.ROCK_ROWS; r++) for (let i = ia; i <= ib; i++) { R.rock.setMatrixAt(r * NSH * 2 + i * 2, _zero); R.rock.setMatrixAt(r * NSH * 2 + i * 2 + 1, _zero); } R.rock.instanceMatrix.needsUpdate = true;
+}
+// a check of the drawing itself: the slabs and blocks on the section face laid on a fine grid, and the open space counted
+function rkMeasure() {
+  const xBw = RK.xBw, du = 0.25, dy = 0.1, u0 = -2, NU = Math.round(142 / du), NY = 310, G = new Uint8Array(NU * NY), o = { x: 0, y: 0, rz: 0, rx: 0, ry: 0, q: 0 };
+  for (const L of RK.layers) for (let i = Math.floor((xBw - 142 - L.off) / L.P); i <= Math.ceil((xBw + 4 - L.off) / L.P); i++) { rkPose(L, i, 0, xBw, o);
+    const cu = xBw - o.x, c = Math.cos(o.rz), s = Math.sin(o.rz), hx = L.P / 2, hy = L.t / 2, ext = Math.abs(hx * c) + Math.abs(hy * s) + du, eyt = Math.abs(hx * s) + Math.abs(hy * c) + dy;
+    for (let a = Math.max(0, Math.floor((cu - ext - u0) / du)); a <= Math.min(NU - 1, Math.ceil((cu + ext - u0) / du)); a++) for (let b = Math.max(0, Math.floor((o.y - eyt) / dy)); b <= Math.min(NY - 1, Math.ceil((o.y + eyt) / dy)); b++) {
+      const px = -((u0 + (a + 0.5) * du) - cu), py = (b + 0.5) * dy - o.y, lx = px * c + py * s, ly = -px * s + py * c; if (Math.abs(lx) <= hx && Math.abs(ly) <= hy) G[a * NY + b] = 1; } }
+  const zones = [['over and just behind the shield, 0 to 18 ft', 0, 18], ['18 to 60 ft behind', 18, 60], ['60 to 140 ft behind', 60, 140]], out = [];
+  for (const [name, ua, ub] of zones) { let cells = 0, open = 0, run = 0, runAt = 0;
+    for (let a = 0; a < NU; a++) { const u = u0 + (a + 0.5) * du; if (u < ua || u >= ub) continue; const lo = u < RKS.U1 + 1.5 ? rkShield(u) : 0, hi = 30 - rkD(30, u); let r = 0;
+      for (let b = 0; b < NY; b++) { const y = (b + 0.5) * dy; if (y < lo || y > hi) continue; cells++; if (G[a * NY + b]) r = 0; else { open++; r++; if (r > run) { run = r; runAt = u; } } } }
+    const um = (ua + ub) / 2; out.push({ zone: name, openShare: +(open / cells).toFixed(3), expectedShare: +(1 - (30 - CUT) / (30 - rkD(30, um) - (ua < 5 ? 2 : 0))).toFixed(3), tallestOpenFt: +(run * dy).toFixed(1), at: +runAt.toFixed(1), sink30: +rkD(30, um).toFixed(2) }); }
+  return out;
+}
+{ const before = updateMachine; updateMachine = function (h, now) { before(h, now); rockUpdate(); }; }
+{ const before = lookSet; lookSet = function (name) { if (name && RK.on && M_ && mode === 'long') rockBuild(); before(name); }; }
 { const q = new URLSearchParams(location.search).get('look');
-  if (q === 'current' || LOOKS[q]) {
+  if (q === 'current' || q === 'clean' || LOOKS[q]) {      // clean: the new shapes, lit and coloured as the page always has been
     LOOK.name = q; const i = stepsDef.findIndex(s => s.look), before = storyFrame;
-    storyFrame = function (now) { SH2.on = !!LOOKS[LOOK.name]; before(now); const s = stepsDef[curI]; lookSet(LOOKS[LOOK.name] && s && s.look && mode === 'long' && M_ ? LOOK.name : null); };
+    storyFrame = function (now) { SH2.on = RK.on = LOOK.name === 'clean' || !!LOOKS[LOOK.name]; before(now); const s = stepsDef[curI]; lookSet(LOOKS[LOOK.name] && s && s.look && mode === 'long' && M_ ? LOOK.name : null); };
     const bar = document.createElement('div'); bar.id = 'looksw'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Test look');
     Object.assign(bar.style, { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 5, display: 'flex', gap: '4px', padding: '4px', borderRadius: '20px', background: 'rgba(251,249,244,.95)', font: '500 13px Inter, system-ui, sans-serif' });
-    for (const n of ['current', 'dark', 'pale']) { const b = document.createElement('button'); b.textContent = n[0].toUpperCase() + n.slice(1); b.dataset.n = n;
+    for (const n of ['current', 'clean', 'dark', 'pale']) { const b = document.createElement('button'); b.textContent = n[0].toUpperCase() + n.slice(1); b.dataset.n = n;
       Object.assign(b.style, { border: 0, borderRadius: '16px', padding: '7px 14px', cursor: 'pointer', font: 'inherit' });
       b.onclick = () => { LOOK.name = n; paint(); }; bar.appendChild(b); }
     const paint = () => { for (const b of bar.children) { const on = b.dataset.n === LOOK.name; b.style.background = on ? '#1B1B1B' : 'transparent'; b.style.color = on ? '#fff' : '#1B1B1B'; b.setAttribute('aria-pressed', on); } };
@@ -1304,4 +1433,4 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get info() { return renderer.info.render; } };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; } };
