@@ -926,10 +926,10 @@ const LOOKS = {
 };
 // how each kind of part answers light: roughness, metalness, varnish (clear coat), glow
 const PHYS = { paint: [0.46, 0, 0.55, 0], worn: [0.62, 0.1, 0.15, 0], chrome: [0.12, 1, 0, 0], steel: [0.4, 0.85, 0, 0], dull: [0.58, 0.7, 0, 0], rubber: [0.62, 0, 0, 0],
-  glass: [0.06, 0.1, 1, 0], lamp: [0.4, 0, 0, 1], cloth: [0.95, 0, 0, 0], block: [0.92, 0, 0, 0] };
+  glass: [0.06, 0.1, 1, 0], lamp: [0.4, 0, 0, 1], cloth: [0.95, 0, 0, 0], dusty: [0.85, 0.15, 0, 0], block: [0.92, 0, 0, 0] };
 const PHYS_OF = { sh: 'paint', shD: 'worn', shL: 'paint', shU: 'worn', chrome: 'chrome', barrel: 'paint', hose: 'rubber', hoseR: 'rubber', hoseB: 'rubber', valve: 'paint', lamp: 'lamp',
   afc: 'steel', afcD: 'dull', spill: 'worn', flight: 'dull', chain: 'steel', body: 'paint', bodyL: 'paint', bodyD: 'worn', arm: 'paint', drum: 'worn', vane: 'dull', pick: 'steel', glass: 'glass',
-  suit: 'cloth', band: 'cloth', hat: 'paint', skin: 'cloth', boot: 'rubber', belt: 'rubber', frame: 'dull', crush: 'paint', can: 'block', block: 'block', motor: 'paint' };
+  suit: 'cloth', band: 'cloth', hat: 'paint', skin: 'cloth', boot: 'rubber', belt: 'rubber', frame: 'dull', crush: 'paint', can: 'block', block: 'block', motor: 'paint', under: 'dusty' };
 function physAttr(g) {
   if (g.attributes.aPhys || !g.userData.keys) return g;
   const K = g.userData.keys, A = new Float32Array(K.length * 4);
@@ -1070,7 +1070,7 @@ function lookBuild() {
   const farPlane = new THREE.Plane(V3(0, 0, -1), -(dCut + LOOK.near * SHW));       // the page's own supports take over beyond the remodelled ones
   LOOK.mats = { kit: lookSurface('kit', { vertexColors: true }), kitFar: lookSurface('kit', { vertexColors: true }, [farPlane]), strata: lookSurface('strata'),
     coal: lookSurface('coal', { color: toLinear(0x211F1D), roughness: 0.28, flatShading: true }), rock: lookSurface('rock', { flatShading: true }) };
-  const geos = lookSupports();
+  const geos = { pan: lookSupports().pan };                                        // the supports are drawn by SHIELDS (below)
   for (const k of Object.keys(geos)) {
     const src = R[k], per = src.count / NSH, im = new THREE.InstancedMesh(physAttr(geos[k]), LOOK.mats.kit, LOOK.near * per);
     im.frustumCulled = im.castShadow = false; im.castShadow = im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(im); LOOK.parts.push({ im, src, per });
@@ -1133,10 +1133,150 @@ function lookSet(name) {
     LOOK.dir.target.position.set(x - 6, y + 6, -dCut - 14); LOOK.dir.position.set(x - 50, y + 30, -dCut + 46);
     LOOK.lamps.forEach((l, i) => { const j = Math.min(NSH - 1, iCut + i * 2); l.position.set(M_.shieldH[j] - 4.5, M_.y0[j] + 5.7, -(b0 + (j + 0.5) * SHW)); });
   }; }
+// ---------- SHIELDS, stage 1 of the longwall rebuild (29 Dec 2026). Used only while the address has ?look=dark or ?look=pale; with
+// ?look=current, or no ?look, the page's own supports are drawn. A two-leg shield drawn from its side profile: tapered canopy, rigid
+// catamaran base, caving shield carried by two pairs of links, two-stage legs leaning towards the face. Proportions follow published
+// cross-sections of shields for this seam; our own drawing of the type, not of Cumberland's own. No hinged face plate: US shields for
+// seams of this height have none, and none is seen in the company's footage.
+// Frame of one shield: x = 0 at the canopy tip's reference (towards the coal), y = up from the floor, z across. Sizes in feet; the width
+// follows SHW. The canopy hangs from the roof height that the page gives, so the legs, links and caving shield follow it.
+const SH2 = { on: false, built: false, near: isPhone ? 10 : 28, start: -1, sets: null, force: true };
+const SHG = { legB: [-14.5, 0.95], legT: [-12.0, -0.8], pivot: [-15.75, -0.8], a0: [-16.0, 2.0], b0: [-18.3, 0.75], A: [-18.9, 4.5], B: [-19.9, 3.7], ref: 7.5, legZ: 0.27 };
+// the linkage: at the drawn height (SHG.ref) the caving shield's two pins A and B and its hinge P are known; for any other roof height
+// the front link turns until the hinge is at the right height. Solved once for a range of heights, then read from a table.
+const SHL = (() => {
+  const P = [SHG.pivot[0], SHG.ref + SHG.pivot[1]], { a0, b0: r0, A, B } = SHG, H = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const La = H(a0, A), Lb = H(r0, B), AB = H(A, B), th0 = Math.atan2(B[1] - A[1], B[0] - A[0]), at = phi => {
+    const a = [a0[0] + La * Math.cos(phi), a0[1] + La * Math.sin(phi)], dx = r0[0] - a[0], dy = r0[1] - a[1], D = Math.hypot(dx, dy);
+    const u = (AB * AB - Lb * Lb + D * D) / (2 * D), v = Math.sqrt(Math.max(0, AB * AB - u * u)), c = [a[0] + u * dx / D, a[1] + u * dy / D];
+    const cand = [[c[0] - v * dy / D, c[1] + v * dx / D], [c[0] + v * dy / D, c[1] - v * dx / D]].sort((p, q) => p[0] - q[0])[0];   // the pin further back
+    const turn = Math.atan2(cand[1] - a[1], cand[0] - a[0]) - th0, rx = P[0] - A[0], ry = P[1] - A[1];
+    return { phi, a, b: cand, turn, p: [a[0] + rx * Math.cos(turn) - ry * Math.sin(turn), a[1] + rx * Math.sin(turn) + ry * Math.cos(turn)] }; };
+  const phi0 = Math.atan2(A[1] - a0[1], A[0] - a0[0]), T = [];
+  for (let k = 0; k <= 60; k++) { const hp_ = 5.8 + k * 0.05 + SHG.pivot[1]; let lo = phi0 - 0.75, hi = phi0 + 0.75;                  // a smaller angle lifts the hinge (the link points back)
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (at(m).p[1] > hp_) lo = m; else hi = m; } T.push(at((lo + hi) / 2)); }
+  return { La, Lb, th: Math.atan2(-0.644, -0.764), get: roof => T[Math.max(0, Math.min(60, Math.round((roof - 5.8) / 0.05)))], T };
+})();
+// the parts, once in full and once simplified (for the supports further off)
+function shieldParts(fine) {
+  const W2 = SHW / 2, HP = Math.PI / 2, seg = n => fine ? n : Math.max(8, Math.round(n / 3));
+  const prism = (k, pts, r, d, key, z, bev = 0.035) => { if (fine) return k.plate(pts, r, d, key, z, bev);
+    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); return k.add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), key, TM(0, 0, z - d / 2)); };
+  const slab = (k, w, h, d, key, x, y, z, rz = 0, r = 0.05) => fine && r > 0.045 ? k.rbox(w, h, d, r, key, x, y, z, 0, 0, rz, 1) : k.box(w, h, d, key, x, y, z, 0, 0, rz);
+  const pin = (k, x, y, len, r, key = 'shD', z = 0) => k.turn(fine ? [[0, -len / 2], [r * 0.8, -len / 2], [r, -len / 2 + r * 0.2], [r, len / 2 - r * 0.2], [r * 0.8, len / 2], [0, len / 2]] : [[0, -len / 2], [r, -len / 2], [r, len / 2], [0, len / 2]], seg(14), key, TM(x, y, z, HP, 0, 0));
+  const bolt = (k, x, y, z, s, r = 0.075) => fine && k.turn([[r, 0], [r, 0.04], [r * 0.7, 0.06], [0, 0.06]], 6, 'afc', TM(x, y, z, s * HP, 0, 0));
+  const tube = (k, P, r, key, n, m = 5) => k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p))), n, r, m), key, null);
+  const gap = 0.62, wOut = W2 - 0.16, PW = wOut - gap, zc = gap + PW / 2, lz = zc * (1 - SHG.legZ * 0.2), G = {};
+  // --- base: two pontoons joined front and rear, sloping treads, leg sockets, link brackets, the advance ram between them
+  const base = new Kit();
+  for (const s of [-1, 1]) {
+    const core = [[-18.7, 0.05], [-9.1, 0.05], [-8.45, 0.42], [-8.5, 0.74], [-12.2, 1.32], [-18.7, 1.32]];
+    if (fine) prism(base, core, 0.12, PW - 0.34, 'shD', s * zc, 0.05);
+    for (const z of fine ? [s * (zc - PW / 2 + 0.1), s * (zc + PW / 2 - 0.1)] : [s * zc])                                                                         // side plates: low at the toe, high at the links
+      prism(base, [[-19.0, 0.0], [-9.0, 0.0], [-8.4, 0.36], [-8.45, 0.8], [-12.1, 1.42], [-13.3, 2.05], [-14.0, 2.42], [-15.4, 2.62], [-16.5, 2.42], [-17.6, 1.5], [-18.8, 1.18], [-19.15, 0.6]], 0.22, fine ? 0.17 : PW, 'sh', z, 0.03);
+    const tr = Math.atan2(-0.58, 3.7);                                                                                                            // walking plate on the slope
+    slab(base, 2.7, 0.07, PW - 0.5, 'afcD', -10.45, 1.115, s * zc, tr, 0.03);
+    if (fine) { for (let a = 0; a < 7; a++) for (let b = 0; b < 4; b++) base.box(0.17, 0.035, 0.08, 'afc', -9.4 - a * 0.35, 0.985 + a * 0.055, s * zc + (b - 1.5) * (PW - 0.8) / 4, 0, (a + b) % 2 ? 0.7 : -0.7, tr);
+      base.add(new THREE.TorusGeometry(0.2, 0.055, 5, 14), 'hoseR', TM(-12.35, 1.6, s * zc, 0, 0.5, 0)); base.add(new THREE.TorusGeometry(0.17, 0.05, 5, 14), 'hoseR', TM(-9.0, 0.82, s * zc, 0.9, 0, 0)); }
+    base.turn(fine ? [[0.98, -0.3], [0.98, 0.12], [0.9, 0.3], [0.8, 0.36], [0.72, 0.28], [0, 0.2]] : [[0.95, -0.3], [0.9, 0.3], [0, 0.3]], seg(16), 'shD', TM(SHG.legB[0], SHG.legB[1] + 0.05, s * lz, 0, 0, -0.38));
+    pin(base, SHG.a0[0], SHG.a0[1], PW + 0.12, 0.3, 'afc', s * zc); pin(base, SHG.b0[0], SHG.b0[1], PW + 0.12, 0.26, 'afc', s * zc);
+    for (const x of [-10.2, -12.0, -17.7]) bolt(base, x, 0.55, s * (wOut + 0.005), s);
+    pin(base, -14.6, 1.1, 0.1, 0.16, 'afc', s * (wOut + 0.02));
+  }
+  slab(base, 1.0, 0.75, gap * 2 + 0.3, 'sh', -18.1, 0.75, 0); slab(base, 1.5, 0.42, gap * 2 + 0.3, 'sh', -12.9, 1.55, 0, -0.1);              // rear and front bridges: a rigid catamaran
+  if (fine) { base.turn([[0.3, 1.7], [0.36, 1.78], [0.36, 2.9], [0.28, 3.0], [0.16, 3.0], [0.16, 3.25], [0, 3.28]], 20, 'barrel', TM(-12.9, 0.0, 0)); }  // base-lifting ram on the front bridge
+  base.turn([[0, -2.6], [0.34, -2.6], [0.38, -2.5], [0.38, 2.0], [0.45, 2.05], [0.45, 2.35], [0, 2.4]], seg(16), 'barrel', TM(-14.6, 0.52, 0, 0, 0, -HP));
+  base.turn([[0.19, 2.3], [0.19, 4.0], [0, 4.0]], seg(18), 'chrome', TM(-14.6, 0.52, 0, 0, 0, -HP));
+  G.base = base;
+  // --- canopy: top plate, box body thinning to a slightly raised tip, side plates that deepen to the hinge, ribs, leg pockets, controls
+  const can = new Kit(false);
+  prism(can, [[-16.1, -0.05], [-1.9, -0.02], [-0.35, 0.03], [-0.3, -0.1], [-1.9, -0.24], [-11.0, -0.8], [-15.2, -0.95], [-16.1, -0.7]], 0.06, SHW - 0.42, 'sh', 0, 0.03);
+  slab(can, 9.6, 0.05, SHW - 0.5, 'under', -6.1, -0.545, 0, 0.0615, 0.02);                                                                   // the grey, dusty underside
+  for (const s of [-1, 1]) {
+    prism(can, [[-16.15, -0.02], [-1.0, 0.0], [-0.95, -0.2], [-6.0, -0.72], [-11.4, -1.3], [-13.2, -1.72], [-14.7, -2.55], [-15.4, -2.72], [-15.95, -2.35], [-16.5, -1.2], [-16.5, -0.4]], 0.16, 0.12, 'shL', s * (W2 - 0.12), 0.025);
+    if (fine) for (const z of [s * 0.72, s * (W2 - 0.75)]) prism(can, [[-16.0, -0.7], [-10.4, -0.7], [-11.2, -1.12], [-13.4, -1.3], [-14.9, -1.75], [-15.75, -1.55], [-16.35, -0.95]], 0.16, 0.16, 'sh', z, 0.03);
+    can.turn(fine ? [[0, -0.58], [0.46, -0.58], [0.6, -0.48], [0.62, 0.1], [0.78, 0.18]] : [[0, -0.55], [0.6, -0.5], [0.62, 0.15]], seg(20), 'shD', TM(SHG.legT[0], SHG.legT[1] + 0.05, s * lz, 0, 0, -0.38));
+    for (const x of [-3.2, -5.2, -7.2, -9.4, -12.6]) bolt(can, x, -0.3 - (x < -9 ? 0.3 : 0), s * (W2 - 0.055), s, 0.07);
+    if (fine) for (const x of [-4.4, -8.6]) slab(can, 0.5, 0.05, 0.22, 'flight', x, -0.27 + x * 0.031 - 0.02, s * 1.35, 0.0615, 0.02);       // spray and lifting pockets
+    can.turn([[0.1, -0.02], [0.3, -0.02], [0.3, 0.04], [0.1, 0.04]], seg(18), 'afc', TM(SHG.pivot[0], SHG.pivot[1], s * (W2 - 0.05), HP, 0, 0));
+  }
+  pin(can, SHG.pivot[0], SHG.pivot[1], SHW - 0.34, 0.27, 'shD');
+  // control unit and valve block hung ahead of the legs, orange as filmed
+  slab(can, 0.55, 1.05, 1.15, 'valve', -10.9, -1.62, 0.05, 0, 0.09); slab(can, 0.3, 0.5, 0.2, 'shD', -11.0, -0.95, 0.05);
+  slab(can, 0.06, 0.36, 0.62, 'glass', -10.61, -1.46, 0.12, 0, 0.02); if (fine) for (let k = 0; k < 4; k++) can.turn([[0.06, 0], [0.06, 0.05], [0, 0.06]], 12, 'afc', TM(-10.62, -1.93, -0.25 + k * 0.2, 0, 0, -HP));
+  slab(can, 0.05, 0.1, 0.24, 'lamp', -10.6, -1.2, 0.12, 0, 0.02);
+  slab(can, 1.0, 0.62, 2.1, 'shD', -13.4, -1.55, 0, 0, 0.08);
+  // hoses: a heavy bundle looping from shield to shield in front of the legs, and short ones up to the valve block and down to the legs
+  const loops = fine ? [[-11.5, 0.095, 2.3, 'hose'], [-11.68, 0.095, 2.05, 'hose'], [-11.86, 0.085, 2.5, 'hose'], [-11.58, 0.07, 1.8, 'hoseB'], [-11.98, 0.07, 2.15, 'hoseR'], [-11.4, 0.06, 1.55, 'hose']] : [[-11.6, 0.16, 2.2, 'hose'], [-11.85, 0.09, 1.9, 'hoseR']];
+  for (const [x, r, sag, key] of loops) { const y = -1.15, P = []; for (let i = 0; i <= 8; i++) { const t = i / 8, z = -W2 + t * SHW, u = Math.abs(((t + 0.5) % 1) - 0.5) * 2; P.push([x + 0.12 * Math.sin(t * 9 + x * 7), y - (sag - 1.15) * (1 - u ** 2.4) - 0.1, z]); }
+    P[8][0] = P[0][0]; if (fine) tube(can, P, r, key, 18); else for (let i = 0; i < 8; i += 2) can.rod(...P[i], ...P[i + 2], r, key, 5); }
+  if (fine) { tube(can, [[-13.0, -1.75, 0.5], [-12.7, -2.3, 0.75], [-12.8, -2.9, 1.0], [-13.2, -3.3, 1.25]], 0.055, 'hoseB', 8); tube(can, [[-13.0, -1.75, -0.5], [-12.7, -2.4, -0.75], [-12.8, -3.0, -1.0], [-13.2, -3.4, -1.25]], 0.055, 'hoseR', 8);
+    tube(can, [[-13.4, -1.8, 0.1], [-13.2, -2.8, 0.2], [-13.5, -3.9, 0.1], [-13.7, -4.6, 0.05]], 0.065, 'hose', 8); }
+  G.canopy = can;
+  // --- caving shield: origin at the hinge, +x down along it, +y outwards (towards the fallen rock)
+  const cav = new Kit(false), CL = 6.55;
+  slab(cav, CL - 0.2, 0.2, SHW - 0.4, 'sh', CL / 2 + 0.05, 0.98, 0, 0, 0.06);
+  for (const s of [-1, 1]) prism(cav, [[-0.45, 0.6], [0.3, 1.08], [CL, 1.08], [CL + 0.05, 0.5], [CL - 0.35, -0.55], [2.4, -0.85], [0.1, -0.5], [-0.42, -0.1]], 0.2, 0.12, 'shL', s * (W2 - 0.15), 0.025);
+  if (fine) for (const s of [-1, 1]) for (const z of [s * 0.85, s * (W2 - 0.8)]) prism(cav, [[-0.3, 0.3], [0.3, 0.92], [CL - 0.2, 0.92], [CL - 0.4, -0.1], [4.6, -0.25], [0.1, -0.35]], 0.16, 0.15, 'shD', z, 0.03);
+  for (const [u, n] of [[3.8, 0.29], [5.08, 0.33]]) { pin(cav, u, n, SHW - 0.5, 0.2, 'shD'); if (fine) for (const s of [-1, 1]) cav.turn([[0, 0], [0.3, 0], [0.3, 0.05], [0, 0.05]], 20, 'afcD', TM(u, n, s * (W2 - 0.085), s * HP, 0, 0)); }
+  if (fine) for (const z of [-W2 / 3, W2 / 3]) slab(cav, CL - 0.6, 0.06, 0.2, 'shD', CL / 2, 1.1, z, 0, 0.02);
+  G.cav = cav;
+  // --- links, from the base pin (origin) along +x
+  const link = (L, zz, w, h, key) => { const k = new Kit(false); for (const z of zz) { slab(k, L - 0.3, h, w, key, L / 2, 0, z, 0, 0.1); if (fine) for (const x of [0, L]) k.turn(fine ? [[0.2, -w / 2 - 0.05], [0.42, -w / 2 - 0.05], [0.46, -w / 2], [0.46, w / 2], [0.42, w / 2 + 0.05], [0.2, w / 2 + 0.05]] : [[0, -w / 2], [0.44, -w / 2], [0.44, w / 2], [0, w / 2]], seg(16), key, TM(x, 0, z, HP, 0, 0)); } return k; };
+  G.linkA = link(SHL.La, [-zc, zc], 0.62, 0.5, 'shD'); G.linkB = link(SHL.Lb, [-zc, zc], 0.8, 0.46, 'sh');
+  // --- legs: barrel, first and second stage; each keeps its true length and slides in the one below
+  const bar = new Kit(false), st1 = new Kit(false), st2 = new Kit(false);
+  bar.turn(fine ? [[0, -0.1], [0.4, -0.08], [0.6, 0.12], [0.64, 0.3], [0.64, 2.75], [0.71, 2.8], [0.71, 3.2], [0.66, 3.28], [0.52, 3.3]] : [[0, 0], [0.64, 0.1], [0.64, 3.25], [0.5, 3.3]], seg(24), 'barrel', null);
+  if (fine) { slab(bar, 0.3, 0.4, 0.3, 'afc', 0.66, 0.7, 0, 0, 0.05); slab(bar, 0.26, 0.34, 0.26, 'afc', 0.68, 2.5, 0, 0, 0.05); tube(bar, [[0.74, 0.8, 0.0], [0.95, 1.2, 0.05], [0.95, 2.0, 0.05], [0.75, 2.4, 0.0]], 0.045, 'hose', 6, 4); }
+  st1.turn([[0.5, 0], [0.5, 2.85], [0.54, 2.9], [0.54, 3.05], [0.42, 3.1]], seg(24), 'chrome', null); st2.turn([[0.39, 0], [0.39, 2.7], [0.42, 2.8], [0.42, 3.0], [0, 3.05]], seg(16), 'chrome', null);
+  Object.assign(G, { bar, st1, st2 });
+  // --- relay bar and clevis to the conveyor: stretched, as before
+  const rel = new Kit(false); slab(rel, 1, 0.34, 0.66, 'afcD', 0.5, 0, 0, 0, 0.05); G.relay = rel;
+  // --- lamp: a round lamp on a short stem under every second canopy, as filmed
+  const lamp = new Kit(false); lamp.turn([[0.05, 0.5], [0.05, 0.2], [0.13, 0.17], [0.17, 0.08]], seg(14), 'afc', null); lamp.turn([[0.17, 0.08], [0.19, 0], [0.16, -0.1], [0.08, -0.17], [0, -0.18]], seg(18), 'lamp', null); G.lamp = lamp;
+  return Object.fromEntries(Object.entries(G).map(([k, v]) => [k, v.geo()]));
+}
+const SHN = { base: 1, canopy: 1, cav: 1, linkA: 1, linkB: 1, bar: 2, st1: 2, st2: 2, relay: 1, lamp: 1 }, SHOLD = ['base', 'canopy', 'spr', 'cav', 'lem', 'bar', 'ram', 'relay'];
+function shieldsBuild() {
+  SH2.built = true; SH2.lampMat = new THREE.MeshBasicMaterial({ vertexColors: true }); SH2.group = new THREE.Group(); machine.add(SH2.group);
+  const make = (g, n) => Object.fromEntries(Object.keys(SHN).map(k => { const im = new THREE.InstancedMesh(g[k], k === 'lamp' ? SH2.lampMat : MV, n * SHN[k]); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < im.count; i++) im.setMatrixAt(i, _zero); SH2.group.add(im); return [k, im]; }));
+  SH2.sets = [make(shieldParts(true), SH2.near), make(shieldParts(false), NSH)]; SH2.key = new Array(NSH).fill(''); SH2.lz = (() => { const g = 0.62, w = SHW / 2 - 0.16 - g; return (g + w / 2) * (1 - SHG.legZ * 0.2); })();
+}
+const shM = new THREE.Matrix4(), shQ = new THREE.Quaternion(), shP = new THREE.Vector3(), shS = new THREE.Vector3(1, 1, 1), shE = new THREE.Euler();
+const shPut = (im, i, x, y, z, rz = 0, sx = 1) => { shQ.setFromEuler(shE.set(0, 0, rz)); im.setMatrixAt(i, shM.compose(shP.set(x, y, z), shQ, shS.set(sx, 1, 1))); im.instanceMatrix.needsUpdate = true; };
+function shieldOne(set, j, i, x, y0, roof, ac) {
+  const z = -(b0 + (i + 0.5) * SHW), L = SHL.get(roof), dx = L.p[0] - SHG.pivot[0];
+  shPut(set.base, j, x, y0, z); shPut(set.canopy, j, x + dx, y0 + roof, z);
+  shPut(set.cav, j, x + L.p[0], y0 + roof + SHG.pivot[1], z, SHL.th + L.turn);
+  shPut(set.linkA, j, x + SHG.a0[0], y0 + SHG.a0[1], z, L.phi); shPut(set.linkB, j, x + SHG.b0[0], y0 + SHG.b0[1], z, Math.atan2(L.b[1] - SHG.b0[1], L.b[0] - SHG.b0[0]));
+  const [bx, by] = SHG.legB, tx = SHG.legT[0] + dx, ty = roof + SHG.legT[1], len = Math.hypot(tx - bx, ty - by), ux = (tx - bx) / len, uy = (ty - by) / len, a = Math.atan2(-ux, uy);
+  const s2 = len - 3.02, s1 = 0.35 + (len - 3.9) * 0.48;                             // the top stage hangs from the canopy; the middle one stands about halfway
+  for (const [q, o] of [[0, -SH2.lz], [1, SH2.lz]]) { shPut(set.bar, j * 2 + q, x + bx, y0 + by, z + o, a); shPut(set.st1, j * 2 + q, x + bx + ux * s1, y0 + by + uy * s1, z + o, a); shPut(set.st2, j * 2 + q, x + bx + ux * s2, y0 + by + uy * s2, z + o, a); }
+  const r0 = x - 10.7, r1 = ac - 4.4; shPut(set.relay, j, r0, y0 + 0.52, z, 0, Math.max(0.2, r1 - r0));
+  if (i % 2 === 0) shPut(set.lamp, j, x + dx - 3.6, y0 + roof - 0.85, z); else { set.lamp.setMatrixAt(j, _zero); set.lamp.instanceMatrix.needsUpdate = true; }
+}
+function shieldsUpdate() {
+  const R = M_, on = SH2.on && mode === 'long' && !!R;
+  if (R) for (const k of SHOLD) R[k].visible = !on;
+  if (SH2.built) SH2.group.visible = on; if (!on) return;
+  if (!SH2.built) shieldsBuild();
+  // the detailed ones are those nearest the eye, more of them ahead of it than behind; in a section cut, those from the cut on
+  const iz = z => Math.floor((-z - b0) / SHW), e = iz(camera.position.z), t = iz(controls.target.z), n = SH2.near;
+  let s = renderer.clippingPlanes.length ? iCut - 1 : (Math.abs(t - e) > 5 ? (t > e ? e - 3 : e - n + 4) : t - (n >> 1));
+  s = Math.max(0, Math.min(NSH - n, s)); const moved = s !== SH2.start; SH2.start = s;
+  const [near, far] = SH2.sets, m = R.canopy.instanceMatrix.array;
+  for (let i = 0; i < NSH; i++) {
+    const roof = m[i * 16 + 13] - R.y0[i], isN = i >= s && i < s + n, key = R.shieldH[i].toFixed(3) + ' ' + roof.toFixed(3) + ' ' + R.afcX[i].toFixed(3) + (isN ? 'n' + (i - s) : 'f');
+    if (key === SH2.key[i] && !moved) continue; SH2.key[i] = key;
+    if (isN) { shieldOne(near, i - s, i, R.shieldH[i], R.y0[i], roof, R.afcX[i]); for (const k in SHN) { for (let q = 0; q < SHN[k]; q++) far[k].setMatrixAt(i * SHN[k] + q, _zero); far[k].instanceMatrix.needsUpdate = true; } }
+    else shieldOne(far, i, i, R.shieldH[i], R.y0[i], roof, R.afcX[i]);
+  }
+}
+{ const before = updateMachine; updateMachine = function (h, now) { before(h, now); shieldsUpdate(); }; }
 { const q = new URLSearchParams(location.search).get('look');
   if (q === 'current' || LOOKS[q]) {
     LOOK.name = q; const i = stepsDef.findIndex(s => s.look), before = storyFrame;
-    storyFrame = function (now) { before(now); const s = stepsDef[curI]; lookSet(LOOKS[LOOK.name] && s && s.look && mode === 'long' && M_ ? LOOK.name : null); };
+    storyFrame = function (now) { SH2.on = !!LOOKS[LOOK.name]; before(now); const s = stepsDef[curI]; lookSet(LOOKS[LOOK.name] && s && s.look && mode === 'long' && M_ ? LOOK.name : null); };
     const bar = document.createElement('div'); bar.id = 'looksw'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Test look');
     Object.assign(bar.style, { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 5, display: 'flex', gap: '4px', padding: '4px', borderRadius: '20px', background: 'rgba(251,249,244,.95)', font: '500 13px Inter, system-ui, sans-serif' });
     for (const n of ['current', 'dark', 'pale']) { const b = document.createElement('button'); b.textContent = n[0].toUpperCase() + n.slice(1); b.dataset.n = n;
@@ -1164,4 +1304,4 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get info() { return renderer.info.render; } };

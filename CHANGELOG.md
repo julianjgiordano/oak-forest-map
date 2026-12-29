@@ -2,6 +2,10 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (29 Dec 2026, not yet published): longwall rebuild, stage 1: the roof supports, behind ?look=
+- story/: with `?look=dark` or `?look=pale`, every support along the face is a new two-leg shield drawn from its side profile (tapered canopy, rigid base with walking plates, caving shield on two pairs of links that move as a linkage, two-stage legs, control unit, hoses, round lamps). No hinged face plates: shields for this seam have none. Proportions from published cross-sections; our own drawing. `?look=current`, and the page without `?look`, are unchanged.
+- beneath/index.html: one more colour name (`under`), not used on that page.
+
 ## Draft (29 Dec 2026, not yet published): test look for the longwall cut-away, hidden behind ?look=
 - story/: `/story/?look=dark` (or `pale`, `current`) opens at the single-support cut-away with a Current / Dark / Pale switch and a speed reading (frames a second), so the look can be timed on a real phone. Cast shadows, reflected light, a surface for each substance, and rounded shapes for the nearest supports. Without `?look` the story is drawn as before. Landscape and imagery unchanged.
 - beneath/index.html: four new shape methods in `Kit` (`rbox`, `turn`, `plate`, `hose`), not used by /beneath/ itself.

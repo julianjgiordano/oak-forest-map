@@ -1053,16 +1053,16 @@ const TG = GT.gates.south.entries_d.map(([u, v]) => (u + v) / 2 + gateShift('sou
 
 // colours: the site's palette (default) or the machines' colours as filmed underground
 const KEYS = ['sh', 'shD', 'shL', 'shU', 'chrome', 'barrel', 'hose', 'hoseR', 'hoseB', 'valve', 'lamp', 'afc', 'afcD', 'spill', 'flight', 'chain',
-  'body', 'bodyL', 'bodyD', 'arm', 'drum', 'vane', 'pick', 'glass', 'suit', 'band', 'hat', 'skin', 'boot', 'belt', 'frame', 'crush', 'can', 'block', 'motor'];
+  'body', 'bodyL', 'bodyD', 'arm', 'drum', 'vane', 'pick', 'glass', 'suit', 'band', 'hat', 'skin', 'boot', 'belt', 'frame', 'crush', 'can', 'block', 'motor', 'under'];
 const PAL = {
   poster: { sh: 0xA8A296, shD: 0x7E796F, shL: 0xC2BDB1, shU: 0x5E5B55, chrome: 0xE6E3DC, barrel: 0x4A4843, hose: 0x2E2C29, hoseR: 0x6F6B64, hoseB: 0x55524C,
     valve: 0x6F6B64, lamp: 0xFBF8F0, afc: 0x6A675F, afcD: 0x45433E, spill: 0x8C8880, flight: 0x2B2A27, chain: 0x3E3C38, body: 0x3A3834, bodyL: 0x5A5750,
     bodyD: 0x262523, arm: 0x45433E, drum: 0x8C8880, vane: 0x6A675F, pick: 0xD5D2CA, glass: 0xAEB7BC, suit: 0x3E4650, band: 0xDAD8CA, hat: 0xF4F2EC,
-    skin: 0xB89A84, boot: 0x2B2A27, belt: 0x2E2C29, frame: 0x77736B, crush: 0x55524C, can: 0xBDB8AC, block: 0xCFCAC0, motor: 0x55524C },
+    skin: 0xB89A84, boot: 0x2B2A27, belt: 0x2E2C29, frame: 0x77736B, crush: 0x55524C, can: 0xBDB8AC, block: 0xCFCAC0, motor: 0x55524C, under: 0x8A867D },
   real: { sh: 0xC9A23A, shD: 0x9A7A2B, shL: 0xDDBB55, shU: 0x3E3C38, chrome: 0xCDD1D4, barrel: 0xB8932F, hose: 0x1E1E1E, hoseR: 0xA2352A, hoseB: 0x2F5D8C,
     valve: 0xC2641F, lamp: 0xFFF5D6, afc: 0x6E6D69, afcD: 0x4A4946, spill: 0xC9A23A, flight: 0x2A2A2A, chain: 0x3A3A3A, body: 0xC8641F, bodyL: 0xDB7C33,
     bodyD: 0x8C4416, arm: 0xC8641F, drum: 0xB9A245, vane: 0x8C7830, pick: 0xBAB7AF, glass: 0x9FB3BF, suit: 0x27303D, band: 0xC9DB3F, hat: 0xEDEBE4,
-    skin: 0xB08A70, boot: 0x1E1E1E, belt: 0x1F1F1F, frame: 0x8E8C86, crush: 0xC8641F, can: 0xB9B5AC, block: 0xD6D2C8, motor: 0xC8641F },
+    skin: 0xB08A70, boot: 0x1E1E1E, belt: 0x1F1F1F, frame: 0x8E8C86, crush: 0xC8641F, can: 0xB9B5AC, block: 0xD6D2C8, motor: 0xC8641F, under: 0x8F8B82 },
 };
 const palC = KEYS.map(k => new THREE.Color(PAL.poster[k]));
 const kitGeos = [];
