@@ -3839,7 +3839,7 @@ function tvStepList() {
   const T = (html, o) => Object.assign({ part: 2, mode: 'long', tv: true, fam: 'above', xr: 0, rock: false, lbl: [], html }, o);
   const list = [
     // 1 NEW (30 Dec 2026) down to the street: Oak Forest Road at eye height
-    T('<p>Oak Forest Road, at street level.</p><p class="note">An illustration. The houses stand where houses stood in 2022 and the poles and wires are placed from survey data; their fronts, the porch, the people and the truck are drawn, not copied.</p>',
+    T('<p>Oak Forest Road, at street level.</p><p class="note">An illustration of the road as it looked around 2022, drawn by eye after street-level photographs. The houses stand where they stood in 2022; the people and the truck are invented.</p>',
       { mode: 'house', sv: 'street', fam: 'land', lapse: 'none' }),
     // 2 NEW (30 Dec 2026) the drop: about 600 ft down through the rock to the coal. Scrolling lowers the camera.
     T('<p>Beneath the road, about 600 feet of rock: shale, sandstone, limestone and thin beds of coal.</p><p class="note">Drawn from the rock column on the geologic map of the Oak Forest quadrangle (U.S. Geological Survey, 1972), a general one for the area, not a borehole here.</p>',
@@ -4061,14 +4061,15 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; }, get SV() { return SV; }, get RL() { return RL; }, zg, camera, renderer, scene };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get SV() { return SV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; }, get SV() { return SV; }, get RL() { return RL; }, zg, camera, renderer, scene };
 // =====================================================================================================================
 // ---------- PART TWO'S WAY IN, FROM THE SURFACE (30 Dec 2026; Julian, 12:16 am: "start by looking at Oak Forest from an oblique angle
 // above it ... Then a scroll can transition us to standing at street level ... looking up Oak Forest Road ... Then the next scroll we
 // start sinking beneath the earth, dropping all 600 feet to the level where the coal is being mined"). Only with ?look=clean.
 //   Title and pages 1 and 2 are drawn in the page's 'house' mode: the land at its true height, not stretched.
 //   What is measured: the ground (lidar), the houses' places and outlines, the roads, the poles, wires and street light, the trees
-//   further off. What is drawn from imagination: the fronts of the houses, the porches, the people, the truck, the leafy trees close by.
+//   and their crowns. Their height and look: by eye after street-level pictures of the road (Google Street View, May 2023 and Oct 2013, looked at
+//   only: nothing traced, measured or copied from them; Julian, 30 Dec, 1:38 am). Invented: the people, the truck, every smaller detail.
 //   The rock: USGS map I-699 (Roen, 1972), generalized column for the Oak Forest quadrangle (tools/seam/strata_sources.md).
 // coal as it looks close up: upright splinters and blocks between the joints (cleat), in bright and dull bands, some faces catching the light
 const COALG = `
@@ -4085,8 +4086,8 @@ const COALG = `
         float gl = pow(b, 9.0) * (1.0 - far) * (0.5 + 0.5 * c) + pow(a, 9.0) * 0.4 * (1.0 - fr);
         return vec3(max(0.1, k) * (1.0 - 0.6 * j), gl * smoothstep(0.35, 0.7, band), j); }`;
 const SV = { on: false, snap: true, ft: 0, built: false, eff: null, u: [0, 0], dp: [0, 0], dd: 0, clip: new THREE.Plane(V3(0, 0, 1), 0), t: 0, trees: null,
-  // where one stands: on the right-hand edge of Oak Forest Road, looking north-east up the road
-  eye: [2233.5, 333.5], look: [2362, 502] };
+  // where one stands: in the left-hand lane of Oak Forest Road, looking north-east up the road (the truck keeps to the right)
+  eye: [2223.6, 335.2], look: [2338, 499.4] };
 SV.f = (() => { const x = SV.look[0] - SV.eye[0], y = SV.look[1] - SV.eye[1], l = Math.hypot(x, y); return [x / l, y / l]; })();
 SV.r = [SV.f[1], -SV.f[0]];                                                         // to the right of the way one looks, in (h, d)
 SV.fwd = V3(SV.f[0], 0, -SV.f[1]);
@@ -4114,7 +4115,7 @@ function svHouse(b, i, o) {
   let best = null; for (const r of M.roads) for (const p of densify(r.pts, 3)) { const q = len(p, c); if (!best || q < best[0]) best = [q, p]; }
   const to = [best[1][0] - c[0], best[1][1] - c[1]], cand = [[eS, 1, L, S], [eS, -1, L, S], [eL, 1, S, L], [eL, -1, S, L]].map(([e, s, w, dp]) => ({ n: [e[0] * s, e[1] * s], w, dp, v: (e[0] * to[0] + e[1] * to[1]) * s / Math.hypot(...to) })).sort((a, q) => q.v - a.v)[0];
   const n = cand.n, u = [-n[1], n[0]], W_f = cand.w + 0.5, D_f = cand.dp + 0.5, gable = Math.abs(n[0] * eL[0] + n[1] * eL[1]) > 0.5;      // gable: its end faces the road
-  const gs = []; for (const p of Q) gs.push(zg(p[0], p[1])); const fl = 2.1, base = Y(Math.max(...gs)) - 0.2, y0 = Y(b.z), E_ = b.eave - (base - y0), Rg = Math.max(b.ridge, b.eave + 1.6) - (base - y0);
+  const gs = []; for (const p of Q) gs.push(zg(p[0], p[1])); const fl = 2.1, base = Y(Math.max(...gs)) - 0.2, y0 = Y(b.z), ev = o.eave || b.eave, E_ = ev - (o.eave ? 0 : base - y0), Rg = Math.max(o.ridge || b.ridge, ev + 1.6) - (o.eave ? 0 : base - y0), low = E_ < 12.5;
   B.T = (x, y, z) => [c[0] + u[0] * x + n[0] * z, base + y, -(c[1] + u[1] * x + n[1] * z)];
   const X = W_f / 2, Z = D_f / 2, sid = svC(o.sid), trim = svC(o.trim || 0xF4F1E8), roof = svC(o.roof), fnd = svC(0x9A958A), glass = svC(0x55626A), dark = svC(0x3A3F42), wood = svC(o.deck || 0x9C9484);
   const sides = [[[-X, Z], [X, Z], 1], [[X, Z], [X, -Z], 0.93], [[X, -Z], [-X, -Z], 0.88], [[-X, -Z], [-X, Z], 0.93]];
@@ -4140,26 +4141,27 @@ function svHouse(b, i, o) {
     if (opt.shut) for (const s of [-1, 1]) B.box(w * 0.42, h + 0.5, 0.12, svC(opt.shut), x + s * (w / 2 + 0.35 + w * 0.23), y + h / 2, 0.08);
     B.T = T0; };
   if (o.plain) { if (!o.nodoor) { B.box(Math.min(7, W_f * 0.5), 6.4, 0.18, svK(trim, 0.9), 0, fl + 2.6, Z + 0.08); B.box(0.1, 6.4, 0.22, svK(trim, 0.6), 0, fl + 2.6, Z + 0.1); } else for (const x of [-0.3, 0.05, 0.32]) win(0, x * W_f, fl + 2.6, 2.6, 3.4); return { B, T: B.T, fl, Z, X, pd: 0, n, u, c, px: 0, pw: 0, base, plain: true }; }
-  const two = E_ > 15, dx = o.door || 0, nW = W_f > 34 ? 4 : W_f > 26 ? 3 : 2;
-  for (let k = 0; k < nW; k++) { const x = -X + W_f * (k + 0.5) / nW; if (Math.abs(x - dx) > 4) win(0, x, fl + 2.7, 2.9, 5, { shut: o.shut }); if (two) win(0, x, fl + 9.9, 2.8, 4.1, { shut: o.shut }); }
-  const nS = D_f > 34 ? 3 : 2; for (const sd of [1, 3]) for (let k = 0; k < nS; k++) { const x = -Z + D_f * (k + 0.5) / nS; win(sd, x, fl + 2.7, 2.7, 4.8); if (two) win(sd, x, fl + 9.9, 2.7, 4.1); }
-  if (gable) win(0, 0, E_ + 2.2, 2.2, 2.8, { bare: 1 });
+  const two = E_ > 15, dx = o.door || 0, nW = W_f > 50 ? 6 : W_f > 34 ? 4 : W_f > 26 ? 3 : 2, wy = low ? fl + 3 : fl + 2.7, wh = low ? Math.min(3.8, E_ - fl - 3.9) : 5;
+  for (let k = 0; k < nW; k++) { const x = -X + W_f * (k + 0.5) / nW; if (Math.abs(x - dx) > 4) win(0, x, wy, 2.9, wh, { shut: o.shut }); if (two) win(0, x, fl + 9.9, 2.8, 4.1, { shut: o.shut }); }
+  const nS = D_f > 34 ? 3 : 2; for (const sd of [1, 3]) for (let k = 0; k < nS; k++) { const x = -Z + D_f * (k + 0.5) / nS; win(sd, x, wy, 2.7, low ? wh : 4.8); if (two) win(sd, x, fl + 9.9, 2.7, 4.1); }
+  if (gable && Rg - E_ > 6.5) win(0, 0, E_ + 2.2, 2.2, 2.8, { bare: 1 });
   B.box(4.1, 7.6, 0.2, trim, dx, fl + 3.7, Z + 0.06); B.box(3.1, 6.9, 0.16, svC(o.doorC || 0x6E3B2C), dx, fl + 3.45, Z + 0.17); B.box(2.1, 2.3, 0.06, glass, dx, fl + 5.1, Z + 0.27, 1.1); B.box(0.16, 0.16, 0.2, svC(0xC9B26A), dx + 1.2, fl + 3.3, Z + 0.3);
   // the porch
-  const pw = o.porchW || W_f * 0.86, px = o.porchX || 0, pd = o.porchD || 7.5, z1 = Z + pd, ph = fl + 8.7, xs = o.steps === undefined ? dx : o.steps;
+  const pw = o.porchW || W_f * 0.86, px = o.porchX || 0, pd = o.porchD || 7.5, z1 = Z + pd, ph = o.porchH ? fl + o.porchH : low ? Math.min(fl + 7.4, E_ - 0.9) : fl + 8.7, rise = o.rise || (low ? 0.8 : 2.1), post = svC(o.post || o.trim || 0xF4F1E8), xs = o.steps === undefined ? dx : o.steps;
   B.box(pw, 0.35, pd, wood, px, fl - 0.18, Z + pd / 2); B.quad([px - pw / 2, -4, z1 - 0.3], [px + pw / 2, -4, z1 - 0.3], [px + pw / 2, fl - 0.35, z1 - 0.3], [px - pw / 2, fl - 0.35, z1 - 0.3], svK(dark, 0.9), svK(dark, 0.6));
-  for (let x = -pw / 2; x <= pw / 2; x += 0.55) B.box(0.22, 2.0, 0.08, trim, px + x, fl - 1.35, z1 - 0.2, 0.9);                    // the lattice under the deck
+  if (!o.norail) for (let x = -pw / 2; x <= pw / 2; x += 0.55) B.box(0.22, 2.0, 0.08, trim, px + x, fl - 1.35, z1 - 0.2, 0.9);                    // the lattice under the deck
   for (let k = 0; k < Math.round(pw); k++) B.box(0.05, 0.02, pd, svK(wood, 0.7), px - pw / 2 + k + 0.5, fl + 0.005, Z + pd / 2);
   const nP = Math.max(3, Math.round(pw / 8.5)), xp = Array.from({ length: nP + 1 }, (_, k) => px - pw / 2 + 0.4 + (pw - 0.8) * k / nP);
-  for (const x of xp) { B.box(0.5, ph - fl, 0.5, trim, x, (ph + fl) / 2, z1 - 0.45); B.box(0.8, 0.25, 0.8, trim, x, ph - 0.12, z1 - 0.45); B.box(0.8, 0.3, 0.8, trim, x, fl + 0.15, z1 - 0.45); }
+  for (const x of xp) { B.box(0.5, ph - fl, 0.5, post, x, (ph + fl) / 2, z1 - 0.45); if (!o.norail) { B.box(0.8, 0.25, 0.8, trim, x, ph - 0.12, z1 - 0.45); B.box(0.8, 0.3, 0.8, trim, x, fl + 0.15, z1 - 0.45); } }
   B.box(pw + 0.2, 0.7, 0.35, trim, px, ph + 0.3, z1 - 0.45); B.quad([px - pw / 2, ph, Z], [px + pw / 2, ph, Z], [px + pw / 2, ph, z1], [px - pw / 2, ph, z1], svK(svC(0xB9C6C4), 0.72));      // beam, ceiling
-  for (let q = 0; q < 6; q++) { const y = t => ph + 0.65 + 2.1 * t, z = t => z1 + 0.6 - (pd + 0.6) * t, a = q / 6, e = (q + 1) / 6; B.quad([px - pw / 2 - 0.7, y(a), z(a)], [px + pw / 2 + 0.7, y(a), z(a)], [px + pw / 2 + 0.7, y(e), z(e)], [px - pw / 2 - 0.7, y(e), z(e)], svK(roof, 0.82), svK(roof, 1.04)); }
-  for (const s of [-1, 1]) B.tri([px + s * (pw / 2 + 0.05), ph + 0.6, z1], [px + s * (pw / 2 + 0.05), ph + 0.6, Z], [px + s * (pw / 2 + 0.05), ph + 2.7, Z], svK(sid, 0.92));
-  const rail = (xa, xb) => { const w = xb - xa; if (w < 0.8) return; B.box(w, 0.16, 0.26, trim, (xa + xb) / 2, fl + 2.9, z1 - 0.45); B.box(w, 0.12, 0.16, trim, (xa + xb) / 2, fl + 0.45, z1 - 0.45); for (let x = xa + 0.4; x < xb - 0.1; x += 0.48) B.box(0.12, 2.4, 0.12, trim, x, fl + 1.65, z1 - 0.45, 0.96); };
+  for (let q = 0; q < 6; q++) { const y = t => ph + 0.65 + rise * t, z = t => z1 + 0.6 - (pd + 0.6) * t, a = q / 6, e = (q + 1) / 6; B.quad([px - pw / 2 - 0.7, y(a), z(a)], [px + pw / 2 + 0.7, y(a), z(a)], [px + pw / 2 + 0.7, y(e), z(e)], [px - pw / 2 - 0.7, y(e), z(e)], svK(roof, 0.82), svK(roof, 1.04)); }
+  for (const s of [-1, 1]) B.tri([px + s * (pw / 2 + 0.05), ph + 0.6, z1], [px + s * (pw / 2 + 0.05), ph + 0.6, Z], [px + s * (pw / 2 + 0.05), ph + 0.6 + rise, Z], svK(sid, 0.92));
+  const rail = (xa, xb) => { const w = xb - xa; if (w < 0.8 || o.norail) return; B.box(w, 0.16, 0.26, trim, (xa + xb) / 2, fl + 2.9, z1 - 0.45); B.box(w, 0.12, 0.16, trim, (xa + xb) / 2, fl + 0.45, z1 - 0.45); for (let x = xa + 0.4; x < xb - 0.1; x += 0.48) B.box(0.12, 2.4, 0.12, trim, x, fl + 1.65, z1 - 0.45, 0.96); };
   for (let k = 0; k < nP; k++) { const a = xp[k] + 0.25, e = xp[k + 1] - 0.25; if (e < xs - 2 || a > xs + 2) rail(a, e); else { rail(a, xs - 2); rail(xs + 2, e); } }
-  for (const s of [-1, 1]) { const x = px + s * (pw / 2 - 0.4); B.box(0.26, 0.16, pd - 1, trim, x, fl + 2.9, Z + pd / 2); for (let z = Z + 0.6; z < z1 - 0.6; z += 0.5) B.box(0.12, 2.4, 0.12, trim, x, fl + 1.65, z, 0.96); }
+  if (!o.norail) for (const s of [-1, 1]) { const x = px + s * (pw / 2 - 0.4); B.box(0.26, 0.16, pd - 1, trim, x, fl + 2.9, Z + pd / 2); for (let z = Z + 0.6; z < z1 - 0.6; z += 0.5) B.box(0.12, 2.4, 0.12, trim, x, fl + 1.65, z, 0.96); }
   for (let k = 0; k < 3; k++) B.box(3.8, 0.62, 1.05, svC(0xA9A498), xs, fl - 0.68 - k * 0.62, z1 + 0.45 + k, 1 - 0.05 * k);
-  B.box(2.4, 6.5, 2.4, svC(0x8E5A48), gable ? HS * 0.45 : HL * 0.62, Rg - 0.4, gable ? -HL * 0.4 : -1.5); B.box(2.8, 0.5, 2.8, svC(0xA9A498), gable ? HS * 0.45 : HL * 0.62, Rg + 2.9, gable ? -HL * 0.4 : -1.5);
+  if (!o.nochim) { const q = o.chim === undefined ? 0.45 : o.chim, X_ = gable ? HS * 0.12 : HL * q, Z_ = gable ? -HL * q : -1; B.box(2, 5.2, 2, svC(0x8A5A48), X_, Rg + 0.2, Z_); B.box(2.3, 0.4, 2.3, svC(0xA9A498), X_, Rg + 2.9, Z_);
+    if (o.ant) { const X2 = X_ + (gable ? 0 : 3), Z2 = Z_ + (gable ? 3 : 0), g = svC(0x6E7072); B.box(0.13, 9, 0.13, g, X2, Rg + 4, Z2); B.box(0.1, 0.1, 9, g, X2, Rg + 8.3, Z2); for (let k = 0; k < 8; k++) B.box(4.4 - k * 0.32, 0.07, 0.07, g, X2, Rg + 8.3, Z2 - 4.2 + k * 1.15); } }
   return { B, T: B.T, fl, Z, X, pd, n, u, c, px, pw, base };
 }
 // ----- people on the porch, in rocking chairs; rounded, plain figures
@@ -4234,21 +4236,44 @@ ${COALG}\n` + sh.fragmentShader.replace('#include <color_fragment>', `#include <
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; o.visible = false; scene.add(o); SV.rock = o;
   SV.lbl = [[549.4, 'Washington coal'], [500, 'Sandstone and shale'], [445.4, 'Waynesburg “A” coal'], [400, 'Waynesburg sandstone'], [368.3, 'Waynesburg coal'], [327.8, 'Limestone'], [283.1, 'Uniontown coal'], [168, 'Benwood limestone'], [114.5, 'Sewickley coal'], [54, 'Limestone'], [4.6, 'Pittsburgh coal']].map(([y, t]) => { const l = tvLabel(t, 0); l.element.classList.add('svl'); return { y, l }; });
 }
-const SVH = { 7: { sid: 0xE9E3CF, roof: 0x5F5A55, shut: 0x3E5A4A, doorC: 0x3E5A4A, porchD: 8, deck: 0xA79C88 }, 9: { sid: 0xD8DDDA, roof: 0x6A5A50 }, 6: { sid: 0xC9D3D6, roof: 0x4F4E50, doorC: 0x8A2F2A, shut: 0x34424E }, 5: { sid: 0xE4D9B4, roof: 0x6B4F42, doorC: 0x4A3A2C }, 3: { sid: 0xB07A62, brick: 1, roof: 0x54514E, porchW: 26 },
-  2: { sid: 0xE6E6E0, roof: 0x5A5F5A }, 1: { sid: 0xB9C4B0, roof: 0x5A5350 }, 0: { sid: 0xE8E2D8, roof: 0x5E5450, shut: 0x6A3430 }, 18: { sid: 0xD9CBB4, roof: 0x57534F }, 10: { sid: 0xD3D6CC, roof: 0x5B5450 } };
+const SVH = {      // how high and how they look: by eye, in general; the places and outlines are the measured ones
+  7: { eave: 19.5, ridge: 25, sid: 0xD9C79C, trim: 0x7C322C, roof: 0x4B4039, doorC: 0x5A2A24, porchD: 7, porchW: 27, porchH: 6.6, rise: 2.4, post: 0x5E4438, deck: 0x8E8474, norail: 1, chim: 0.5, ant: 1 },
+  6: { eave: 10.5, ridge: 17, sid: 0xEDECE6, roof: 0x6C6B68, porchW: 11, porchD: 4.5, norail: 1 },
+  5: { eave: 18.5, ridge: 26, sid: 0x57927D, trim: 0xF1EEE4, roof: 0x777069, doorC: 0xE9E4D6, porchW: 30 },
+  3: { eave: 10.2, ridge: 15, sid: 0xF0EFEA, roof: 0x63656A, porchW: 20, porchX: 17, porchD: 9, steps: 10, door: 12, deck: 0x7E5A44, nochim: 1 },
+  0: { eave: 17.5, ridge: 30, sid: 0xC09A66, trim: 0xE8E0CE, roof: 0x7E5E4C, porchW: 34, porchD: 8 },
+  9: { eave: 9.8, ridge: 15, sid: 0x7E5E48, trim: 0xD9D0BE, roof: 0x5A5048, porchW: 14, nochim: 1 }, 2: { eave: 10.5, ridge: 17, sid: 0xE6E6E0, roof: 0x62645F, porchW: 12, porchD: 5 }, 1: { eave: 10.5, ridge: 16, sid: 0xC9CCC0, roof: 0x5F5852, porchW: 10, porchD: 5 },
+  18: { eave: 10.5, ridge: 17, sid: 0xD9CBB4, roof: 0x57534F, porchW: 12 }, 10: { eave: 11, ridge: 18, sid: 0xE3E3DB, roof: 0x5B5450, porchW: 16 } };
 function svBuild() {
   SV.built = true; if (!TV.built) tvBuild(); const G = SV.G = new THREE.Group(); G.visible = false; scene.add(G);
-  const mat = sinkify(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); SV.houses = {};
-  for (const k in M.buildings) { const b = M.buildings[k], c = b.poly[0]; if (!SVH[k] && (b.eave > 13 || Math.hypot(c[0] - 2300, c[1] - 420) > 560 || c[0] > 2470)) continue; const q = svHouse(b, +k, SVH[k] || { plain: true, nodoor: b.type === 'trailer', sid: [0xC9C2B2, 0xB9B7AC, 0xD6D2C4, 0xA9A08C][k % 4], roof: 0x6E6A64 }), m = q.B.mesh(mat); m.renderOrder = 5; G.add(m); q.B = null; q.m = m; SV.houses[k] = q; }
+  const mat = sinkify(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); mat.color.setScalar(1.28); SV.houses = {};
+  { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); for (const [t, q] of [[0, '#B4C9D8'], [0.3, '#CBD9E0'], [0.55, '#E4E9E6'], [1, '#EFEEE8']]) g.addColorStop(t, q); x.fillStyle = g; x.fillRect(0, 0, 2, 256); SV.sky = new THREE.CanvasTexture(c); }
+  for (const k in M.buildings) { const b = M.buildings[k], c = b.poly[0]; if (Math.hypot(c[0] - 2300, c[1] - 420) > 2600) continue; const q = svHouse(b, +k, SVH[k] || { plain: true, eave: b.eave > 13 ? 11 : 0, ridge: b.eave > 13 ? 18 : 0, nodoor: b.type === 'trailer', sid: [0xC9C2B2, 0xB9B7AC, 0xD6D2C4, 0xA9A08C][k % 4], roof: 0x6E6A64 }), m = q.B.mesh(mat); m.renderOrder = 5; G.add(m); q.B = null; q.m = m; SV.houses[k] = q; }
   // shrubs along the porches, letter boxes at the road, tufts of grass at its edge
-  { const B = new SB(), cr = [0x6E7F55, 0x7A8A5E, 0x64754E, 0x86935F]; for (const k in SV.houses) { const q = SV.houses[k]; if (q.plain) continue; for (let i = 0; i < 7; i++) { const x = q.px - q.pw / 2 + q.pw * (i + 0.5) / 7; if (Math.abs(x) < 3.2) continue; const p = q.T(x, 0, q.Z + q.pd + 1.2), s = 0.9 + 0.7 * hsh(+k * 9 + i, 3), y = Y(zg(p[0], -p[2]));
+  { const B = new SB(), cr = [0x6E7F55, 0x7A8A5E, 0x64754E, 0x86935F]; for (const k in SV.houses) { const q = SV.houses[k]; if (q.plain || +k === 6) continue; for (let i = 0; i < 7; i++) { if (hsh(+k * 5 + i, 31) < 0.45) continue; const x = q.px - q.pw / 2 + q.pw * (i + 0.5) / 7; if (Math.abs(x) < 3.2) continue; const p = q.T(x, 0, q.Z + q.pd + 1.2), s = 0.9 + 0.7 * hsh(+k * 9 + i, 3), y = Y(zg(p[0], -p[2]));
         for (let j = 0; j < 3; j++) B.geom(new THREE.IcosahedronGeometry(s * (0.75 + 0.3 * hsh(i * 3 + j, 4)), 1), svK(svC(cr[(i + j) % 4]), 0.85 + 0.25 * hsh(j + i, 5)), TM(p[0] + (j - 1) * s * 0.7, y + s * 0.55, p[2] + 0.4 * hsh(j, i))); } }
     const rd = densify([[2196, 286], [2220, 325], [2249, 366], [2277, 406], [2310, 445], [2342, 484], [2371, 523], [2397, 562], [2438, 629]], 1.6), gr = [0x8A9A62, 0x9AA66E, 0x7C8C58];
-    for (let i = 1; i < rd.length; i++) { const a = rd[i - 1], b = rd[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; for (const s of [-1, 1]) for (let j = 0; j < (isPhone ? 2 : 5); j++) { const o = s * (8.3 + 5 * hsh(i * 7 + j, s + 9) ** 2), h = a[0] + nx * o + (hsh(i, j + 20) - 0.5) * 1.8, d = a[1] + ny * o + (hsh(i, j + 30) - 0.5) * 1.8, y = Y(zg(h, d)), H_ = 0.35 + 0.6 * hsh(i * 3 + j, 12), c = svC(gr[(i + j) % 3]);
+    for (let i = 1; i < rd.length; i++) { const a = rd[i - 1], b = rd[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; for (const s of [-1, 1]) for (let j = 0; j < (isPhone ? 2 : 5); j++) { const o = s * (10.6 + 4 * hsh(i * 7 + j, s + 9) ** 2), h = a[0] + nx * o + (hsh(i, j + 20) - 0.5) * 1.8, d = a[1] + ny * o + (hsh(i, j + 30) - 0.5) * 1.8, y = Y(zg(h, d)), H_ = 0.2 + 0.4 * hsh(i * 3 + j, 12), c = svC(gr[(i + j) % 3]);
         for (let t = 0; t < 3; t++) { const a_ = hsh(i + t, j) * 6.28, w = 0.09; B.tri([h - w * Math.cos(a_), y - 0.05, -d - w * Math.sin(a_)], [h + w * Math.cos(a_), y - 0.05, -d + w * Math.sin(a_)], [h + 0.3 * Math.cos(a_ + 1), y + H_, -d + 0.3 * Math.sin(a_ + 1)], svK(c, 0.75), svK(c, 0.75), svK(c, 1.12)); } } }
     for (const k of [7, 6, 5]) { const q = SV.houses[k]; if (!q) continue; let bst = null; for (const p of rd) { const z = Math.hypot(p[0] - q.c[0], p[1] - q.c[1]); if (!bst || z < bst[0]) bst = [z, p]; } const p = bst[1], L = Math.hypot(q.c[0] - p[0], q.c[1] - p[1]), h = p[0] + (q.c[0] - p[0]) / L * 9.6, d = p[1] + (q.c[1] - p[1]) / L * 9.6, y = Y(zg(h, d));
       B.box(0.32, 3.6, 0.32, svC(0x7A6A55), h, y + 1.8, -d); B.geom(new THREE.CylinderGeometry(0.34, 0.34, 1.5, 12, 1, false, 0, Math.PI * 2).rotateX(Math.PI / 2), svC(0x5E6467), TM(h, y + 3.9, -d, 0, 0.7, 0)); }
+    { let b = null; for (const p of rd) { const q = Math.abs(Math.hypot(p[0] - SV.eye[0], p[1] - SV.eye[1]) - 34) + ((p[0] - SV.eye[0]) * SV.f[0] + (p[1] - SV.eye[1]) * SV.f[1] < 0 ? 99 : 0); if (!b || q < b[0]) b = [q, p]; } const h = b[1][0] + SV.r[0] * 12.5, d = b[1][1] + SV.r[1] * 12.5, y = Y(zg(h, d)), a = Math.atan2(SV.f[1], SV.f[0]); B.box(0.34, 3.4, 0.34, svC(0x7A6A55), h, y + 1.7, -d);      // a row of letter boxes at the road
+      for (let k = 0; k < 4; k++) { const x = h + SV.f[0] * (k - 1.5) * 1.15, z = d + SV.f[1] * (k - 1.5) * 1.15; B.geom(new THREE.CylinderGeometry(0.33, 0.33, 1.5, 12).rotateX(Math.PI / 2).scale(1, 1.15, 1), svC([0xECEAE2, 0xECEAE2, 0x8E9BA8, 0xE4E2DA][k]), TM(x, y + 3.75, -z, 0, a, 0)); } B.geom(new THREE.BoxGeometry(4.9, 0.16, 0.5), svC(0x7A6A55), TM(h, y + 3.3, -d, 0, a, 0)); }
     const m = B.mesh(mat); m.renderOrder = 5; G.add(m); }
+  // the double yellow line down the middle
+  for (const [w, off, col, lift] of [[0.36, [-0.4, 0.4], 0xC9A24A, 0.35]]) { const P = []; for (const r of M.roads) { if (r.name !== 'Oak Forest Road') continue; const q = densify(r.pts, 4).filter(p => Math.hypot(p[0] - SV.eye[0], p[1] - SV.eye[1]) < 900); if (q.length < 3) continue; for (let z = 0; z < 8; z++) for (let i = 1; i < q.length - 1; i++) for (const c of [0, 1]) q[i][c] = (q[i - 1][c] + 2 * q[i][c] + q[i + 1][c]) / 4;
+      const nr = q.map((p, i) => { const a = q[Math.max(0, i - 3)], b = q[Math.min(q.length - 1, i + 3)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+      for (const o of off) for (let i = 1; i < q.length; i++) { const k = w / 2, v = [[i - 1, o - k], [i - 1, o + k], [i, o + k], [i, o - k]].map(([j, x]) => { const h = q[j][0] + nr[j][0] * x, d = q[j][1] + nr[j][1] * x; return [h, Y(zg(q[j][0], q[j][1])) + lift, -d]; }); for (const t of [0, 1, 2, 0, 2, 3]) P.push(...v[t]); } }
+    const m = meshOf(P, sinkify(new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: w < 1 ? -16 : -12 })), w < 1 ? 6 : 5); m.frustumCulled = false; G.add(m); }
+  // trees in the village: where the lidar found their crowns, as wide and as high, on trunks
+  { const B = new SB(), cr = [0x97A477, 0x8B9A6D, 0xA2AC80, 0x909E72, 0x82916A], bk = svC(0x6A5C4E), hs = Object.values(SV.houses), rd = [], T = []; for (const r of M.roads) for (const p of densify(r.pts, 8)) if (Math.hypot(p[0] - HX, p[1] - HD) < 380) rd.push(p);
+    for (let k = 0; k < NT; k++) { const h = Ti[k * 3], d = Ti[k * 3 + 1], H = Tu[k * 2], r = Tu[k * 2 + 1]; if (Math.hypot(h - HX, d - HD) >= 335 || H < 9) continue; if (hs.some(q => Math.hypot(h - q.c[0], d - q.c[1]) < Math.min(q.X, q.Z) + 3) || rd.some(p => Math.hypot(h - p[0], d - p[1]) < 11)) continue; const fw = (h - SV.eye[0]) * SV.f[0] + (d - SV.eye[1]) * SV.f[1], rt = (h - SV.eye[0]) * SV.r[0] + (d - SV.eye[1]) * SV.r[1]; if (fw > -260 && fw < 330 && rt > -150 && rt < 175) continue; T.push([h, d, H, r, k]); }
+    for (const q of [[2150, 600, 58, 26], [2262, 588, 40, 9], [2300, 640, 62, 11], [2215, 640, 50, 22], [2118, 420, 17, 8], [2262, 498, 15, 8], [2408, 418, 44, 18], [2190, 560, 20, 10]]) T.push([...q, NT + T.length]);      // the few on the lawns, by eye
+    T.sort((a, b) => b[2] * b[3] - a[2] * a[3]); SV.nT = T.length;
+    for (const [h, d, H, r, k] of T.slice(0, isPhone ? 90 : 260)) { const y = Y(zg(h, d)), slim = H / r > 4.2, c = svC(cr[k % 5]), lawn = k >= NT, low = (lawn ? 0.26 : 0.12) * H; B.geom(new THREE.CylinderGeometry(0.012 * H, 0.02 * H + 0.15, H * 0.6, 7), bk, TM(h, y + H * 0.3, -d));
+      if (slim) { for (let q = 0; q < 4; q++) { const t = q / 4; B.geom(new THREE.IcosahedronGeometry(1, 1), svK(c, 0.74 + 0.07 * q), TM(h, y + low + (H - low) * (t + 0.14), -d, 0, q, 0, r * (1 - 0.7 * t), (H - low) * 0.2, r * (1 - 0.7 * t))); } continue; }
+      const N_ = !lawn ? 5 : isPhone ? 7 : 12; for (let q = 0; q < N_; q++) { const a = q * 2.4 + k, u = (q + 0.5) / N_, R_ = r * 0.62 * Math.sqrt(1 - (2 * u - 1) ** 2) * (0.85 + 0.3 * hsh(k + q, 61)), z = r * ((lawn ? 0.36 : 0.58) + 0.2 * hsh(k * 3 + q, 62)); B.geom(new THREE.IcosahedronGeometry(1, 1), svK(c, 0.84 + 0.24 * u + 0.1 * hsh(k + q, 63)), TM(h + R_ * Math.cos(a), y + low + (H - low) * (0.14 + 0.74 * u), -d + R_ * Math.sin(a), a, a * 2, 0, z, z * 0.86, z)); } }
+    const m = B.mesh(sinkify(new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xBFBFBF, emissive: 0x20251A }))); m.renderOrder = 5; G.add(m); }
   // two people on the porch of the nearest house on the right
   { const q = SV.houses[7], A = SV.people = [svPerson(0x3F5E7A, 0x3E4450, 0xB9B4AC, 0xC79A7E), svPerson(0x9A4B45, 0x5B5348, 0x5A4030, 0xD2A78A)];
     A.forEach((p, i) => { const x = SV.seat = -11.5 + i * 4.6; p.x = x; p.q = q; const w = q.T(x, q.fl, q.Z + 3.4); p.G.position.set(...w); p.yaw = Math.atan2(q.n[0], -q.n[1]); p.G.rotation.y = p.yaw; p.y0 = w[1]; G.add(p.G); }); }
@@ -4262,9 +4287,9 @@ function svBuild() {
 const svRoad = s => { const { pts, L } = SV.road; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const t = (s - L[i - 1]) / (L[i] - L[i - 1]), a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { h: a[0] + (b[0] - a[0]) * t, d: a[1] + (b[1] - a[1]) * t, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };
 // what moves on the street: the truck comes down the road, passes, and is gone for a while; the people rock, look after it, and one waves
 function svLive(dt) {
-  SV.t += dt; const T = 15, V = 27, S = SV.road.len, t = SV.t % T, s = S - t * V, K = SV.truck, on = s > 1 && SV.dd < 1; K.G.visible = on; let near = 0;
-  if (on) { const q = svRoad(s), o = 4.1, h = q.h + q.u[1] * -o, d = q.d + q.u[0] * o, e = 9, f = svRoad(Math.max(0, s - e)), g = svRoad(Math.min(S, s + e)), yf = svG(f.h, f.d), yg = svG(g.h, g.d), y = svG(q.h, q.d) + 0.33;
-    K.G.position.set(h, y + 0.03 * Math.sin(SV.t * 9), -d); K.G.rotation.set(0, Math.atan2(-q.u[1], -q.u[0]), Math.atan2(yf - yg, 2 * e), 'YXZ'); for (const w of K.wheels) w.rotation.z = -SV.t * V / 1.24; }
+  SV.t += dt; const T = 15, V = 27, S = SV.road.len, t = SV.t % T, s = t * V, K = SV.truck, on = s < S - 1 && t > 0.05 && SV.dd < 1; K.G.visible = on; let near = 0;
+  if (on) { const q = svRoad(s), o = 4.1, h = q.h + q.u[1] * o, d = q.d - q.u[0] * o, e = 9, f = svRoad(Math.max(0, s - e)), g = svRoad(Math.min(S, s + e)), yf = svG(f.h, f.d), yg = svG(g.h, g.d), y = svG(q.h, q.d) + 0.33;
+    K.G.position.set(h, y + 0.03 * Math.sin(SV.t * 9), -d); K.G.rotation.set(0, Math.atan2(q.u[1], q.u[0]), Math.atan2(yg - yf, 2 * e), 'YXZ'); for (const w of K.wheels) w.rotation.z = -SV.t * V / 1.24; }
   const c = SV.houses[7].c; let sh = 0, bs = 1e9; if (SV.sH === undefined) { for (let q = 0; q < S; q += 3) { const r = svRoad(q), z = Math.hypot(r.h - c[0], r.d - c[1]); if (z < bs) { bs = z; sh = q; } } SV.sH = sh; }
   const rel = s - SV.sH; near = on ? smoothS((110 - Math.abs(rel - 20)) / 60) : 0;
   SV.people.forEach((p, i) => { const r = 0.045 * Math.sin(SV.t * (1.9 + 0.35 * i) + i * 2); p.G.rotation.set(r, p.yaw, 0, 'YXZ'); p.G.position.y = p.y0 - subAt(p.G.position.x, -p.G.position.z) * SUB.x;
@@ -4278,15 +4303,16 @@ function svTrees(on) {      // the lidar's own tree crowns show, except where th
 }
 // the rim of the finer ground runs into the landscape round it: pale as the page has it at the house, green here
 function svRim(on) { let m = null; localG.traverse(o => { if (!m && o.isMesh && o.geometry.attributes.color && o.renderOrder === 3) m = o; }); if (!m) return; const a = m.geometry.attributes.color, p = m.geometry.attributes.position; if (!SV.rim) { const g = GROUND, t = [0xCB / 255, 0xD0 / 255, 0xAE / 255], f = 0.97, to = g.map((v, k) => Math.min(1, v * f) * t[k]), far = rgb(0xC4C6B2), A = a.array.slice(), B = a.array.slice();
-    for (let i = 0; i < p.count; i++) { const e = Math.hypot(p.getX(i) - HX, -p.getZ(i) - HD) / 340; if (e <= 0.78) continue; const k = smoothS((e - 0.78) / 0.22); for (let q = 0; q < 3; q++) B[i * 3 + q] = Math.max(0, Math.min(1, A[i * 3 + q] + (to[q] - far[q]) * k)); } SV.rim = [A, B]; }
+    for (let i = 0; i < p.count; i++) { const e = Math.hypot(p.getX(i) - HX, -p.getZ(i) - HD) / 340; if (e <= 0.78) continue; const k = smoothS((e - 0.78) / 0.22); for (let q = 0; q < 3; q++) B[i * 3 + q] = Math.max(0, Math.min(1, A[i * 3 + q] + (to[q] - far[q]) * k)); } const rp = []; for (const r of M.roads) for (const p of densify(r.pts, 2)) if (Math.hypot(p[0] - HX, p[1] - HD) < 345) rp.push([p[0], p[1], r.major ? 9 : 7]);
+    for (let i = 0; i < p.count; i++) { const h = p.getX(i), d = -p.getZ(i), sh = Math.abs(B[i * 3] - 0xA8 / 255) < 0.004 && Math.abs(B[i * 3 + 2] - 0x95 / 255) < 0.004; if (sh) { let q = 1e9; for (const e of rp) { const l = Math.hypot(h - e[0], d - e[1]) - e[2]; if (l < q) q = l; } if (q > 1.6) { B[i * 3] = 0.62; B[i * 3 + 1] = 0.65; B[i * 3 + 2] = 0.51; } else continue; } const k = 1 - smoothS((Math.hypot(h - HX, d - HD) / 340 - 0.6) / 0.4); B[i * 3] *= 1 - 0.05 * k; B[i * 3 + 1] *= 1 + 0.03 * k; B[i * 3 + 2] *= 1 - 0.16 * k; } SV.rim = [A, B]; }
   a.array.set(SV.rim[on ? 1 : 0]); a.needsUpdate = true; }
 function svStart() {
   const k = shearerAt(faceH('75', tPos)).k; if (k < K0 - 60 || k > K0 + 200) setTime(tForPass(K0 - 40, 0.5)); if (!SV.built) svBuild(); SV.snap = true;
-  SV.G.visible = true; svRim(true); RO.hidden = true; svTrees(true); setLayerVis('trees', true); setLayerVis('lines', false); treeMat.opacity = 1; treeMat.depthWrite = true; SV.tint = [treeMat.color.getHex(), groundMat.color.getHex()]; treeMat.color.setHex(0xA3AE86); groundMat.color.setHex(0xCBD0AE);      // summer green, to go with the leafy trees and the grass of the finer ground
+  SV.G.visible = true; scene.background = SV.sky; SV.lt = localG.children[localG.children.length - 1]; SV.lt.visible = false; for (const o of layers.built.children.slice(0, 3)) o.visible = false; svRim(true); RO.hidden = true; svTrees(true); setLayerVis('trees', true); setLayerVis('lines', false); treeMat.opacity = 1; treeMat.depthWrite = true; SV.tint = [treeMat.color.getHex(), groundMat.color.getHex()]; treeMat.color.setHex(0xA0AF83); groundMat.color.setHex(0xC9D1A9);      // summer green, to go with the leafy trees and the grass of the finer ground
   for (const m of [wallBMat, roofBMat]) { m.transparent = false; m.opacity = 1; m.depthWrite = true; m.needsUpdate = true; }
 }
 function svStop() {
-  SV.G.visible = false; svRim(false); SV.rock.visible = false; treeMat.color.setHex(SV.tint[0]); groundMat.color.setHex(SV.tint[1]); for (const q of SV.lbl) { q.l.visible = false; q.l.element.style.display = 'none'; } svTrees(false); TV.chip.hidden = true; document.body.classList.remove('sv');
+  SV.G.visible = false; scene.background = null; SV.lt.visible = true; for (const o of layers.built.children.slice(0, 3)) o.visible = true; svRim(false); SV.rock.visible = false; treeMat.color.setHex(SV.tint[0]); groundMat.color.setHex(SV.tint[1]); for (const q of SV.lbl) { q.l.visible = false; q.l.element.style.display = 'none'; } svTrees(false); TV.chip.hidden = true; document.body.classList.remove('sv');
   if (mode !== 'long') renderer.clippingPlanes = []; if (mode === 'house') setLayerVis('trees', false); for (const bm of [wallBMat, roofBMat]) { bm.transparent = mode === 'house'; bm.opacity = mode === 'house' ? 0.35 : 1; bm.depthWrite = mode !== 'house'; bm.needsUpdate = true; }
   if (camera.fov !== 30 && !phoneCamOn) { camera.fov = 30; camera.updateProjectionMatrix(); } camera.near = mode === 'long' ? 1 : 20; camera.updateProjectionMatrix(); SV.eff = null; camP = null; if (mode === 'house') readout();
 }

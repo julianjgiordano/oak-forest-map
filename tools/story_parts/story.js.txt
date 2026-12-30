@@ -1789,7 +1789,7 @@ function tvStepList() {
   const T = (html, o) => Object.assign({ part: 2, mode: 'long', tv: true, fam: 'above', xr: 0, rock: false, lbl: [], html }, o);
   const list = [
     // 1 NEW (30 Dec 2026) down to the street: Oak Forest Road at eye height
-    T('<p>Oak Forest Road, at street level.</p><p class="note">An illustration. The houses stand where houses stood in 2022 and the poles and wires are placed from survey data; their fronts, the porch, the people and the truck are drawn, not copied.</p>',
+    T('<p>Oak Forest Road, at street level.</p><p class="note">An illustration of the road as it looked around 2022, drawn by eye after street-level photographs. The houses stand where they stood in 2022; the people and the truck are invented.</p>',
       { mode: 'house', sv: 'street', fam: 'land', lapse: 'none' }),
     // 2 NEW (30 Dec 2026) the drop: about 600 ft down through the rock to the coal. Scrolling lowers the camera.
     T('<p>Beneath the road, about 600 feet of rock: shale, sandstone, limestone and thin beds of coal.</p><p class="note">Drawn from the rock column on the geologic map of the Oak Forest quadrangle (U.S. Geological Survey, 1972), a general one for the area, not a borehole here.</p>',
@@ -2011,4 +2011,4 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; }, get SV() { return SV; }, get RL() { return RL; }, zg, camera, renderer, scene };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get SV() { return SV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; }, get SV() { return SV; }, get RL() { return RL; }, zg, camera, renderer, scene };
