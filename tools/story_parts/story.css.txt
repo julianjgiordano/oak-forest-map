@@ -51,10 +51,11 @@
     font-variant-numeric:tabular-nums; pointer-events:none; max-width:200px; }
   #tvchip b { font-weight:600; } #tvchip .q { opacity:.75; font-size:12px; } #tvchip .l { margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.22); } #tvchip .l[hidden] { display:none; }
   #tvchip svg { display:block; max-width:100%; height:auto; } #tvchip .t { font-weight:600; margin-top:5px; }
-  @media (max-width:760px) { #tvchip { right:10px; top:calc(var(--nav-h) + 26px); font-size:12px; padding:6px 9px; max-width:138px; } #tvchip .q { font-size:11px; } }
+  @media (max-width:760px) { #tvchip { left:10px; right:auto; top:calc(var(--nav-h) + 12px); font-size:12px; padding:6px 9px; max-width:150px; } #tvchip .q { font-size:11px; } #tvchip .l .q { display:none; } #progress #progpart { display:none; } }   /* phones, 30 Dec 2026: the chip at the top left, no part name */
   body.p2 .mlbl span { color:#fff; text-shadow:none; background:rgba(20,19,17,.78); padding:3px 8px; border-radius:3px; font-size:12.5px; }
   body.p2 .mlbl span::after { border-left-color:#fff; opacity:.7; }
   .mlbl.tvflat span { transform:translate(-50%,-50%); padding-bottom:3px; } .mlbl.tvflat span::after { display:none; }   /* labels of the test frames that name an area, not a point */
+  body.sv .mlbl span { color:#fff; text-shadow:none; background:rgba(20,19,17,.78); padding:3px 8px; border-radius:3px; font-size:12.5px; } body.sv .mlbl span::after { border-left-color:#fff; opacity:.7; }   /* names of the beds on the way down */
   .hlbl { position:relative; width:0; height:0; pointer-events:none; }
   .hlbl span { position:absolute; white-space:nowrap; transform:translate(-50%,-100%); margin-top:-16px; font:500 12.5px Inter, system-ui, sans-serif; color:#1B1B1B;
                background:rgba(251,249,244,.95); border:1px solid #CFCAC0; padding:3px 8px; border-radius:3px; box-shadow:0 1px 4px rgba(0,0,0,.12); }

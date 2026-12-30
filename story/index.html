@@ -154,10 +154,11 @@
     font-variant-numeric:tabular-nums; pointer-events:none; max-width:200px; }
   #tvchip b { font-weight:600; } #tvchip .q { opacity:.75; font-size:12px; } #tvchip .l { margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.22); } #tvchip .l[hidden] { display:none; }
   #tvchip svg { display:block; max-width:100%; height:auto; } #tvchip .t { font-weight:600; margin-top:5px; }
-  @media (max-width:760px) { #tvchip { right:10px; top:calc(var(--nav-h) + 26px); font-size:12px; padding:6px 9px; max-width:138px; } #tvchip .q { font-size:11px; } }
+  @media (max-width:760px) { #tvchip { left:10px; right:auto; top:calc(var(--nav-h) + 12px); font-size:12px; padding:6px 9px; max-width:150px; } #tvchip .q { font-size:11px; } #tvchip .l .q { display:none; } #progress #progpart { display:none; } }   /* phones, 30 Dec 2026: the chip at the top left, no part name */
   body.p2 .mlbl span { color:#fff; text-shadow:none; background:rgba(20,19,17,.78); padding:3px 8px; border-radius:3px; font-size:12.5px; }
   body.p2 .mlbl span::after { border-left-color:#fff; opacity:.7; }
   .mlbl.tvflat span { transform:translate(-50%,-50%); padding-bottom:3px; } .mlbl.tvflat span::after { display:none; }   /* labels of the test frames that name an area, not a point */
+  body.sv .mlbl span { color:#fff; text-shadow:none; background:rgba(20,19,17,.78); padding:3px 8px; border-radius:3px; font-size:12.5px; } body.sv .mlbl span::after { border-left-color:#fff; opacity:.7; }   /* names of the beds on the way down */
   .hlbl { position:relative; width:0; height:0; pointer-events:none; }
   .hlbl span { position:absolute; white-space:nowrap; transform:translate(-50%,-100%); margin-top:-16px; font:500 12.5px Inter, system-ui, sans-serif; color:#1B1B1B;
                background:rgba(251,249,244,.95); border:1px solid #CFCAC0; padding:3px 8px; border-radius:3px; box-shadow:0 1px 4px rgba(0,0,0,.12); }
@@ -1800,7 +1801,7 @@ function updateMachine(h, now) {
   const walk = dd => { const ii = idx(dd); return [R.afcX[ii] - 7.0, R.y0[ii]]; };
   const people = [];
   const clampD = v => Math.min(b1 - 6, Math.max(b0 + 6, v));
-  { const d1 = clampD(d + 30), [x1, y1] = walk(d1); people.push([x1, y1, -d1, Math.PI]); }             // shearer operators, upwind (headgate side)
+  { const d1 = clampD(d + (storyOp || 30)), [x1, y1] = walk(d1); people.push([x1, y1, -d1, Math.PI]); }             // shearer operators, upwind (headgate side)
   { const d2 = clampD(d + 54), [x2, y2] = walk(d2); people.push([x2, y2, -d2, Math.PI]); }
   { const d3 = clampD(d - dirN * (LAG_SH + 6)), [x3, y3] = walk(d3); people.push([x3, y3, -d3, dirN > 0 ? Math.PI : 0]); }   // shield operator
   { const per = 2 * 360 / 2.6, u = (simT % per) / per, tri = u < 0.5 ? u * 2 : 2 - u * 2, d4 = clampD(b1 - 30 - tri * 360), [x4, y4] = walk(d4);  // foreman
@@ -2659,7 +2660,7 @@ function houseDay(dd) { const s = houseStepFlags(); dHouse = dd; setT(day(dd)); 
 function houseEnd() { const s = houseStepFlags(); dHouse = 400; setT(LASTT()); houseUpdate(1e7, s); readout(); }
 // house labels: those listed for the step, placed on the feature (moved down with the ground where it sinks)
 function houseLabels() {
-  const s = stepsDef[curI] || {}, want = new Set(mode === 'house' && houseBuilt && !s.title ? (s.hl || []) : []);
+  const s = stepsDef[curI] || {}, want = new Set(mode === 'house' && houseBuilt && !s.title && !s.sv ? (s.hl || []) : []);
   if (!houseBuilt) return;
   const sinkY = (p) => { const h = p[0], d = -p[2]; return [p[0], p[1] - subAt(h, d) * SUB.x, p[2]]; };
   const W = (x, y, z, sink = true) => { const p = toW(x, y, z); return sink ? sinkY(p) : p; };
@@ -2839,7 +2840,7 @@ function lookQ() { return (new URLSearchParams(location.search).get('look') || '
 const storyEl = document.getElementById('story');
 stepsDef.forEach((s, i) => {
   const sec = document.createElement('section'); sec.className = 'step' + (s.title ? ' title' : '') + (s.end ? ' end' : ''); sec.dataset.i = i;
-  sec.innerHTML = `<div class="card">${s.html}</div>`; storyEl.appendChild(sec); s.el = sec;
+  sec.innerHTML = `<div class="card">${s.html}</div>`; if (s.tall) sec.style.minHeight = s.tall; storyEl.appendChild(sec); s.el = sec;
 });
 let offs = [];
 function measure() { offs = stepsDef.map(s => ({ top: s.el.offsetTop, h: s.el.offsetHeight })); }
@@ -2889,7 +2890,7 @@ addEventListener('resize', () => setTimeout(phoneView, 0)); phoneView();
 // near plane pushed out to ~45% of the distance so trees in front of the camera are cut away.
 let phoneCamOn = false;
 function phoneCam() {
-  const want = innerWidth < innerHeight && mode === 'house';
+  const want = innerWidth < innerHeight && mode === 'house' && !SV.on;
   if (innerWidth < innerHeight && mode !== 'house' && phoneLift !== 0.10) phoneView();
   if (want) {
     // centre the picture in the free band between the readout (top) and this step's card (bottom)
@@ -2902,7 +2903,7 @@ function phoneCam() {
     const nr = Math.max(20, 0.45 * camera.position.distanceTo(controls.target));
     if (!phoneCamOn || Math.abs(camera.near - nr) > 0.5) { camera.fov = 62; camera.near = nr; camera.updateProjectionMatrix(); }
     phoneCamOn = true;
-  } else if (phoneCamOn) { camera.fov = 30; camera.near = 20; camera.updateProjectionMatrix(); phoneCamOn = false; }
+  } else if (phoneCamOn) { camera.fov = 30; camera.near = mode === 'long' ? 1 : 20; camera.updateProjectionMatrix(); phoneCamOn = false; }
 }
 function storyFrame(now) {
   const dt = lastF ? Math.min(0.1, (now - lastF) / 1000) : 0; lastF = now;
@@ -2914,7 +2915,7 @@ function storyFrame(now) {
   if (s.title && i > 0) { want = p < 0.5 ? stepsDef[i - 1].mode : s.mode; dim = clamp01(1 - Math.abs(p - 0.5) / 0.3); }
   if (i === 0) dim = 0;
   dimEl.style.opacity = dim;
-  if (want !== mode && (dim > 0.97 || !s.title || i === 0)) { setMode(want); camP = null; }
+  if (want !== mode && (dim > 0.97 || !s.title || i === 0) && !(s.tv && !s.title)) { setMode(want); camP = null; }
   if (i !== curI) {
     curI = i;
     sectFix = null;
@@ -3284,8 +3285,9 @@ function shieldParts(fine) {
   Object.assign(G, { bar, st1, st2 });
   // --- relay bar and clevis to the conveyor: stretched, as before
   const rel = new Kit(false); slab(rel, 1, 0.34, 0.66, 'afcD', 0.5, 0, 0, 0, 0.05); G.relay = rel;
-  // --- lamp: a round lamp on a short stem under every second canopy, as filmed
-  const lamp = new Kit(false); lamp.turn([[0.05, 0.5], [0.05, 0.2], [0.13, 0.17], [0.17, 0.08]], seg(14), 'afc', null); lamp.turn([[0.17, 0.08], [0.19, 0], [0.16, -0.1], [0.08, -0.17], [0, -0.18]], seg(18), 'lamp', null); G.lamp = lamp;
+  // --- lamp: a flat round fitting close under every second canopy (30 Dec 2026; before, a bulb on a stem): bracket, rim, guard, shallow lens
+  const lamp = new Kit(false); slab(lamp, 0.62, 0.05, 0.24, 'afcD', 0, 0.13, 0, 0, 0.02); lamp.turn([[0, 0.12], [0.26, 0.12], [0.31, 0.07], [0.31, -0.06], [0.25, -0.1], [0.24, -0.05]], seg(22), 'flight', null); lamp.turn([[0.24, -0.05], [0.2, -0.1], [0.11, -0.13], [0, -0.14]], seg(22), 'lamp', null);
+  if (fine) for (const a of [0, 1.571]) lamp.add(new THREE.TorusGeometry(0.25, 0.018, 5, 14, Math.PI), 'afc', TM(0, -0.06, 0, Math.PI, a, 0)); G.lamp = lamp;
   return Object.fromEntries(Object.entries(G).map(([k, v]) => [k, v.geo()]));
 }
 const SHN = { base: 1, canopy: 1, cav: 1, linkA: 1, linkB: 1, bar: 2, st1: 2, st2: 2, relay: 1, lamp: 1 }, SHOLD = ['base', 'canopy', 'spr', 'cav', 'lem', 'bar', 'ram', 'relay'];
@@ -3305,7 +3307,7 @@ function shieldOne(set, j, i, x, y0, roof, ac) {
   const s2 = len - 3.02, s1 = 0.35 + (len - 3.9) * 0.48;                             // the top stage hangs from the canopy; the middle one stands about halfway
   for (const [q, o] of [[0, -SH2.lz], [1, SH2.lz]]) { shPut(set.bar, j * 2 + q, x + bx, y0 + by, z + o, a); shPut(set.st1, j * 2 + q, x + bx + ux * s1, y0 + by + uy * s1, z + o, a); shPut(set.st2, j * 2 + q, x + bx + ux * s2, y0 + by + uy * s2, z + o, a); }
   const r0 = x - 10.7, r1 = ac - 4.4; shPut(set.relay, j, r0, y0 + 0.52, z, 0, Math.max(0.2, r1 - r0));
-  if (i % 2 === 0) shPut(set.lamp, j, x + dx - 3.6, y0 + roof - 0.85, z); else { set.lamp.setMatrixAt(j, _zero); set.lamp.instanceMatrix.needsUpdate = true; }
+  if (i % 2 === 0) shPut(set.lamp, j, x + dx - 3.6, y0 + roof - 0.62, z); else { set.lamp.setMatrixAt(j, _zero); set.lamp.instanceMatrix.needsUpdate = true; }
 }
 function shieldsUpdate() {
   const R = M_, on = SH2.on && mode === 'long' && !!R;
@@ -3388,7 +3390,7 @@ function rkGrid(x0, x1, nx, ys, W) {
 }
 function rockBuild() {
   if (RK.built || !M_) return; RK.built = true;
-  const g = RK.g = new THREE.Group(), gob = RK.gob = new THREE.Group(), smat = strataMaterial(bandTexture()), flat = y => () => y, W = SEC.W, { AHEAD, BACK } = SEC; machine.add(g); g.add(gob);
+  const g = RK.g = new THREE.Group(), gob = RK.gob = new THREE.Group(), neu = lookQ() === 'clean', smat = neu ? rkStrata() : strataMaterial(bandTexture()), flat = y => () => y, W = SEC.W, { AHEAD, BACK } = SEC; machine.add(g); g.add(gob);
   const add = (geo, mat, par = g, dz = 0) => { if (dz) geo.translate(0, 0, dz); const m = new THREE.Mesh(geo, mat); par.add(m); return m; }, plain = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
   add(bedGeo(-BACK, AHEAD, 1, flat(-8), flat(0), -8, 0, W), smat);                                  // floor
   add(bedGeo(0, AHEAD, 1, flat(0), flat(CUT), 0, CUT, W), smat);                                    // coal, and the draw slate cut with it
@@ -3396,10 +3398,11 @@ function rockBuild() {
   add(bedGeo(AHEAD - 14, AHEAD, 1, flat(CUT), flat(30), CUT, 30, W - 0.04), smat, g, 0.03);
   RK.back = add(bedGeo(0, 1, 1, flat(CUT), flat(15.5), CUT, 15.5, W - 2.4), smat, g, 2.4);          // the weak beds, behind the row of slabs on the section face
   add(rkGrid(-(BACK - 20), 0, 70, [30, 32, 36.5, 41, 41.6, 45, 50, 55, RK.top], W), smat, gob);     // upper beds, bending
-  add(bedGeo(-(BACK - 20), -0.4, 90, x => -x < RKS.U1 + 1.5 ? rkShield(-x) + 0.25 : 0, x => Math.max(rkShield(-x) + 0.3, rkTimm(-x) - 0.6), 0, 1, W - 2.2), plain(0x5F5B53), gob, 2.2);        // the body of the pile of slabs
-  add(bedGeo(-(BACK - 20), -18.5, 60, x => rkTimm(-x) - 0.2, x => 30 - rkD(30, -x) - 0.15, 0, 1, W - 1), plain(0x4A4640), gob, 1);                // fines between the blocks
+  add(bedGeo(-(BACK - 20), -0.4, 90, x => -x < RKS.U1 + 1.5 ? rkShield(-x) + 0.25 : 0, x => Math.max(rkShield(-x) + 0.3, rkTimm(-x) - 0.6), 0, 1, W - 2.2), plain(neu ? 0x625E55 : 0x5F5B53), gob, 2.2);        // the body of the pile of slabs
+  add(bedGeo(-(BACK - 20), -18.5, 60, x => rkTimm(-x) - 0.2, x => 30 - rkD(30, -x) - 0.15, 0, 1, W - 1), plain(neu ? 0x6E695F : 0x4A4640), gob, 1);                // fines between the blocks
   const im = (n, mat) => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) m.setMatrixAt(i, _zero); g.add(m); return m; };
-  RK.box = im(RK.N, plain(0xffffff)); RK.box.setColorAt(0, new THREE.Color(1, 1, 1)); RK.crack = im(70, plain(0x45423D));
+  if (neu) { add(bedGeo(-BACK, AHEAD, 1, flat(-170), flat(-8), -170, -8, W), smat); }                                                  // the rock under the seam, so that the section does not end in the air
+  RK.box = im(RK.N, neu ? rkPiece() : plain(0xffffff)); if (neu) { RK.box.geometry.dispose(); RK.box.geometry = new THREE.BoxGeometry(1, 1, 1, 3, 2, 1); RK.aI = new THREE.InstancedBufferAttribute(new Float32Array(RK.N * 4), 4); RK.aI.setUsage(THREE.DynamicDrawUsage); RK.box.geometry.setAttribute('aI', RK.aI); } RK.box.setColorAt(0, new THREE.Color(1, 1, 1)); RK.crack = im(70, plain(0x45423D));
 }
 const rkM = new THREE.Matrix4(), rkQ = new THREE.Quaternion(), rkP = new THREE.Vector3(), rkS = new THREE.Vector3(), rkE = new THREE.Euler(), rkC = new THREE.Color();
 function rockUpdate() {
@@ -3419,12 +3422,12 @@ function rockUpdate() {
       const a = L.soft && r ? xBw - 34 : fcw - SEC.BACK + 4, b = L.soft && r ? xBw + 1 : fcw + SEC.AHEAD - 5, i0 = Math.ceil((a - L.off) / L.P), i1 = Math.floor((b - L.off) / L.P) - 1;
       const sz = L.soft ? (r ? 4 : 2.4) : L.Pz, zc = L.soft ? (r ? 2.4 + (r - 0.5) * 4 : 1.2) : (r + 0.5) * L.Pz;
       for (let i = i0; i <= i1 && n < RK.N; i++, n++) { rkPose(L, i, r, xBw, o);
-        put(bx, n, o.x - fcw, o.y, zc + (L.soft ? 0.5 * o.q * hsh(i, r + 5) : 0), L.P, L.t, sz, o.rz, o.rx, o.ry); bx.setColorAt(n, rkC.copy(L.col).multiplyScalar(0.9 + 0.2 * hsh(i * 5 + L.id * 3, r + 9))); } } }
+        put(bx, n, o.x - fcw, o.y, zc + (L.soft ? 0.5 * o.q * hsh(i, r + 5) : 0), L.P, L.t, sz, o.rz, o.rx, o.ry); if (RK.aI) { RK.aI.setXYZW(n, (i + 0.5) * L.P + L.off, L.y0 + L.t / 2, o.q * (L.soft ? 0.85 : 0.42), hsh(i * 5 + L.id * 3, r + 9)); bx.setColorAt(n, rkC.setScalar(1 - o.q * 0.2 + 0.32 * o.q * hsh(i * 5 + L.id * 3, r + 9))); } else bx.setColorAt(n, rkC.copy(L.col).multiplyScalar(0.9 + 0.2 * hsh(i * 5 + L.id * 3, r + 9))); } } }
   // loose rock that runs in under the tip of the caving shield, up to the back of the base (it moves with the support)
   for (let k = 0; k < 16 && n < RK.N; k++, n++) { const u = 3.0 + hsh(k, 91) * (RKS.U1 + 0.9 - 3.0), ym = Math.max(0.35, RKS.Y1 - 1.3 - Math.max(0, RKS.U1 - u) * 0.9), s = 0.5 + hsh(k, 93) * 0.8;
-    put(bx, n, xB - u, 0.2 + hsh(k, 92) * (ym - 0.2) * 0.9, 0.5 + (k % 4) * 1.4, s * 1.5, s * 0.55, 1.3, (hsh(k, 94) - 0.5) * 1.2, (hsh(k, 95) - 0.5) * 0.6, hsh(k, 96)); bx.setColorAt(n, rkC.copy(RK.layers[3].col).multiplyScalar(0.9 + 0.2 * hsh(k, 97))); }
+    put(bx, n, xB - u, 0.2 + hsh(k, 92) * (ym - 0.2) * 0.9, 0.5 + (k % 4) * 1.4, s * 1.5, s * 0.55, 1.3, (hsh(k, 94) - 0.5) * 1.2, (hsh(k, 95) - 0.5) * 0.6, hsh(k, 96)); if (RK.aI) { RK.aI.setXYZW(n, k * 7, 13, 1, hsh(k, 97)); bx.setColorAt(n, rkC.setScalar(0.85 + 0.3 * hsh(k, 97))); } else bx.setColorAt(n, rkC.copy(RK.layers[3].col).multiplyScalar(0.9 + 0.2 * hsh(k, 97))); }
   for (; n < RK.N; n++) bx.setMatrixAt(n, _zero);
-  bx.instanceMatrix.needsUpdate = true; bx.instanceColor.needsUpdate = true;
+  bx.instanceMatrix.needsUpdate = true; bx.instanceColor.needsUpdate = true; if (RK.aI) RK.aI.needsUpdate = true;
   // cracks in the strong beds above, where they bend most; they close to hairlines further back
   n = 0;
   for (const [yb, yt, pitch] of [[32, 41, 9], [45, RK.top, 12]]) { const ym = (yb + yt) / 2, lg = rkLag(ym);
@@ -3466,14 +3469,14 @@ function rkMeasure() {
       Object.assign(b.style, { border: 0, borderRadius: '16px', padding: '7px 14px', cursor: 'pointer', font: 'inherit' });
       b.onclick = () => { LOOK.name = n; paint(); }; bar.appendChild(b); }
     const paint = () => { for (const b of bar.children) { const on = b.dataset.n === LOOK.name; b.style.background = on ? '#1B1B1B' : 'transparent'; b.style.color = on ? '#fff' : '#1B1B1B'; b.setAttribute('aria-pressed', on); } };
-    paint(); document.body.appendChild(bar);
+    paint(); document.body.appendChild(bar); if (innerWidth < 761) { bar.style.fontSize = '11.5px'; bar.style.left = '8px'; bar.style.transform = 'none'; bar.style.bottom = '14px'; for (const b of bar.children) b.style.padding = '6px 8px'; }
     // speed reading for timing on real devices: average frames a second over the last two seconds, and the longest gap between frames
     const fps = document.createElement('span'); fps.id = 'lookfps'; Object.assign(fps.style, { padding: '7px 10px', color: '#4a4640', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }); bar.appendChild(fps);
     let t0 = 0, tl = 0, n = 0, worst = 0, seen = null;
     const count = now => { requestAnimationFrame(count);
       if (seen !== LOOK.name || document.hidden || !tl) { seen = LOOK.name; t0 = tl = now; n = worst = 0; fps.textContent = '…'; return; }
       n++; worst = Math.max(worst, now - tl); tl = now;
-      if (now - t0 >= 2000) { fps.textContent = Math.round(n * 1000 / (now - t0)) + ' fps · slowest ' + Math.round(worst) + ' ms'; t0 = now; n = worst = 0; } };
+      if (now - t0 >= 2000) { fps.textContent = Math.round(n * 1000 / (now - t0)) + (innerWidth < 761 ? ' fps · ' : ' fps · slowest ') + Math.round(worst) + ' ms'; t0 = now; n = worst = 0; } };
     requestAnimationFrame(count);
     history.scrollRestoration = 'manual'; setTimeout(() => { measure(); const o = offs[i]; scrollTo(0, o.top + o.h * 0.72 - innerHeight / 2); }, 300);
   } }
@@ -3665,7 +3668,7 @@ function gbWindow() {
     const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(pos, 3); pa.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pa); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     GB.surf.geometry.dispose(); GB.surf.geometry = g; GB.net = { ni, nj, dA, gd, hB, dB, nB, pos, pa };
     // beyond the net, further back: a plain floor of the same tone, a little lower
-    const P = [], I = [], NH = 8, ND = 16, hA = fMin - GB.BACK + 8, hZ = hA - 800;
+    const P = [], I = [], NH = 8, ND = 16, hA = fMin - GB.BACK + 8, hZ = hA - 2800;
     for (let a = 0; a <= NH; a++) for (let b = 0; b <= ND; b++) { const h = hZ + (hA - hZ) * a / NH, d = b0 + FACE_W * b / ND; P.push(h, yS(h, d) + GB.Yv * (CUT - 2.6), -d); }
     for (let a = 0; a < NH; a++) for (let b = 0; b < ND; b++) { const v = a * (ND + 1) + b; I.push(v, v + ND + 1, v + ND + 2, v, v + ND + 2, v + 1); }
     const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gf.setIndex(I); gf.computeVertexNormals(); GB.far.geometry.dispose(); GB.far.geometry = gf; }
@@ -3737,7 +3740,7 @@ SHF.at = f => { let t = f * SHF.T; const L = SHF.L, TL = SHF.seg(L);
     const q = SHF.at(s / FACE_W - k), u = k % 2 === 0 ? d - b0 : b1 - d, bend = smooth((u - LAG_AFC) / RAMP_AFC), E = q.ph === 1 ? q.u : SHF.L;
     let n = Math.max(0, k - 1), part = 0; const add = p => { n += p; if (p > 0 && p < 1) part = p; };
     if (lag === LAG_AFC) { if (k >= 1) add(lerp(bend, 1, q.push)); add(q.ph === 3 ? smooth((q.u - u - lag) / ramp) : 0); }
-    else if (lag === LAG_SH) { if (k >= 1) add(smooth((E + u - lag) / ramp)); add(q.ph === 3 ? smooth((q.u - u - lag) / ramp) : 0); }
+    else if (lag === LAG_SH) { if (SHF.wide) { ramp = SHF.wide; lag = 20; } if (k >= 1) add(smooth((E + u - lag) / ramp)); add(q.ph === 3 ? smooth((q.u - u - lag) / ramp) : 0); }
     else { if (k >= 1) add(1);
       add(q.ph === 1 ? (u <= q.u + 25 ? bend : 0) : q.ph === 2 ? (u >= q.u - 25 && u <= SHF.L + 25 ? 1 : u <= SHF.L + 25 ? bend : 0) : u <= Math.max(SHF.L, q.u) + 25 ? 1 : 0); }
     return { n, part }; }; }
@@ -3772,7 +3775,7 @@ function ctBuild() {
 // the coal's edge at each support (where the face stands, with the step at the shearer), then on towards the far end of the panel
 function ctFrame(seeThrough) {
   const R = M_; if (!R || !CT.on) return;
-  const S = shearerAt(faceH('75', tPos)), s = (S.k + S.f) * FACE_W, key = s.toFixed(2) + ':' + VE; CT.near.material.opacity = lerp(1, 0.14, seeThrough);
+  const S = shearerAt(faceH('75', tPos)), s = (S.k + S.f) * FACE_W, gap = CT.gap = CT.walk && RL.fk ? [S.d - 118, S.d + 96] : null, key = s.toFixed(2) + ':' + VE + ':' + !!gap; CT.near.material.opacity = lerp(1, 0.5, seeThrough);
   if (key === CT.key) return; CT.key = key;
   const put = (o, i, j, h, d0, d1) => { const P = o.geometry.attributes.position.array, U = o.geometry.attributes.uv.array, a = (i * (o.userData.nx + 1) + j) * 2;
     for (const [q, d] of [[a, d0], [a + 1, d1]]) { P[q * 3] = h; P[q * 3 + 1] = yS(h, d) + CUT * VE + 0.04; P[q * 3 + 2] = -d; U[q * 2] = h / CT.tile; U[q * 2 + 1] = d / CT.tile; } };
@@ -3780,7 +3783,7 @@ function ctFrame(seeThrough) {
     put(CT.near, i, 0, fc, d0, d1); put(CT.near, i, 1, e, d0, d1);
     for (let j = 0; j <= nx; j++) put(CT.far, i, j, j === nx ? Math.max(e, a1) : Math.min(a1, e + 12 * (Math.pow(2.4, j) - 1)), d0, d1); }
   { const P = CT.wall.geometry.attributes.position.array, U = CT.wall.geometry.attributes.uv.array, fcAt = i => a0 + WEB * advanced(b0 + (i + 0.5) * SHW, s, S.k, -25, 0).n;
-    const v = (q, h, d, top, u) => { const y = yS(h, d) + (top ? CUT * VE : 0); P[q * 3] = h - 0.03; P[q * 3 + 1] = y; P[q * 3 + 2] = -d; U[q * 2] = u / CT.tile; U[q * 2 + 1] = y / CT.tile; };
+    const v = (q, h, d, top, u) => { const y = yS(h, d) + (top ? CUT * VE : 0); P[q * 3] = h - 0.03 + (CT.walk ? 0.55 : 0); P[q * 3 + 1] = CT.gap && d > CT.gap[0] && d < CT.gap[1] ? -1e4 : y; P[q * 3 + 2] = -d; U[q * 2] = u / CT.tile; U[q * 2 + 1] = y / CT.tile; };
     for (let i = 0; i < NSH; i++) { const d0 = b0 + i * SHW, d1 = d0 + SHW, f0 = fcAt(i), f1 = fcAt(Math.min(NSH - 1, i + 1)), a = i * 8;
       v(a, f0, d0, 0, d0); v(a + 1, f0, d0, 1, d0); v(a + 2, f0, d1, 0, d1); v(a + 3, f0, d1, 1, d1);
       v(a + 4, f0, d1, 0, f0); v(a + 5, f0, d1, 1, f0); v(a + 6, f1, d1, 0, f1); v(a + 7, f1, d1, 1, f1); } }
@@ -3791,7 +3794,7 @@ function ctShow(on, walk) { const R = M_; if (!R) return; if (on && !CT.built) c
 // `frame`, Part two has its own list of steps (tvStepList, below); with any other look, or none, the page's steps are as they were.
 //   The clock. The mining runs by a clock of its own, never backwards, and scrolling moves only the camera ("pretend the coal mining
 //   is happening in real time and we are just a camera moving around"). Each step names its speed as seconds a pass (ps): real time
-//   (REAL_PASS_S) in the close views; the plan diagram a day of mining every 15 seconds; the falling roof a pass every 3.5 seconds.
+//   (REAL_PASS_S) in the close views; the plan diagram a day of mining every 15 seconds; the falling roof a pass every 2 seconds.
 //   Where a view would wait up to 35 minutes for the shearer (the corner, the cut-away), the clock runs fast until it is near.
 //   A chip at the top right always says the speed.
 //   The camera. Each step is one vantage point: a point looked at, two angles, a distance and a lens. The camera is carried to it by
@@ -3813,12 +3816,13 @@ const tvA1 = () => { const port = tvPort(), e = [...GT.gates.north.entries_d.map
   const V = (hi - lo) / (port ? 0.42 : 0.86), E = TV.list ? faceH('75', tPos) : TV.E0ref;
   return tvDown(E - (port ? 0 : 0.1 * V * camera.aspect), (hi + lo) / 2 - (port ? 0.13 * V : 0), V); };      // portrait: fitted into the band above the card
 const tvM = () => { const st = machineState, S = shearerAt(faceH('75', tPos)); return { d: st ? st.d : S.d, ref: st ? st.ref : a0 + WEB * S.k - SH2.back, dir: TV.list ? PT.dir : S.north ? 1 : -1 }; };
-const tvA2 = (back, V) => { const m = tvM(); return tvDown(m.ref - 9 - (tvPort() ? 0 : 6), m.d - m.dir * back, V); };
+const tvA2 = (back, V) => { const m = tvM(); return tvDown(m.ref - 9 - (tvPort() ? 0 : 6), m.d - m.dir * back - (tvPort() ? 0.2 * V : 0), V); };      // on a phone the machine stands above the card
 const tvA2t = () => { const m = tvM(); return { T: V3(m.ref - 5, yS(m.ref, m.d) + 3, -(m.d - m.dir * 14)), az: 62 * deg, el: 47 * deg, dist: tvPort() ? 300 : 200 }; };      // from the south-east, over the coal
-const tvHG = () => { const R = M_, x = R && R.afcX[NSH - 1] ? R.afcX[NSH - 1] : F2().ac; return TV.list ? (tvPort() ? { T: V3(x + 8, yS(x, HG[0]) + 3, -(HG[0] - 110)), az: 16 * deg, el: 52 * deg, dist: 540 } : { T: V3(x + 14, yS(x, HG[0]) + 3, -(HG[0] - 105)), az: 62 * deg, el: 47 * deg, dist: 320 }) : { T: V3(x + 20, yS(x, HG[0]) + 3, -(HG[0] - 12)), az: 62 * deg, el: 47 * deg, dist: tvPort() ? 300 : 200 }; };      // the headgate corner
-// what a miner sees: on the walkway between the supports' legs and the conveyor, a few steps behind the shearer, looking at it and at the coal
-const tvMiner = () => { const st = machineState, m = tvM(), x = st ? st.afcS : m.ref + 4, y = yS(x, m.d), port = tvPort();
-  return tvFromPT(V3(x - 6.2, y + 5.6, -(m.d - (port ? 60 : 54))), V3(x + 2.6, y + 3.7, -(m.d - 6)), port ? 68 : 56); };      // on the walkway, south of the machine, looking north along the face: the coal on the right
+const tvHG = () => { const R = M_, x = R && R.afcX[NSH - 1] ? R.afcX[NSH - 1] : F2().ac; return TV.list ? (tvPort() ? { T: V3(x + 40, yS(x, HG[0]) + 3, -(HG[0] - 5)), az: 72 * deg, el: 47 * deg, dist: 205 } : { T: V3(x + 11, yS(x, HG[0]) + 3, -(HG[0] - 17)), az: 71 * deg, el: 40 * deg, dist: 142 }) : { T: V3(x + 20, yS(x, HG[0]) + 3, -(HG[0] - 12)), az: 62 * deg, el: 47 * deg, dist: tvPort() ? 300 : 200 }; };      // the headgate corner
+// what a miner sees (30 Dec 2026, from the headgate side): on the walkway between the supports' legs and the conveyor, ahead of the machine, looking back at it.
+// The coal goes to the headgate, so it is only from here that the conveyor runs past loaded, and the leading drum comes on, cutting, 20 ft away.
+const tvMiner = () => { const R = M_, st = machineState, m = tvM(), port = tvPort(), dc = Math.min(b1 - 8, m.d + (port ? 44 : 39)), x = st ? R.afcX[gbIx(dc)] : m.ref + 4, y = yS(x, dc);
+  return tvFromPT(V3(x - 6.1, y + 5.7, -dc), V3(x + (port ? 0.6 : 0.3), y + (port ? 2.3 : 3.8), -(m.d + 22)), port ? 66 : 58); };
 // the cut-away through one support, from the side (the page's own framing, fixed to that support's place and not to the shearer's)
 const tvSec = (dist, up, dx, el, ride) => () => { const R = M_, raw = R ? R.shieldH[iCut] + SH2.back : F2().ac, a = ride ? faceH('75', tPos) - 5 : a0 + WEB * Math.round((raw - a0) / WEB) - SH2.back, y = yS(a, dCut), half = dist * Math.tan(15 * deg) * camera.aspect;
   const tx = a - dx + (camera.aspect > 1 ? -0.22 * half : 0); return tvFromPT(V3(tx - 2, y + up + dist * Math.sin(el * deg), -(dCut - dist)), V3(tx, y + up, -dCut - 3)); };
@@ -3826,64 +3830,70 @@ const tvStill = f => ({ o: f === 'a1wide' ? tvWide() : f === 'a1' ? tvA1() : f =
 // is the shearer within `near` ft of the place d along the face?
 const tvNear = (d, near) => Math.abs((machineState ? machineState.d : shearerAt(faceH('75', tPos)).d) - d) < near;
 const PT = { on: false, eff: null, fam: '', famTo: '', pulse: null, snap: true, C: null, ps: 1, dir: 1, key: '', lastT: null, regA: null, chipKey: '', lvKey: '', v: { g: [1, 0], land: [1, 0], plan: [1, 0], glass: [0, 0], fov: [30, 0] }, mats: null,
-  FAST: 20, ROOF: 3.5, DAY: 15 / (TVD.KINK / WEB) };      // seconds a pass: waiting for the shearer; the falling roof; the diagram (one sweep, a day of mining, every 15 seconds)
+  FAST: 20, ROOF: 2, DAY: 15 / (TVD.KINK / WEB) };      // seconds a pass: waiting for the shearer; the falling roof; the diagram (one sweep, a day of mining, every 15 seconds)
 // The new steps of Part two. Called before the page's cards are made (so it may use nothing of TV or PT when it runs; the steps use them later).
 // Cards: the page's own wording, re-ordered, with new short ones marked NEW; the final text is Julian's.
 function tvStepList() {
   const iT = stepsDef.findIndex(s => s.part === 2 && s.title), old = stepsDef.filter(s => s.part === 2 && !s.title), o17 = old[4], o18 = old[5];
-  const A2 = () => tvA2(tvPort() ? 27 : 20, tvPort() ? 170 : 120), A2s = () => tvA2(tvPort() ? 52 : 46, tvPort() ? 190 : 150), real = () => SHF.T;
+  const A2 = () => tvA2(tvPort() ? 6 : 20, tvPort() ? 170 : 120), A2s = () => tvA2(tvPort() ? 42 : 46, tvPort() ? 190 : 150), real = () => SHF.T;
   const T = (html, o) => Object.assign({ part: 2, mode: 'long', tv: true, fam: 'above', xr: 0, rock: false, lbl: [], html }, o);
   const list = [
-    // 1 NEW the ground turns see-through: the plan of the coal under the village
-    T('<p>Straight down from the village, about 600 feet, is the coal. In the last days of December 2022 the longwall was right beneath Oak Forest.</p><p class="note">The ground is drawn see-through; the roads, the creek and the buildings are left as a faint mark. Beneath them: a slice through the earth at the level of the coal, seen from above, north at the top.</p>',
-      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.42, plan: 1, level: true, lab: 'in', lapse: 'day' }),
-    // 2 the diagram at the face, held
+    // 1 NEW (30 Dec 2026) down to the street: Oak Forest Road at eye height
+    T('<p>Oak Forest Road, at street level.</p><p class="note">An illustration. The houses stand where houses stood in 2022 and the poles and wires are placed from survey data; their fronts, the porch, the people and the truck are drawn, not copied.</p>',
+      { mode: 'house', sv: 'street', fam: 'land', lapse: 'none' }),
+    // 2 NEW (30 Dec 2026) the drop: about 600 ft down through the rock to the coal. Scrolling lowers the camera.
+    T('<p>Beneath the road, about 600 feet of rock: shale, sandstone, limestone and thin beds of coal.</p><p class="note">Drawn from the rock column on the geologic map of the Oak Forest quadrangle (U.S. Geological Survey, 1972), a general one for the area, not a borehole here.</p>',
+      { mode: 'house', sv: 'sink', fam: 'land', lapse: 'none', tall: '300vh' }),
+    // 3 what a miner sees, on the walkway under the supports, on the headgate side, where the loaded conveyor runs past
+    T('<p>The Pittsburgh coal, in the last days of December 2022. Two spinning drums shear a slice 42 inches deep from the face, and a chain conveyor drags the coal away.</p><p class="note">Real time. What a miner sees from the walkway, under the roof supports.</p>',
+      { view: () => tvMiner(), ride: 'shearer', walk: true, mid: true, ps: real, lab: 'miner', roof: true }),
+    // 4 out and up: the whole face from straight above, the village left as a faint mark over it
+    T('<p>From straight above, the whole face: a quarter of a mile long, and right beneath Oak Forest.</p><p class="note">A slice through the earth at the level of the coal, north at the top. The roads, the creek and the buildings about 600 feet overhead are left as a faint mark.</p>',
+      { view: () => tvA1(), ride: 'face', w: 1.9, ps: () => PT.DAY, land: 0.42, plan: 1, level: true, lab: 'in', lapse: 'day' }),
+    // 5 the diagram at the face, held
     T('<p>The longwall: about 210 hydraulic roof supports in a row, holding up the rock, with a cutting machine running along the coal.</p><p class="note">A diagram, not to scale: the supports, the cutting machine and the step in the face are drawn larger than life, and each block stands for seven supports. Behind the face the roof has caved in; ahead of it is the coal still to be mined.</p>',
-      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, level: true, lab: 'a1', lapse: 'day' }),
-    // 3 the same view, held: the passes
+      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, lab: 'a1', lapse: 'day' }),
+    // 6 the same view, held: the passes
     T('<p>Each pass moves the face 42 inches. Panel 75 took about 3,200 passes, around the clock.</p><p class="note">Time-lapse: a day of mining every 15 seconds. Each sweep of the drawn machine stands for about 17 passes, a day’s work.</p>',
-      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, level: true, lab: 'a1', lapse: 'day' }),
-    // 4 down into the machine itself, from straight above
-    T('<p>Two spinning drums shear a slice 42 inches deep from the coal on every pass, sprayed with water to keep down the dust.</p><p class="note">Real time. The machine at its true size, from straight above, north at the top. The tops of the supports are drawn see-through.</p>',
-      { view: A2, ride: 'shearer', ps: real, glass: 1, lab: 'a2' }),
-    // 5 straight down still, a little further back along the face, where the supports step forward
+      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, lab: 'a1', lapse: 'day' }),
+    // 7 the diagram gives way to the machine at its true size while the view is still wide, and only then does the camera come down
+    T('<p>At its true size, the machine is a thin line along the coal: about 50 feet of it in a face of 1,400.</p><p class="note">Real time, from straight above, north at the top. The tops of the supports are drawn see-through.</p>',
+      { view: A2, ride: 'shearer', mid: true, ps: real, glass: 1, lab: 'a2' }),
+    // 8 straight down still, a little further back along the face, where the supports step forward
     T('<p>Behind the machine, each support lowers, steps forward and resets against the roof. The conveyor is pushed after it.</p><p class="note">Real time: a support steps forward about every ten seconds.</p>',
-      { view: A2s, ride: 'shearer', ps: real, glass: 1, lab: 'a2s' }),
-    // 6 the camera tips and turns to the view from over the coal; the canopies turn solid
-    T('<p>The cut coal falls onto a chain conveyor that drags it along the face, about six feet a second.</p><p class="note">Real time. Seen from above the coal, looking back at the supports.</p>',
-      { view: () => tvA2t(), ride: 'shearer', ps: real, lab: 'a2t' }),
-    // 7 along the face to the headgate corner, where the shearer turns round
+      { view: A2s, ride: 'shearer', mid: true, ps: real, glass: 1, lab: 'a2s' }),
+    // 9 the camera tips and turns to the view from over the coal; the canopies turn solid
+    T('<p>The cut coal falls onto the conveyor and rides along the face at about six feet a second.</p><p class="note">Real time. Seen from above the coal, looking back at the supports.</p>',
+      { view: () => tvA2t(), ride: 'shearer', mid: true, ps: real, lab: 'a2t' }),
+    // 10 along the face to the headgate corner, where the shearer turns round
     T('<p>At the corner the coal is crushed and loaded onto a belt to the surface. Here the machine turns round: it backs away, cutting a wedge into the next slice, the end of the conveyor is pushed over, and it cuts back into the corner.</p><p class="note">The north end of the face, about eight times real speed. Drawn after the usual way of cutting in both directions; the distances are assumed.</p>',
       { view: () => tvHG(), ride: 'corner', ps: () => tvNear(b1, 215) ? SHF.T / 8 : PT.FAST, lab: 'hg', lapse: 'turn' }),
-    // 8 NEW what a miner sees, beside the machine under the supports
-    T('<p>Beside the machine, under the roof supports: what a miner at the face sees.</p><p class="note">Real time. From the walkway between the legs of the supports and the conveyor.</p>',
-      { view: () => tvMiner(), ride: 'shearer', fam: 'walk', ps: real, lab: 'miner', roof: true }),
-    // 9 and 10 from the side: the page's cut-away through one support, then the falling roof
-    Object.assign({}, o17, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvSec(44, 5.5, 6, 10)(), ps: () => tvNear(dCut, 120) ? SHF.T : PT.FAST, lapse: 'wait', roof: true,
+    // 11 and 12 from the side: the page's cut-away through one support, then the falling roof
+    Object.assign({}, o17, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvPort() ? tvSec(112, -4, 8, 8)() : tvSec(44, 5.5, 6, 10)(), ps: () => tvNear(dCut, 120) ? SHF.T : PT.FAST, lapse: 'wait', roof: true,
       html: '<p>The same step from the side: the support lowers, moves forward and is set against the roof again.</p><p class="note">Cut-away through one support. Speeded up until the machine comes by, then real time.</p>' }),
-    Object.assign({}, o18, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvSec(150, 18, 34, 7, true)(), ride: 'face', ps: () => PT.ROOF, lapse: 'roof', roof: true,
-      html: '<p>Behind the supports the roof is left to fall. The rock above sags into the space, breaking as it bends.</p><p class="note">Time-lapse: one pass every three and a half seconds.</p>' })];
+    Object.assign({}, o18, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvPort() ? tvSec(430, -26, 17, 5, true)() : tvSec(158, 17, 27, 7, true)(), ride: 'face', ps: () => PT.ROOF, lapse: 'roof', roof: true, stepWide: 420,
+      html: '<p>Behind the supports the roof is left to fall. The rock above sags into the space, breaking as it bends.</p><p class="note">Time-lapse: one pass every two seconds.</p>' })];
   stepsDef.splice(iT + 1, old.length, ...list);
-  // the title: straight above Oak Forest, the ground solid
-  Object.assign(stepsDef[iT], { tvTitle: true, tv: true, fam: 'above', view: () => tvVil(), ride: 'village', ps: () => PT.DAY, ground: 1, land: 1, plan: 1, level: true, lab: 'vil', lapse: 'none' });
+  // the title (30 Dec 2026): over Oak Forest from an oblique angle, the ground solid (Julian: like the end of Part one, "but without the earth being translucent")
+  Object.assign(stepsDef[iT], { tvTitle: true, tv: true, mode: 'house', sv: 'air', fam: 'land', lapse: 'none', html: '<p class="kicker">Part two</p><h2>The longwall</h2><p>Six hundred feet beneath Oak Forest, in December 2022.</p>' });
   tvStepList.on = true;
 }
 function tvLabels(lab) {
   const R = M_, st = machineState, L = TV.lbl, show = {}, E0 = TV.list ? TV.E0 : TV.E0ref, y = TV.y, dM = (b0 + b1) / 2, port = tvPort();
   if (lab === 'vil') show.vil = [2330, Y(zg(2330, 330)) + 40, 330];
   else if (lab === 'in' && TV.at) { show.vilU = [port ? 2420 : 2600, Y(zg(2600, 520)), port ? 1010 : 520]; show.face = [TV.at(dM).conv, y, port ? dM - 200 : dM - 380]; show.coal = [E0 + (port ? 480 : 700), y, dM + (port ? 330 : 60)]; show.gob = [E0 - (port ? 430 : 620), y, dM - 240]; }
-  else if (lab === 'a1' && TV.at) { const S = TV.S, c = TV.at(S.d).conv + TVD.KINK, ds = b0 + FACE_W * (port ? 0.8 : 0.16);
+  else if (lab === 'a1' && TV.at) { const S = TV.S, c = TV.at(S.d).conv + TVD.KINK, ds = b0 + FACE_W * (port ? 0.52 : 0.16);
     show.shearerF = [c + (port ? 150 : 135), y, S.d + (port ? 150 : 0)]; show.sup = [TV.at(ds).sup - TVD.SD / 2, y, ds]; show.coal = [E0 + (port ? 400 : 560), y, dM + (port ? 330 : 60)]; show.gob = [E0 - (port ? 430 : 620), y, dM - 240];
-    show.head = [E0 - 260, y, HG[1] + 6]; show.tail = [E0 + 520, y, TG[1] + 6]; show.move = [E0 + (port ? 330 : 290), y, b0 + FACE_W * 0.2 + (port ? 60 : 34)]; if (!port) show.belt = [E0 + 520, y, HG[0] + 6]; else show.tail = [E0 + 380, y, TG[1] + 6]; }
+    show.head = [port ? E0 + 330 : E0 - 260, y, HG[1] + 6]; show.tail = [E0 + 520, y, TG[1] + 6]; if (!port || Math.abs(S.d - b0 - FACE_W * 0.2) > 330) show.move = [E0 + (port ? 330 : 290), y, b0 + FACE_W * 0.2 + (port ? 60 : 34)]; if (!port) show.belt = [E0 + 520, y, HG[0] + 6]; else show.tail = [E0 + 380, y, TG[1] + 6]; }
   else if (lab === 'a1wide' && TV.at) { show.face = [TV.at(dM).conv, y, dM]; show.coal = [(E0 + a1) / 2, y, port ? b0 - 1500 : dM + 260]; show.gob = [(a0 + E0) / 2, y, port ? dM : dM + 260]; }
   else if (lab && st && R) { const dir = TV.list ? (PT.dir >= 0 ? 1 : -1) : shearerAt(faceH('75', tPos)).north ? 1 : -1, ix = gbIx, i1 = ix(st.d - dir * 62), i2 = ix(st.d - dir * 40), dz = d => b0 + (ix(d) + 0.5) * SHW, a2 = lab === 'a2' || lab === 'a2s';
-    if (lab === 'hg') { const i = NSH - 14; show.crusher = [R.afcX[NSH - 1] + 34, R.y0[NSH - 1] + 5.2, HG[0]]; show.beltP = [R.afcX[NSH - 1] + 78, R.y0[NSH - 1] + 3, HG[0]]; show.conv = [R.afcX[i] - 2, R.y0[i] + 1.4, dz(b0 + (i + 0.5) * SHW)];
+    if (lab === 'hg') { const i = NSH - 6; const px = R.afcX[NSH - 1], py = R.y0[NSH - 1]; show.crusher = [px + 32, py + 6.6, HG[0]]; show.beltP = [px + (port ? 47 : 60), py + 3, HG[0]]; show.conv = [R.afcX[i] - 2, R.y0[i] + 1.4, dz(b0 + (i + 0.5) * SHW)];
       if (st.d > b1 - 150) show.shearer = [st.afcS - 1.5, R.y0[ix(st.d)] + 4.6, st.d]; }
-    else if (lab === 'miner') { const y = R.y0[ix(st.d)]; show.shearer = [st.afcS + 0.4, y + 6.6, st.d - 12]; show.conv = [st.afcS - 1.2, y + 1.1, st.d - 38]; show.coal = [st.afcS + 4.6, y + 5.2, st.d - 34]; }
+    else if (lab === 'miner') { const y = R.y0[ix(st.d)]; show.shearer = [st.afcS - 1.9, y + 4.9, st.d + 9]; show.conv = [st.afcS - 2, y + 2.5, st.d + (port ? 30 : 29)]; if (!port) show.coal = [st.afcS + 0.4, y + 3.4, st.d + 31.5]; }
     else { if (lab !== 'a2s') show.shearer = [st.afcS - 1.5, R.y0[ix(st.d)] + 4.6, st.d];
       show.sup = [R.shieldH[i1] - 9, R.y0[i1] + CUT, dz(st.d - dir * 62)]; show.conv = [R.afcX[i2] - 2, R.y0[i2] + 1.4, dz(st.d - dir * 40)];
       if (!(port && lab === 'a2t')) { show.coal = a2 ? [st.afcS + (port ? 13 : 22), R.y0[ix(st.d)] + 4, st.d - dir * (port ? 8 : 36)] : [st.afcS + 36, R.y0[ix(st.d)] + 0.5, st.d + dir * 4];
-        show.gob = a2 ? [st.ref - (port ? 31 : 44), R.y0[ix(st.d)] + 2.5, st.d - dir * (port ? 8 : 34)] : [st.ref - 62, R.y0[ix(st.d)] + 2.5, st.d + dir * 42]; } } }
+        show.gob = a2 ? [st.ref - (port ? 25 : 44), R.y0[ix(st.d)] + 2.5, st.d - dir * (port ? 8 : 34)] : [st.ref - 62, R.y0[ix(st.d)] + 2.5, st.d + dir * 42]; } } }
   for (const k in L) { const q = show[k]; L[k].visible = !!q; if (q) L[k].position.set(q[0], q[1], -q[2]); else L[k].element.style.display = 'none'; }
 }
 const tvSolid = new THREE.Color(0xB18F33), tvTintC = new THREE.Color(0xC9A23A);      // a canopy's top as the page draws it solid, and the see-through tint
@@ -3911,7 +3921,7 @@ const ptSp = (q, to, w, dt) => { if (w >= 1e3) { q[0] = to; q[1] = 0; return to;
 function ptStart() {
   const s = stepsDef[curI]; if (!TV.built) tvBuild();
   PT.snap = true; PT.key = ''; PT.eff = s; PT.fam = PT.famTo = s.fam; PT.pulse = null; storyRun = false;
-  const k = shearerAt(faceH('75', tPos)).k; if (s.tvTitle || k < K0 - 60 || k > K0 + 200) setTime(tForPass(K0 - 40, 0.3));
+  const k = shearerAt(faceH('75', tPos)).k; if (s.walk || k < K0 - 60 || k > K0 + 200) setTime(tForPass(K0 - 40, 0.5));      // the miner's view opens with the machine in the middle of the face, cutting towards the viewer
   PT.ps = s.ps(); passSeconds = PT.ps; play(true);
   if (!PT.mats) { PT.mats = []; const seen = new Set(); layers.lines.traverse(q => { const m = q.material; if (m && !seen.has(m)) { seen.add(m); PT.mats.push([m, m.opacity === undefined ? 1 : m.opacity, !!m.transparent]); } }); }
 }
@@ -3923,6 +3933,7 @@ function ptLand(g, land) {      // the land above: the ground and the trees by g
 }
 function ptStop() {
   play(false); PT.eff = null; TV.on = false; TV.v = null;
+  if (RL.built) { rlShow(false); RL.walk = false; storyOp = 0; PT.walkOut = 0; }      // the lamplight and the redrawn machine belong to these pages only
   if (TV.built) { TV.plan.visible = TV.frames.visible = TV.tint.visible = false; TV.chip.hidden = true; for (const k in TV.lbl) { TV.lbl[k].visible = false; TV.lbl[k].element.style.display = 'none'; } }
   gbShow(false); ctShow(false); if (SH2.built) for (const q of SH2.sets) q.canopy.visible = true;
   ptLand(1, 1); gIn.oninput(); setLayerVis('ground', mode !== 'long'); setLayerVis('built', mode !== 'long'); setLayerVis('trees', mode !== 'house'); setLayerVis('lines', mode !== 'house'); setLayerVis('gates', mode !== 'house');
@@ -3934,23 +3945,24 @@ function ptChip(s, fast) {
   const S = shearerAt(faceH('75', tPos)), pass = `pass ${(S.k + 1).toLocaleString('en-US')} of ${NPASS.toLocaleString('en-US')}`;
   const day = new Date(dateOfT(tPos)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const html = s.lapse === 'none' ? '' : s.lapse === 'day' ? `<b>Time-lapse</b><br>A day of mining every 15 seconds<br><span class="q">${day} · ${pass}</span>`
-    : s.lapse === 'roof' ? `<b>Time-lapse</b><br>One pass every 3.5 seconds<br><span class="q">${pass}</span>`
+    : s.lapse === 'roof' ? `<b>Time-lapse</b><br>One pass every 2 seconds<br><span class="q">${pass}</span>`
     : fast ? '<b>Time-lapse</b><br>About 100 times real speed, until the machine comes by' : s.lapse === 'turn' ? '<b>Time-lapse</b><br>About 8 times real speed, while the machine turns round' : '<b>Real time</b><br>The machine cuts 40 feet a minute';
   if (html !== PT.chipKey) { PT.chipKey = html; TV.chipS.innerHTML = html; TV.chipS.hidden = !html; TV.chipL.style.borderTop = html ? '' : '0'; TV.chipL.style.marginTop = TV.chipL.style.paddingTop = html ? '' : '0'; }
-  const lv = !!s.level && (!tvPort() || s.lab === 'vil');      // on a phone the small section stays only over the village: the diagram needs the room
+  const lv = !!s.level && (!tvPort() || !!s.sv);      // on a phone the small section stays only over the village: the diagram needs the room
   if (TV.chipL.hidden === lv) TV.chipL.hidden = !lv;
-  if (lv) { const f = 1 - PT.v.g[0], ft = Math.round(f * 12) * 50, key = ft + '';
+  if (lv) { const f = s.sv ? SV.ft / 604 : 1, ft = s.sv ? SV.ft : 600, key = ft + '';
     TV.chipM.setAttribute('transform', `translate(0 ${(78 * f).toFixed(1)})`);
-    if (key !== PT.lvKey) { PT.lvKey = key; TV.chipT.textContent = ft <= 0 ? 'In view: the surface' : ft >= 600 ? 'In view: the level of the coal' : `In view: ${ft} ft down`; } }
+    if (key !== PT.lvKey) { PT.lvKey = key; TV.chipT.textContent = ft < 3 ? 'In view: the surface' : ft >= 597 ? 'In view: the level of the coal' : `${Math.round(ft / 10) * 10} ft down`; } }
   TV.chip.hidden = false;
 }
 function ptFrame(dt) {
-  const s = stepsDef[curI] || {}, o = offs[curI], p = o ? clamp01((scrollY + innerHeight / 2 - o.top) / o.h) : 0;
+  // after Part two's last page, the title of Part three fades in over that page as it was (30 Dec 2026; before, the page's older drawing showed through for a moment)
+  const s = stepsDef[curI] && stepsDef[curI].title && !stepsDef[curI].tv && mode === 'long' && (stepsDef[curI - 1] || {}).tv ? stepsDef[curI - 1] : TVM.t !== null && !TVM.done && PT.eff && mode === 'long' ? PT.eff : stepsDef[curI] || {}, o = offs[curI], p = o ? clamp01((scrollY + innerHeight / 2 - o.top) / o.h) : 0;
   if (s.tvTitle) {      // Part two's title: the land of Part one fades out as on every title; the view from above the village comes in sooner, so the title stands over it
-    const want = p < 0.5 ? stepsDef[curI - 1].mode : 'long'; if (want !== mode && Math.abs(p - 0.5) > 0.012) { setMode(want); camP = null; }
+    const want = p < 0.5 ? stepsDef[curI - 1].mode : s.mode; if (want !== mode && Math.abs(p - 0.5) > 0.012) { setMode(want); camP = null; }
     dimEl.style.opacity = p < 0.5 ? clamp01(1 - (0.5 - p) / 0.3) : 1 - smoothS((p - 0.5) / 0.1);
   }
-  const on = mode === 'long' && !!M_ && !!s.tv && !(s.tvTitle && p < 0.5);
+  const on = mode === 'long' && !!M_ && !!s.tv;
   if (on !== PT.on) { PT.on = on; if (on) ptStart(); else ptStop(); }
   if (!on) return;
   // between the families of view: a short dip to dark, and the view changes in the dark
@@ -3960,15 +3972,18 @@ function ptFrame(dt) {
     const a = PT.fam !== PT.famTo ? PT.pulse / 0.3 : Math.max(0, 1 - (PT.pulse - 0.3) / 0.6);
     dimEl.style.background = '#24211d'; dimEl.style.opacity = a; if (a <= 0 && PT.pulse > 0.3) { PT.pulse = null; dimEl.style.background = ''; } }
   if (s.fam === PT.fam) PT.eff = s;
-  const e = PT.eff, snap = PT.snap || reduceMotion, w = snap ? 1e3 : 2.4, V = PT.v;
+  const e = PT.eff, snap = PT.snap || reduceMotion, w = snap ? 1e3 : e.w || 2.4, V = PT.v;
   // the clock
-  const want = e.ps(); PT.ps = Math.exp(lerp(Math.log(PT.ps), Math.log(want), snap ? 1 : 1 - Math.exp(-dt * 4))); passSeconds = PT.ps; storyRun = false; if (!playing) play(true);
+  const Sn = shearerAt(faceH('75', tPos)), un = Math.abs(Sn.d - (b0 + b1) / 2) / FACE_W, mid = !e.mid || (Sn.ph === undefined || Sn.ph === 3) && un < (PT.midOK ? 0.42 : 0.24); PT.midOK = mid;
+  SHF.wide = e.stepWide || 0;
+  const want = mid ? e.ps() : PT.FAST; PT.ps = Math.exp(lerp(Math.log(PT.ps), Math.log(want), snap ? 1 : 1 - Math.exp(-dt * 4))); passSeconds = PT.ps; storyRun = false; if (!playing) play(true);
   if (shearerAt(faceH('75', tPos)).k > K0 + 200) setTime(tForPass(K0 - 40, 0.3));      // a page left open: back to the start of the window, well before the panel's end
   PT.dir += ((shearerAt(faceH('75', tPos)).pn ? 1 : -1) - PT.dir) * (snap ? 1 : 1 - Math.exp(-dt * 1.6));
   // what shows: the plan comes back before the land does, and the land goes before the plan does
   const planFull = V.plan[0] > 0.98, g = ptSp(V.g, planFull ? e.ground || 0 : 0, w, dt), tl = planFull ? e.land || 0 : 0, land = ptSp(V.land, tl, snap ? w : tl < V.land[0] ? 6 : w, dt);
-  let plan = ptSp(V.plan, (e.plan || 0) < 1 && land > 0.02 ? 1 : e.plan || 0, w, dt); if (e.plan && plan > 0.98) plan = V.plan[0] = 1;
-  const glass = ptSp(V.glass, e.glass || 0, w, dt), regA = g > 0.004 || land > 0.004, cut = !!e.tvCut;
+  let plan = ptSp(V.plan, (e.plan || 0) < 1 ? (land > 0.02 ? 1 : 0) : PT.C && V.plan[0] < 0.02 && PT.C.ld[0] < Math.log(tvA1().dist * 0.62) ? 0 : 1, snap ? w : 3.4, dt); if (e.plan && plan > 0.98) plan = V.plan[0] = 1;
+  PT.walkOut = e.walk ? 1 : snap ? 0 : Math.max(0, (PT.walkOut || 0) - dt / 1.3);      // on the way up out of the miner's view: the tops turn see-through at once, the lamplight gives way slowly
+  const glass = ptSp(V.glass, !e.walk && PT.walkOut > 0 ? 1 : e.glass || 0, !e.walk && PT.walkOut > 0 ? 14 : w, dt), regA = g > 0.004 || land > 0.004, cut = !!e.tvCut;
   ptLand(g, land);
   TV.plan.visible = regA || plan > 0.004;
   if (TV.plan.visible) { tvPlan(); const m = TV.plan.material; if (m.transparent === regA) { m.transparent = !regA; m.needsUpdate = true; } m.opacity = regA ? 1 : plan; TV.plan.renderOrder = regA ? -100 : 60; }
@@ -3977,12 +3992,14 @@ function ptFrame(dt) {
   TV.on = !cut; TV.v = { glass, plan };
   TV.frames.visible = TV.tint.visible = glass > 0.004; if (SH2.built) for (const q of SH2.sets) q.canopy.visible = !(glass > 0.004);
   if (glass > 0.004) { TV.tint.material.opacity = lerp(1, 0.2, glass); TV.tint.material.color.lerpColors(tvSolid, tvTintC, glass); }
-  gbShow(!regA && plan < 0.996 && !cut); if (gateRoof) gateRoof.visible = !!e.roof;
-  ctShow(!regA && (e.fam === 'above' || e.fam === 'walk'), e.fam === 'walk'); ctFrame(e.fam === 'walk' ? 0 : 1 - glass);
+  gbShow(!regA && plan < 0.996 && !cut && !(e.walk && V.glass[0] < 0.02 && snap)); if (gateRoof) gateRoof.visible = !!e.roof;
+  ctShow(!regA && e.fam === 'above', !!e.walk || PT.walkOut > 0); ctFrame(e.walk || PT.walkOut > 0 ? 0 : 1 - glass);
   // the side views keep the page's own cut, rock and labels
   renderer.clippingPlanes = cut ? [secClip] : []; if (cut) secClip.constant = -dCut + 0.05; sectFix = cut ? { d: dCut, side: 1 } : null; layerOn.rock = !!e.rock;
   // the camera
-  const D = e.view(), C = PT.C || (PT.C = { T: [[0, 0], [0, 0], [0, 0]], az: [0, 0], el: [0, 0], ld: [0, 0] }), key = stepsDef.indexOf(e) + ':' + (e.ride || '');
+  // from the diagram down to the machine: the camera waits, wide, until the diagram has given way to the machine at its true size
+  const D = !snap && !e.plan && !cut && V.plan[0] > 0.12 && (V.plan[0] > 0.98 || PT.holdA1) ? tvA1() : e.view(); PT.holdA1 = !e.plan && V.plan[0] > 0.12;
+  const C = PT.C || (PT.C = { T: [[0, 0], [0, 0], [0, 0]], az: [0, 0], el: [0, 0], ld: [0, 0] }), key = stepsDef.indexOf(e) + ':' + (e.ride || '');
   if (snap) { C.T[0] = [D.T.x, 0]; C.T[1] = [D.T.y, 0]; C.T[2] = [D.T.z, 0]; C.az = [D.az, 0]; C.el = [D.el, 0]; C.ld = [Math.log(D.dist), 0]; V.fov = [D.fov || 30, 0]; }
   else if (e.ride && key === PT.key && PT.lastT) { const q = D.T.clone().sub(PT.lastT); if (q.length() < 30) { C.T[0][0] += q.x; C.T[1][0] += q.y; C.T[2][0] += q.z; } }      // riding along
   PT.key = key; PT.lastT = D.T.clone();
@@ -3992,12 +4009,21 @@ function ptFrame(dt) {
   const fov = ptSp(V.fov, D.fov || 30, w, dt); if (Math.abs(camera.fov - fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
   PT.snap = false;
   // labels, once the camera is nearly there; the chip
-  const there = Math.abs(ld - Math.log(D.dist)) < 0.05 && T.distanceTo(D.T) < 0.03 * D.dist + 1.5 && Math.abs(C.el[0] - D.el) < 0.04 && Math.abs(V.g[0] - (e.ground || 0)) < 0.06;
+  const there = Math.abs(ld - Math.log(D.dist)) < 0.05 && T.distanceTo(D.T) < 0.03 * D.dist + 1.5 && Math.abs(C.el[0] - D.el) < 0.04 && Math.abs(V.g[0] - (e.ground || 0)) < 0.06 && Math.abs(V.plan[0] - (e.plan || 0)) < 0.1;
   document.getElementById('labels').style.display = '';
-  if (cut) { tvLabels(null); if (!lblSet.size) for (const k of (e.lbl || [])) lblSet.add(k); } else { lblSet.clear(); tvLabels(there && PT.pulse === null ? e.lab : null); }
-  ptChip(e, (e.lapse === 'wait' || e.lapse === 'turn') && PT.ps < SHF.T / 30);
+  if (cut) { tvLabels(null); if (!lblSet.size) for (const k of (e.lbl || [])) if ((k !== 3 || e.ride) && !(k === 4 && tvPort())) lblSet.add(k); } else { lblSet.clear(); tvLabels(there && PT.pulse === null ? e.lab : null); }
+  ptChip(e, (e.lapse === 'wait' || e.lapse === 'turn' || e.mid) && PT.ps < SHF.T / 30);
 }
-function tvFrame(dt) { if (TV.frame) tvStillFrame(); else ptFrame(dt); }
+// between the surface and the mine the page changes its whole drawing: that is done in the dark, at the moment the view is all coal
+const TVM = { t: null, done: false };
+function tvModeStep(dt) {
+  const s = stepsDef[curI] || {}; if (TVM.t === null && s.tv && !s.title && s.mode !== mode) { TVM.t = 0; TVM.done = false; }
+  if (TVM.t === null) return; TVM.t += dt;
+  if (!TVM.done && TVM.t >= 0.4) { TVM.done = true; if (s.tv && !s.title && s.mode !== mode) { setMode(s.mode); PT.snap = SV.snap = true; TVM.t = 0.4; } }
+  const a = TVM.done ? 1 - smoothS((TVM.t - 0.55) / 0.8) : TVM.t / 0.4; dimEl.style.background = '#0f0e0d'; dimEl.style.opacity = a;
+  if (TVM.done && a <= 0) { TVM.t = null; dimEl.style.background = ''; }
+}
+function tvFrame(dt) { if (TV.frame) tvStillFrame(); else { tvModeStep(dt); ptFrame(dt); svFrame(dt); } }
 { const q = new URLSearchParams(location.search), f0 = q.get('frame');
   if (lookQ() === 'clean' && (TVF[f0] || TV.list)) {
     if (TVF[f0]) {
@@ -4035,7 +4061,455 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; } };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; }, get SV() { return SV; }, get RL() { return RL; }, zg, camera, renderer, scene };
+// =====================================================================================================================
+// ---------- PART TWO'S WAY IN, FROM THE SURFACE (30 Dec 2026; Julian, 12:16 am: "start by looking at Oak Forest from an oblique angle
+// above it ... Then a scroll can transition us to standing at street level ... looking up Oak Forest Road ... Then the next scroll we
+// start sinking beneath the earth, dropping all 600 feet to the level where the coal is being mined"). Only with ?look=clean.
+//   Title and pages 1 and 2 are drawn in the page's 'house' mode: the land at its true height, not stretched.
+//   What is measured: the ground (lidar), the houses' places and outlines, the roads, the poles, wires and street light, the trees
+//   further off. What is drawn from imagination: the fronts of the houses, the porches, the people, the truck, the leafy trees close by.
+//   The rock: USGS map I-699 (Roen, 1972), generalized column for the Oak Forest quadrangle (tools/seam/strata_sources.md).
+// coal as it looks close up: upright splinters and blocks between the joints (cleat), in bright and dull bands, some faces catching the light
+const COALG = `
+      float r2(vec2 p) { return fract(sin(dot(p, vec2(41.31, 289.17))) * 24634.6345); }
+      float n2(vec2 p) { vec2 i = floor(p), u = p - i; u = u * u * (3.0 - 2.0 * u); return mix(mix(r2(i), r2(i + vec2(1.0, 0.0)), u.x), mix(r2(i + vec2(0.0, 1.0)), r2(i + 1.0), u.x), u.y); }
+      vec3 coalP(vec2 q, float px) {            // x: brightness, y: gloss, z: a joint
+        float w1 = n2(q * 0.35) - 0.5, w2 = n2(q * 0.5 + 7.3) - 0.5, far = smoothstep(0.05, 0.3, px), fr = smoothstep(0.2, 1.2, px);
+        float x1 = q.x * 0.55 + 0.35 * w1 + 0.07 * q.y, c1 = floor(x1), y1 = q.y * 0.7 + r2(vec2(c1, 2.0)) * 3.0 + 0.3 * w2, a = r2(vec2(c1, floor(y1)));
+        float x2 = q.x * 2.6 + a * 7.0 + 0.7 * w2 + 0.35 * q.y * (a - 0.5), c2 = floor(x2), y2 = q.y * (1.1 + 1.6 * r2(vec2(c2, 8.0))) + r2(vec2(c2, 5.0)) * 3.0 + 0.4 * (r2(vec2(c2, 6.0)) - 0.5) * q.x, b = r2(vec2(c2, floor(y2)));
+        float x3 = q.x * 9.0 + b * 9.0, c = r2(vec2(floor(x3), floor(q.y * 3.7 + b * 5.0 + r2(vec2(floor(x3), 1.0)) * 2.0)));
+        float band = n2(vec2(q.x * 0.04, q.y * 2.6)) * 0.6 + n2(vec2(q.x * 0.09 + 4.0, q.y * 7.0)) * 0.4;
+        float j = max(smoothstep(0.455, 0.5, abs(fract(x1) - 0.5)), 0.6 * smoothstep(0.46, 0.5, abs(fract(y1) - 0.5))) * (1.0 - far);
+        float k = 0.62 + (a - 0.5) * 0.42 * (1.0 - 0.6 * fr) + (b - 0.5) * 0.4 * (1.0 - far) + (c - 0.5) * 0.28 * (1.0 - smoothstep(0.02, 0.1, px)) + (band - 0.5) * 0.9 + (n2(q * 11.0) - 0.5) * 0.2 * (1.0 - far);
+        float gl = pow(b, 9.0) * (1.0 - far) * (0.5 + 0.5 * c) + pow(a, 9.0) * 0.4 * (1.0 - fr);
+        return vec3(max(0.1, k) * (1.0 - 0.6 * j), gl * smoothstep(0.35, 0.7, band), j); }`;
+const SV = { on: false, snap: true, ft: 0, built: false, eff: null, u: [0, 0], dp: [0, 0], dd: 0, clip: new THREE.Plane(V3(0, 0, 1), 0), t: 0, trees: null,
+  // where one stands: on the right-hand edge of Oak Forest Road, looking north-east up the road
+  eye: [2233.5, 333.5], look: [2362, 502] };
+SV.f = (() => { const x = SV.look[0] - SV.eye[0], y = SV.look[1] - SV.eye[1], l = Math.hypot(x, y); return [x / l, y / l]; })();
+SV.r = [SV.f[1], -SV.f[0]];                                                         // to the right of the way one looks, in (h, d)
+SV.fwd = V3(SV.f[0], 0, -SV.f[1]);
+const svAt = (fw, rt) => [SV.eye[0] + SV.f[0] * fw + SV.r[0] * rt, SV.eye[1] + SV.f[1] * fw + SV.r[1] * rt];
+const svG = (h, d) => Y(zg(h, d)) - subAt(h, d) * SUB.x;                              // the ground as it stands on the day shown
+SV.near = () => tvPort() ? 11 : 13;                                                  // the rock is cut this far in front of the eye
+// ----- a small builder: coloured flat faces gathered into one mesh
+class SB {
+  constructor() { this.P = []; this.C = []; this.T = (x, y, z) => [x, y, z]; }
+  tri(a, b, c, ca, cb = ca, cc = ca) { this.P.push(...this.T(...a), ...this.T(...b), ...this.T(...c)); this.C.push(...ca, ...cb, ...cc); }
+  quad(a, b, c, d, lo, hi = lo) { this.tri(a, b, c, lo, lo, hi); this.tri(a, c, d, lo, hi, hi); }        // a, b below; c, d above
+  box(w, h, d, col, x, y, z, k = 1) { const X = w / 2, Yh = h / 2, Z = d / 2, v = (a, b, c) => [x + a * X, y + b * Yh, z + c * Z], q = col.map(c => c * k);
+    this.quad(v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1), q); this.quad(v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1), q); this.quad(v(1, -1, 1), v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), q);
+    this.quad(v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), q); this.quad(v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1), v(-1, 1, -1), q); this.quad(v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1), v(-1, -1, 1), q); }
+  geom(geo, col, m) { const g = geo.index ? geo.toNonIndexed() : geo; if (m) g.applyMatrix4(m); const a = g.attributes.position.array; for (let i = 0; i < a.length; i += 3) { this.P.push(...this.T(a[i], a[i + 1], a[i + 2])); this.C.push(...col); } }
+  mesh(mat) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m; }
+}
+const svC = h => rgb(h), svK = (c, k) => c.map(v => Math.min(1, v * k));
+// ----- a house on its measured outline: siding, windows, a door and a porch towards the road, a shingled roof, a chimney
+function svHouse(b, i, o) {
+  const B = new SB(); let Q = b.poly.map(p => p.slice()); const len = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]);
+  if (len(Q[2], Q[1]) > len(Q[1], Q[0])) Q = [Q[1], Q[2], Q[3], Q[0]];                 // the long way first, as the plain houses are drawn: the ridge runs along it
+  const c = [0, 1].map(k => (Q[0][k] + Q[1][k] + Q[2][k] + Q[3][k]) / 4), L = len(Q[0], Q[1]), S = len(Q[1], Q[2]), eL = [(Q[1][0] - Q[0][0]) / L, (Q[1][1] - Q[0][1]) / L], eS = [(Q[2][0] - Q[1][0]) / S, (Q[2][1] - Q[1][1]) / S];
+  // the side towards the road
+  let best = null; for (const r of M.roads) for (const p of densify(r.pts, 3)) { const q = len(p, c); if (!best || q < best[0]) best = [q, p]; }
+  const to = [best[1][0] - c[0], best[1][1] - c[1]], cand = [[eS, 1, L, S], [eS, -1, L, S], [eL, 1, S, L], [eL, -1, S, L]].map(([e, s, w, dp]) => ({ n: [e[0] * s, e[1] * s], w, dp, v: (e[0] * to[0] + e[1] * to[1]) * s / Math.hypot(...to) })).sort((a, q) => q.v - a.v)[0];
+  const n = cand.n, u = [-n[1], n[0]], W_f = cand.w + 0.5, D_f = cand.dp + 0.5, gable = Math.abs(n[0] * eL[0] + n[1] * eL[1]) > 0.5;      // gable: its end faces the road
+  const gs = []; for (const p of Q) gs.push(zg(p[0], p[1])); const fl = 2.1, base = Y(Math.max(...gs)) - 0.2, y0 = Y(b.z), E_ = b.eave - (base - y0), Rg = Math.max(b.ridge, b.eave + 1.6) - (base - y0);
+  B.T = (x, y, z) => [c[0] + u[0] * x + n[0] * z, base + y, -(c[1] + u[1] * x + n[1] * z)];
+  const X = W_f / 2, Z = D_f / 2, sid = svC(o.sid), trim = svC(o.trim || 0xF4F1E8), roof = svC(o.roof), fnd = svC(0x9A958A), glass = svC(0x55626A), dark = svC(0x3A3F42), wood = svC(o.deck || 0x9C9484);
+  const sides = [[[-X, Z], [X, Z], 1], [[X, Z], [X, -Z], 0.93], [[X, -Z], [-X, -Z], 0.88], [[-X, -Z], [-X, Z], 0.93]];
+  const strip = o.brick ? 0.45 : 0.62;
+  for (const [a, q, k] of sides) { B.quad([a[0], -5, a[1]], [q[0], -5, q[1]], [q[0], fl - 0.3, q[1]], [a[0], fl - 0.3, a[1]], svK(fnd, 0.9 * k));
+    for (let y = fl - 0.3; y < E_ - 0.01; y += strip) { const t = Math.min(E_, y + strip), sh = (y > E_ - 2 ? 0.86 : 1) * k; B.quad([a[0], y, a[1]], [q[0], y, q[1]], [q[0], t, q[1]], [a[0], t, a[1]], svK(sid, 0.84 * sh), svK(sid, 1.0 * sh)); } }      // each board a little darker at its lower edge
+  // gables, roof (two slopes with an overhang, in courses of shingles), fascia
+  const along = gable ? 'z' : 'x', HL = gable ? Z : X, HS = gable ? X : Z, pt = (l, y, s) => gable ? [s, y, l] : [l, y, s], ov = 1.3, sl = (Rg - E_) / HS, OE = E_ - ov * sl;
+  for (const e of [-1, 1]) for (let y = E_; y < Rg - 0.02; y += strip) { const t = Math.min(Rg, y + strip), s0 = (Rg - y) / sl, s1 = (Rg - t) / sl; B.quad(pt(e * HL, y, -s0), pt(e * HL, y, s0), pt(e * HL, t, s1), pt(e * HL, t, -s1), svK(sid, 0.82), svK(sid, 0.97)); }
+  for (const e of [-1, 1]) { const NC = 16; for (let q = 0; q < NC; q++) { const s0 = (HS + ov) * (1 - q / NC), s1 = (HS + ov) * (1 - (q + 1) / NC), a = OE + (Rg - OE) * q / NC + 0.15, d = OE + (Rg - OE) * (q + 1) / NC + 0.15, v = 0.93 + 0.1 * hsh(q * 3 + i, 7);
+      B.quad(pt(-HL - ov, a, e * s0), pt(HL + ov, a, e * s0), pt(HL + ov, d, e * s1), pt(-HL - ov, d, e * s1), svK(roof, 0.8 * v), svK(roof, 1.02 * v)); }
+    B.quad(pt(-HL - ov, OE - 0.45, e * (HS + ov)), pt(HL + ov, OE - 0.45, e * (HS + ov)), pt(HL + ov, OE + 0.15, e * (HS + ov)), pt(-HL - ov, OE + 0.15, e * (HS + ov)), trim);
+    for (const f of [-1, 1]) B.quad(pt(f * (HL + ov), OE - 0.45, e * (HS + ov)), pt(f * (HL + ov), Rg - 0.35, 0), pt(f * (HL + ov), Rg + 0.2, 0), pt(f * (HL + ov), OE + 0.15, e * (HS + ov)), trim);
+    B.quad(pt(-HL - ov, OE - 0.45, e * (HS + ov)), pt(HL + ov, OE - 0.45, e * (HS + ov)), pt(HL + ov, OE - 0.45, e * HS), pt(-HL - ov, OE - 0.45, e * HS), svK(trim, 0.7)); }
+  for (const [x, z] of [[-X, Z], [X, Z], [-X, -Z], [X, -Z]]) B.box(0.55, E_ - fl + 0.2, 0.55, trim, x, (E_ + fl) / 2 - 0.1, z);
+  // windows: side 0 front, 1 right, 3 left (x from the middle of that side)
+  const win = (side, x, y, w, h, opt = {}) => { const T0 = B.T, [a, q] = sides[side], l = Math.hypot(q[0] - a[0], q[1] - a[1]), ex = [(q[0] - a[0]) / l, (q[1] - a[1]) / l], m = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], nn = side === 0 ? [0, 1] : side === 1 ? [1, 0] : side === 2 ? [0, -1] : [-1, 0];
+    B.T = (lx, ly, lz) => T0(m[0] + ex[0] * lx + nn[0] * lz, ly, m[1] + ex[1] * lx + nn[1] * lz);
+    B.box(w + 0.7, h + 0.7, 0.16, trim, x, y + h / 2, 0.06); B.box(w + 1.0, 0.18, 0.42, trim, x, y - 0.35, 0.16, 0.95);
+    B.quad([x - w / 2, y, 0.17], [x + w / 2, y, 0.17], [x + w / 2, y + h, 0.17], [x - w / 2, y + h, 0.17], svK(glass, 0.85), svK(glass, 1.35));
+    if (!opt.bare) { const cur = svC(o.cur || 0xE4DFD0); B.quad([x - w / 2, y + h * 0.5, 0.175], [x + w / 2, y + h * 0.5, 0.175], [x + w / 2, y + h, 0.175], [x - w / 2, y + h, 0.175], svK(cur, 0.62), svK(cur, 0.74)); }
+    B.box(w, 0.14, 0.1, trim, x, y + h / 2, 0.2); B.box(0.1, h, 0.08, trim, x, y + h / 2, 0.19, 0.95);
+    if (opt.shut) for (const s of [-1, 1]) B.box(w * 0.42, h + 0.5, 0.12, svC(opt.shut), x + s * (w / 2 + 0.35 + w * 0.23), y + h / 2, 0.08);
+    B.T = T0; };
+  if (o.plain) { if (!o.nodoor) { B.box(Math.min(7, W_f * 0.5), 6.4, 0.18, svK(trim, 0.9), 0, fl + 2.6, Z + 0.08); B.box(0.1, 6.4, 0.22, svK(trim, 0.6), 0, fl + 2.6, Z + 0.1); } else for (const x of [-0.3, 0.05, 0.32]) win(0, x * W_f, fl + 2.6, 2.6, 3.4); return { B, T: B.T, fl, Z, X, pd: 0, n, u, c, px: 0, pw: 0, base, plain: true }; }
+  const two = E_ > 15, dx = o.door || 0, nW = W_f > 34 ? 4 : W_f > 26 ? 3 : 2;
+  for (let k = 0; k < nW; k++) { const x = -X + W_f * (k + 0.5) / nW; if (Math.abs(x - dx) > 4) win(0, x, fl + 2.7, 2.9, 5, { shut: o.shut }); if (two) win(0, x, fl + 9.9, 2.8, 4.1, { shut: o.shut }); }
+  const nS = D_f > 34 ? 3 : 2; for (const sd of [1, 3]) for (let k = 0; k < nS; k++) { const x = -Z + D_f * (k + 0.5) / nS; win(sd, x, fl + 2.7, 2.7, 4.8); if (two) win(sd, x, fl + 9.9, 2.7, 4.1); }
+  if (gable) win(0, 0, E_ + 2.2, 2.2, 2.8, { bare: 1 });
+  B.box(4.1, 7.6, 0.2, trim, dx, fl + 3.7, Z + 0.06); B.box(3.1, 6.9, 0.16, svC(o.doorC || 0x6E3B2C), dx, fl + 3.45, Z + 0.17); B.box(2.1, 2.3, 0.06, glass, dx, fl + 5.1, Z + 0.27, 1.1); B.box(0.16, 0.16, 0.2, svC(0xC9B26A), dx + 1.2, fl + 3.3, Z + 0.3);
+  // the porch
+  const pw = o.porchW || W_f * 0.86, px = o.porchX || 0, pd = o.porchD || 7.5, z1 = Z + pd, ph = fl + 8.7, xs = o.steps === undefined ? dx : o.steps;
+  B.box(pw, 0.35, pd, wood, px, fl - 0.18, Z + pd / 2); B.quad([px - pw / 2, -4, z1 - 0.3], [px + pw / 2, -4, z1 - 0.3], [px + pw / 2, fl - 0.35, z1 - 0.3], [px - pw / 2, fl - 0.35, z1 - 0.3], svK(dark, 0.9), svK(dark, 0.6));
+  for (let x = -pw / 2; x <= pw / 2; x += 0.55) B.box(0.22, 2.0, 0.08, trim, px + x, fl - 1.35, z1 - 0.2, 0.9);                    // the lattice under the deck
+  for (let k = 0; k < Math.round(pw); k++) B.box(0.05, 0.02, pd, svK(wood, 0.7), px - pw / 2 + k + 0.5, fl + 0.005, Z + pd / 2);
+  const nP = Math.max(3, Math.round(pw / 8.5)), xp = Array.from({ length: nP + 1 }, (_, k) => px - pw / 2 + 0.4 + (pw - 0.8) * k / nP);
+  for (const x of xp) { B.box(0.5, ph - fl, 0.5, trim, x, (ph + fl) / 2, z1 - 0.45); B.box(0.8, 0.25, 0.8, trim, x, ph - 0.12, z1 - 0.45); B.box(0.8, 0.3, 0.8, trim, x, fl + 0.15, z1 - 0.45); }
+  B.box(pw + 0.2, 0.7, 0.35, trim, px, ph + 0.3, z1 - 0.45); B.quad([px - pw / 2, ph, Z], [px + pw / 2, ph, Z], [px + pw / 2, ph, z1], [px - pw / 2, ph, z1], svK(svC(0xB9C6C4), 0.72));      // beam, ceiling
+  for (let q = 0; q < 6; q++) { const y = t => ph + 0.65 + 2.1 * t, z = t => z1 + 0.6 - (pd + 0.6) * t, a = q / 6, e = (q + 1) / 6; B.quad([px - pw / 2 - 0.7, y(a), z(a)], [px + pw / 2 + 0.7, y(a), z(a)], [px + pw / 2 + 0.7, y(e), z(e)], [px - pw / 2 - 0.7, y(e), z(e)], svK(roof, 0.82), svK(roof, 1.04)); }
+  for (const s of [-1, 1]) B.tri([px + s * (pw / 2 + 0.05), ph + 0.6, z1], [px + s * (pw / 2 + 0.05), ph + 0.6, Z], [px + s * (pw / 2 + 0.05), ph + 2.7, Z], svK(sid, 0.92));
+  const rail = (xa, xb) => { const w = xb - xa; if (w < 0.8) return; B.box(w, 0.16, 0.26, trim, (xa + xb) / 2, fl + 2.9, z1 - 0.45); B.box(w, 0.12, 0.16, trim, (xa + xb) / 2, fl + 0.45, z1 - 0.45); for (let x = xa + 0.4; x < xb - 0.1; x += 0.48) B.box(0.12, 2.4, 0.12, trim, x, fl + 1.65, z1 - 0.45, 0.96); };
+  for (let k = 0; k < nP; k++) { const a = xp[k] + 0.25, e = xp[k + 1] - 0.25; if (e < xs - 2 || a > xs + 2) rail(a, e); else { rail(a, xs - 2); rail(xs + 2, e); } }
+  for (const s of [-1, 1]) { const x = px + s * (pw / 2 - 0.4); B.box(0.26, 0.16, pd - 1, trim, x, fl + 2.9, Z + pd / 2); for (let z = Z + 0.6; z < z1 - 0.6; z += 0.5) B.box(0.12, 2.4, 0.12, trim, x, fl + 1.65, z, 0.96); }
+  for (let k = 0; k < 3; k++) B.box(3.8, 0.62, 1.05, svC(0xA9A498), xs, fl - 0.68 - k * 0.62, z1 + 0.45 + k, 1 - 0.05 * k);
+  B.box(2.4, 6.5, 2.4, svC(0x8E5A48), gable ? HS * 0.45 : HL * 0.62, Rg - 0.4, gable ? -HL * 0.4 : -1.5); B.box(2.8, 0.5, 2.8, svC(0xA9A498), gable ? HS * 0.45 : HL * 0.62, Rg + 2.9, gable ? -HL * 0.4 : -1.5);
+  return { B, T: B.T, fl, Z, X, pd, n, u, c, px, pw, base };
+}
+// ----- people on the porch, in rocking chairs; rounded, plain figures
+function svPerson(col, trousers, hair, skin) {
+  const G = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), limb = (B, a, b, r0, r1, c) => { const A = V3(...a), Q = V3(...b), d = Q.clone().sub(A), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize());
+    B.geom(new THREE.CylinderGeometry(r1, r0, l, 10, 1), c, new THREE.Matrix4().compose(A.clone().add(Q).multiplyScalar(0.5), q, V3(1, 1, 1))); for (const [p, r] of [[A, r0], [Q, r1]]) B.geom(new THREE.SphereGeometry(r, 10, 7), c, TM(p.x, p.y, p.z)); };
+  const sm = B => { const m = B.mesh(mat); return m; }, C = svC(col), Tr = svC(trousers), Sk = svC(skin), Hr = svC(hair), Wd = svC(0x6B4A32), S = new SB();
+  // chair: seat, back slats, arms, legs, rockers
+  S.box(1.9, 0.14, 1.8, Wd, 0, 1.45, 0); for (let k = 0; k < 6; k++) limb(S, [-0.75 + k * 0.3, 1.5, -0.85], [-0.75 + k * 0.3, 4.0, -1.35], 0.05, 0.05, Wd); limb(S, [-0.95, 3.95, -1.35], [0.95, 3.95, -1.35], 0.1, 0.1, Wd);
+  for (const s of [-1, 1]) { limb(S, [s * 0.95, 2.35, -1.0], [s * 0.95, 2.35, 0.95], 0.09, 0.09, Wd); limb(S, [s * 0.9, 0.2, 0.8], [s * 0.9, 2.3, 0.85], 0.07, 0.07, Wd); limb(S, [s * 0.9, 0.2, -0.75], [s * 0.9, 2.3, -0.95], 0.07, 0.07, Wd);
+    for (let k = 0; k < 8; k++) { const y = t => 0.12 + 0.05 * ((t - 3.7) / 3.7) ** 2 * 6, z = t => -1.7 + 3.4 * t / 8; limb(S, [s * 0.9, y(k), z(k)], [s * 0.9, y(k + 1), z(k + 1)], 0.07, 0.07, Wd); } }
+  // sitting: hips, trunk, neck, head, legs
+  limb(S, [0, 1.95, -0.45], [0, 3.35, -0.8], 0.52, 0.56, C); limb(S, [-0.42, 3.5, -0.8], [0.42, 3.5, -0.8], 0.27, 0.27, C); limb(S, [0, 3.7, -0.8], [0, 4.05, -0.76], 0.19, 0.17, Sk);
+  for (const s of [-1, 1]) { limb(S, [s * 0.3, 1.85, -0.35], [s * 0.36, 1.95, 1.05], 0.3, 0.23, Tr); limb(S, [s * 0.36, 1.95, 1.05], [s * 0.34, 0.4, 1.25], 0.22, 0.14, Tr); S.box(0.34, 0.26, 0.85, svC(0x3B322B), s * 0.34, 0.2, 1.45); }
+  limb(S, [-0.66, 3.4, -0.75], [-0.86, 2.5, -0.35], 0.18, 0.15, C); limb(S, [-0.86, 2.5, -0.35], [-0.7, 2.48, 0.5], 0.14, 0.11, Sk);
+  G.add(sm(S)); const head = new THREE.Group(); head.position.set(0, 4.1, -0.74); const H = new SB(); H.geom(new THREE.SphereGeometry(0.36, 16, 12), Sk, TM(0, 0.34, 0.05, 0, 0, 0, 0.92, 1.15, 1)); H.geom(new THREE.SphereGeometry(0.4, 16, 10, 0, 2 * Math.PI, 0, Math.PI * 0.52), Hr, TM(0, 0.42, -0.03, -0.25, 0, 0)); H.box(0.09, 0.14, 0.12, Sk, 0, 0.3, 0.42); head.add(sm(H)); G.add(head);
+  const arm = new THREE.Group(); arm.position.set(0.66, 3.4, -0.75); const A = new SB(); limb(A, [0, 0, 0], [0.2, -0.9, 0.4], 0.18, 0.15, C); arm.add(sm(A)); const fore = new THREE.Group(); fore.position.set(0.2, -0.9, 0.4); const F = new SB(); limb(F, [0, 0, 0], [-0.12, 0, 0.85], 0.14, 0.11, Sk); F.geom(new THREE.SphereGeometry(0.15, 10, 8), Sk, TM(-0.12, 0, 0.95)); fore.add(sm(F)); arm.add(fore); G.add(arm);
+  return { G, head, arm, fore };
+}
+// ----- a pickup truck, drawn from its side outline
+function svTruck() {
+  const G = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), B = new SB(), red = svC(0x8F3A2E), dk = svC(0x26272A), gl = svC(0x6F8088), ch = svC(0xC9CCCD);
+  const ext = (pts, w, c, bev = 0.12, z = 0) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); B.geom(new THREE.ExtrudeGeometry(s, { depth: w - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2 }), c, TM(0, 0, z - w / 2 + bev)); };
+  // x forward, y up, z across; length 18.4 ft, width 6.5 ft
+  ext([[-9.1, 1.7], [-7.5, 1.6], [-7.3, 2.6], [-6.4, 3.1], [-5.3, 3.1], [-4.4, 2.6], [-4.2, 1.5], [4.2, 1.5], [4.4, 2.6], [5.3, 3.1], [6.3, 3.1], [7.2, 2.6], [7.4, 1.6], [9.0, 1.7], [9.1, 2.9], [8.8, 3.75], [3.6, 4.15], [-1.9, 4.15], [-9.1, 4.1]], 6.4, red);
+  ext([[-1.8, 4.1], [3.4, 4.1], [1.6, 6.05], [-1.3, 6.15]], 5.7, red, 0.18);
+  ext([[-1.35, 4.3], [0.55, 4.3], [0.55, 5.75], [-1.05, 5.8]], 5.76, gl, 0.03); ext([[0.8, 4.3], [2.75, 4.3], [1.5, 5.75], [0.8, 5.75]], 5.76, gl, 0.03);
+  B.quad([3.42, 4.25, -2.45], [3.42, 4.25, 2.45], [1.82, 5.95, 2.3], [1.82, 5.95, -2.3], svK(gl, 0.9), svK(gl, 1.25)); B.quad([-1.93, 4.35, -2.4], [-1.93, 4.35, 2.4], [-1.45, 5.9, 2.3], [-1.45, 5.9, -2.3], svK(gl, 0.8), gl);
+  B.box(6.6, 0.12, 5.4, dk, -5.5, 4.14, 0); B.box(0.5, 0.75, 6.5, ch, 9.25, 2.0, 0); B.box(0.45, 0.65, 6.4, ch, -9.3, 2.0, 0); B.box(0.12, 0.85, 3.6, dk, 9.2, 3.05, 0);
+  for (const s of [-1, 1]) { B.box(0.16, 0.6, 1.0, svC(0xF6EFD6), 9.18, 3.1, s * 2.45); B.box(0.12, 0.9, 0.4, svC(0xA22A20), -9.22, 3.2, s * 2.95); B.box(0.35, 0.5, 0.5, dk, 2.6, 4.55, s * 3.25); B.box(0.5, 0.1, 0.06, ch, -0.9, 3.75, s * 3.24); B.box(0.5, 0.1, 0.06, ch, 0.9, 3.75, s * 3.24); B.box(0.04, 2.2, 0.04, svK(red, 0.6), 0.65, 3.0, s * 3.215); }
+  B.geom(new THREE.SphereGeometry(0.42, 12, 9), svC(0xB08A70), TM(0.2, 5.15, -1.2)); B.box(1.0, 0.9, 1.4, svC(0x4A5A6A), 0.0, 4.4, -1.2);                       // the driver
+  G.add(B.mesh(mat)); const wheels = [];
+  for (const [x, z] of [[5.8, 2.75], [5.8, -2.75], [-5.85, 2.75], [-5.85, -2.75]]) { const w = new THREE.Group(), K = new SB(); K.geom(new THREE.CylinderGeometry(1.24, 1.24, 0.82, 24).rotateX(Math.PI / 2), dk); K.geom(new THREE.CylinderGeometry(0.72, 0.72, 0.86, 16).rotateX(Math.PI / 2), svC(0xA9ACAD)); for (let k = 0; k < 5; k++) { const a = k * 1.2566; K.box(0.3, 0.3, 0.9, svC(0x6A6D6E), 0.45 * Math.cos(a), 0.45 * Math.sin(a), 0); }
+    w.add(K.mesh(mat)); w.position.set(x, 1.24, z); G.add(w); wheels.push(w); }
+  return { G, wheels };
+}
+// ----- the rock under the road: heights in feet above the floor of the Pittsburgh coal, from the generalized column of USGS map I-699
+// (Roen, 1972; read off the printed sheet at 40 ft to the inch, so good to about 1 ft, and general for the quadrangle: not a borehole here).
+// The lowest 41 ft are those of the page's own section. s shale, a sandstone, l limestone, c coal, y claystone, m mixed
+const SVR = [[-14, 0, 'y'], [0, 8, 'c'], [8, 15.5, 's'], [15.5, 30, 'l'], [30, 32, 'y'], [32, 41, 'l'], [41, 41.9, 'c'], [41.9, 44, 'y'], [44, 64.6, 'l'], [64.6, 87.6, 'm'], [87.6, 88.6, 'c'], [88.6, 112, 'a'], [112, 117, 'c'], [117, 139.6, 'a'], [139.6, 158, 'l'], [158, 162, 's'], [162, 181, 'l'], [181, 185, 's'], [185, 196.6, 'l'],
+  [196.6, 204.6, 's'], [204.6, 215, 'l'], [215, 222, 's'], [222, 235.6, 'l'], [235.6, 239, 's'], [239, 250, 'l'], [250, 261.6, 's'], [261.6, 271.6, 'l'], [271.6, 281.6, 'm'], [281.6, 284.6, 'c'], [284.6, 302, 'a'], [302, 319.6, 's'], [319.6, 336, 'l'], [336, 338.6, 'c'], [338.6, 352, 's'], [352, 365.6, 'a'], [365.6, 371, 'c'], [371, 428.6, 'a'],
+  [428.6, 443.2, 's'], [443.2, 447.6, 'c'], [447.6, 449.6, 'y'], [449.6, 458.6, 'l'], [458.6, 484, 's'], [484, 507, 'a'], [507, 509.6, 'c'], [509.6, 530, 's'], [530, 533.6, 'c'], [533.6, 547.6, 'a'], [547.6, 551.2, 'c'], [551.2, 555, 'y'], [555, 568.6, 'l'], [568.6, 580, 's'], [580, 700, 'm']];
+const SVT = { s: [0x77746C, 1.5, 0], a: [0xB3A489, 0.25, 1], l: [0xA9A698, 0, 2], c: [0x191816, 1.8, 3], y: [0x8B8172, 2.0, 4], m: [0x938C7D, 0.8, 5], e: [0x7A6248, 0.5, 6] };
+function svRock() {
+  const [ph, pd] = svAt(SV.near(), 0), y0 = yS(ph, pd), P = [], C = [], T = [], H = [], X = isPhone ? 130 : 230, dx = isPhone ? 5 : 3, nx = Math.round(2 * X / dx), top = x => { const [h, d] = svAt(SV.near(), x); return Y(zg(h, d)) - y0 + 0.25; };
+  SV.y0 = y0; const tp = Array.from({ length: nx + 1 }, (_, i) => top(-X + i * dx)), c = new THREE.Color();
+  // how far the rock stands back from the cut: hard beds stand out, coal and claystone are set back; blocks and joints within each bed
+  const back = (x, y, k) => { const [, b, ty] = SVT[k]; const w = ty === 2 ? 7 : ty === 1 ? 11 : 4, hh = ty === 2 ? 3.2 : ty === 1 ? 5 : 1.6; return 0.2 + b + 1.5 * gbN(x / 13, y / 6 + ty * 9, 7) + 0.6 * gbN(x / 5, y / 3, 8); };
+  const v = (x, y, k, z) => { const [h, d] = svAt(SV.near() + (z === undefined ? back(x, y, k) : z), x); P.push(h, y0 + y, -d); const [col, , ty] = SVT[k]; c.setHex(col); C.push(c.r, c.g, c.b); T.push(ty); H.push(x, y); };
+  const quad = (x0, x1, ya0, ya1, yb0, yb1, k, z0, z1) => { v(x0, ya0, k, z0); v(x1, ya1, k, z0); v(x1, yb1, k, z1); v(x0, ya0, k, z0); v(x1, yb1, k, z1); v(x0, yb0, k, z1); };
+  for (const [ya, yb, k] of SVR) { const n = Math.max(1, Math.round((yb - ya) / (isPhone ? 2.6 : 1.5)));
+    for (let i = 0; i < nx; i++) { const x0 = -X + i * dx, x1 = x0 + dx, t0 = tp[i] - 5.9, t1 = tp[i + 1] - 5.9; if (ya > Math.max(t0, t1)) continue;
+      for (let j = 0; j < n; j++) { const a = ya + (yb - ya) * j / n, b = ya + (yb - ya) * (j + 1) / n; if (a > Math.max(t0, t1)) break; quad(x0, x1, Math.min(a, t0), Math.min(a, t1), Math.min(b, t0), Math.min(b, t1), k); }
+      if (yb < Math.min(t0, t1)) { quad(x0, x1, yb, yb, yb, yb, k, 0.1, 4.2); } } }                                                // the ledge between two beds
+  for (let i = 0; i < nx; i++) { const x0 = -X + i * dx, x1 = x0 + dx; for (let j = 0; j < 5; j++) quad(x0, x1, tp[i] - 7 + 1.4 * j, tp[i + 1] - 7 + 1.4 * j, tp[i] - 7 + 1.4 * (j + 1), tp[i + 1] - 7 + 1.4 * (j + 1), 'e'); }      // soil and river deposits under the grass
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(H, 2)); g.computeVertexNormals();
+  { const N = g.attributes.normal.array, sm = new Map(), key = i => T[i] + ':' + Math.round(H[i * 2] * 4) + ':' + Math.round(H[i * 2 + 1] * 20) + (Math.abs(N[i * 3 + 1]) > 0.8 ? 'l' : ''); for (let i = 0; i < T.length; i++) { const k = key(i), v = sm.get(k); if (v) { v[0] += N[i * 3]; v[1] += N[i * 3 + 1]; v[2] += N[i * 3 + 2]; } else sm.set(k, [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]); }
+    for (let i = 0; i < T.length; i++) { const v = sm.get(key(i)), l = Math.hypot(...v) || 1; N[i * 3] = v[0] / l; N[i * 3 + 1] = v[1] / l; N[i * 3 + 2] = v[2] / l; } }
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); SV.U = { uLp: { value: V3(0, 0, 0) }, uDk: { value: 0 } };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, SV.U);
+    sh.vertexShader = 'attribute float aT; attribute vec2 aU; varying float vT; varying vec2 vU; varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vT = aT; vU = aU; vWp = (modelMatrix * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = `varying float vT; varying vec2 vU; varying vec3 vWp; uniform vec3 uLp; uniform float uDk;
+${COALG}\n` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = vU; float px = max(fwidth(q.y), fwidth(q.x)), far = smoothstep(0.12, 0.5, px), k = 1.0, w = n2(q * 0.16) - 0.5;
+        if (vT < 0.5) { k += (n2(vec2(q.x * 0.12, q.y * 4.5)) - 0.5) * 0.5 * (1.0 - far) + (n2(vec2(q.x * 0.05, q.y * 1.1)) - 0.5) * 0.35; }                              // shale: thin leaves
+        else if (vT < 1.5) { float cb = q.y * 1.6 + 0.45 * q.x * (r2(vec2(floor(q.y / 5.0), 3.0)) > 0.5 ? 1.0 : -1.0); k += (n2(vec2(cb * 1.6, q.y * 0.3)) - 0.5) * 0.26 + (r2(floor(q * 9.0)) - 0.5) * 0.16 * (1.0 - far); }      // sandstone: slanting layers, grains
+        else if (vT < 2.5) { float row = floor(q.y / 3.2 + 0.4 * w), jx = abs(fract((q.x + 5.0 * r2(vec2(row, 1.0))) / 7.0 + 0.3 * w) - 0.5), jy = abs(fract(q.y / 3.2 + 0.4 * w) - 0.5); k += (r2(vec2(row, floor((q.x + 5.0 * r2(vec2(row, 1.0))) / 7.0))) - 0.5) * 0.16 - 0.34 * smoothstep(0.485, 0.5, jy) - 0.3 * smoothstep(0.485, 0.497, jx) + (n2(q * 2.3) - 0.5) * 0.12; }   // limestone: blocks
+        else if (vT < 3.5) { vec3 ck = coalP(q, px); k = ck.x * 1.25 + ck.y * 4.5; }                    // coal: small bright faces
+        else k += (n2(q * 0.9) - 0.5) * 0.3 + (n2(q * 3.1) - 0.5) * 0.18 + (vT > 5.5 ? (n2(vec2(q.x * 0.5, q.y * 0.8)) - 0.4) * 0.3 : 0.0);
+        k *= 1.0 + w * 0.22;
+        float R = length(vWp - uLp), lamp = mix(1.0, 0.1 + 1.18 * exp(-R * R / 5200.0), uDk); diffuseColor.rgb *= max(k, 0.12) * lamp; }`); };
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; o.visible = false; scene.add(o); SV.rock = o;
+  SV.lbl = [[549.4, 'Washington coal'], [500, 'Sandstone and shale'], [445.4, 'Waynesburg “A” coal'], [400, 'Waynesburg sandstone'], [368.3, 'Waynesburg coal'], [327.8, 'Limestone'], [283.1, 'Uniontown coal'], [168, 'Benwood limestone'], [114.5, 'Sewickley coal'], [54, 'Limestone'], [4.6, 'Pittsburgh coal']].map(([y, t]) => { const l = tvLabel(t, 0); l.element.classList.add('svl'); return { y, l }; });
+}
+const SVH = { 7: { sid: 0xE9E3CF, roof: 0x5F5A55, shut: 0x3E5A4A, doorC: 0x3E5A4A, porchD: 8, deck: 0xA79C88 }, 9: { sid: 0xD8DDDA, roof: 0x6A5A50 }, 6: { sid: 0xC9D3D6, roof: 0x4F4E50, doorC: 0x8A2F2A, shut: 0x34424E }, 5: { sid: 0xE4D9B4, roof: 0x6B4F42, doorC: 0x4A3A2C }, 3: { sid: 0xB07A62, brick: 1, roof: 0x54514E, porchW: 26 },
+  2: { sid: 0xE6E6E0, roof: 0x5A5F5A }, 1: { sid: 0xB9C4B0, roof: 0x5A5350 }, 0: { sid: 0xE8E2D8, roof: 0x5E5450, shut: 0x6A3430 }, 18: { sid: 0xD9CBB4, roof: 0x57534F }, 10: { sid: 0xD3D6CC, roof: 0x5B5450 } };
+function svBuild() {
+  SV.built = true; if (!TV.built) tvBuild(); const G = SV.G = new THREE.Group(); G.visible = false; scene.add(G);
+  const mat = sinkify(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); SV.houses = {};
+  for (const k in M.buildings) { const b = M.buildings[k], c = b.poly[0]; if (!SVH[k] && (b.eave > 13 || Math.hypot(c[0] - 2300, c[1] - 420) > 560 || c[0] > 2470)) continue; const q = svHouse(b, +k, SVH[k] || { plain: true, nodoor: b.type === 'trailer', sid: [0xC9C2B2, 0xB9B7AC, 0xD6D2C4, 0xA9A08C][k % 4], roof: 0x6E6A64 }), m = q.B.mesh(mat); m.renderOrder = 5; G.add(m); q.B = null; q.m = m; SV.houses[k] = q; }
+  // shrubs along the porches, letter boxes at the road, tufts of grass at its edge
+  { const B = new SB(), cr = [0x6E7F55, 0x7A8A5E, 0x64754E, 0x86935F]; for (const k in SV.houses) { const q = SV.houses[k]; if (q.plain) continue; for (let i = 0; i < 7; i++) { const x = q.px - q.pw / 2 + q.pw * (i + 0.5) / 7; if (Math.abs(x) < 3.2) continue; const p = q.T(x, 0, q.Z + q.pd + 1.2), s = 0.9 + 0.7 * hsh(+k * 9 + i, 3), y = Y(zg(p[0], -p[2]));
+        for (let j = 0; j < 3; j++) B.geom(new THREE.IcosahedronGeometry(s * (0.75 + 0.3 * hsh(i * 3 + j, 4)), 1), svK(svC(cr[(i + j) % 4]), 0.85 + 0.25 * hsh(j + i, 5)), TM(p[0] + (j - 1) * s * 0.7, y + s * 0.55, p[2] + 0.4 * hsh(j, i))); } }
+    const rd = densify([[2196, 286], [2220, 325], [2249, 366], [2277, 406], [2310, 445], [2342, 484], [2371, 523], [2397, 562], [2438, 629]], 1.6), gr = [0x8A9A62, 0x9AA66E, 0x7C8C58];
+    for (let i = 1; i < rd.length; i++) { const a = rd[i - 1], b = rd[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; for (const s of [-1, 1]) for (let j = 0; j < (isPhone ? 2 : 5); j++) { const o = s * (8.3 + 5 * hsh(i * 7 + j, s + 9) ** 2), h = a[0] + nx * o + (hsh(i, j + 20) - 0.5) * 1.8, d = a[1] + ny * o + (hsh(i, j + 30) - 0.5) * 1.8, y = Y(zg(h, d)), H_ = 0.35 + 0.6 * hsh(i * 3 + j, 12), c = svC(gr[(i + j) % 3]);
+        for (let t = 0; t < 3; t++) { const a_ = hsh(i + t, j) * 6.28, w = 0.09; B.tri([h - w * Math.cos(a_), y - 0.05, -d - w * Math.sin(a_)], [h + w * Math.cos(a_), y - 0.05, -d + w * Math.sin(a_)], [h + 0.3 * Math.cos(a_ + 1), y + H_, -d + 0.3 * Math.sin(a_ + 1)], svK(c, 0.75), svK(c, 0.75), svK(c, 1.12)); } } }
+    for (const k of [7, 6, 5]) { const q = SV.houses[k]; if (!q) continue; let bst = null; for (const p of rd) { const z = Math.hypot(p[0] - q.c[0], p[1] - q.c[1]); if (!bst || z < bst[0]) bst = [z, p]; } const p = bst[1], L = Math.hypot(q.c[0] - p[0], q.c[1] - p[1]), h = p[0] + (q.c[0] - p[0]) / L * 9.6, d = p[1] + (q.c[1] - p[1]) / L * 9.6, y = Y(zg(h, d));
+      B.box(0.32, 3.6, 0.32, svC(0x7A6A55), h, y + 1.8, -d); B.geom(new THREE.CylinderGeometry(0.34, 0.34, 1.5, 12, 1, false, 0, Math.PI * 2).rotateX(Math.PI / 2), svC(0x5E6467), TM(h, y + 3.9, -d, 0, 0.7, 0)); }
+    const m = B.mesh(mat); m.renderOrder = 5; G.add(m); }
+  // two people on the porch of the nearest house on the right
+  { const q = SV.houses[7], A = SV.people = [svPerson(0x3F5E7A, 0x3E4450, 0xB9B4AC, 0xC79A7E), svPerson(0x9A4B45, 0x5B5348, 0x5A4030, 0xD2A78A)];
+    A.forEach((p, i) => { const x = SV.seat = -11.5 + i * 4.6; p.x = x; p.q = q; const w = q.T(x, q.fl, q.Z + 3.4); p.G.position.set(...w); p.yaw = Math.atan2(q.n[0], -q.n[1]); p.G.rotation.y = p.yaw; p.y0 = w[1]; G.add(p.G); }); }
+  { const rm = sinkify(new THREE.MeshBasicMaterial({ color: 0x6A6761, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 })), P = []; for (const r of M.roads) { const q = densify(r.pts, 12); for (let k = 0; k < q.length - 1; k++) { const a = q[k], b = q[k + 1], e = Math.hypot((a[0] + b[0]) / 2 - HX, (a[1] + b[1]) / 2 - HD); if (e > 330 && e < 2600) ribbon([a, b], r.major ? 17 : 13, 0.5, P); } } const m = meshOf(P, rm, 4); m.frustumCulled = false; G.add(m); }
+  SV.truck = svTruck(); G.add(SV.truck.G);
+  { const pts = densify([[2150, 214], [2173, 249], [2196, 286], [2220, 325], [2249, 366], [2277, 406], [2310, 445], [2342, 484], [2371, 523], [2397, 562], [2438, 629], [2474, 715]], 4), L = [0]; for (let pass = 0; pass < 6; pass++) for (let i = 1; i < pts.length - 1; i++) for (const k of [0, 1]) pts[i][k] = (pts[i - 1][k] + 2 * pts[i][k] + pts[i + 1][k]) / 4;
+    for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); SV.road = { pts, L, len: L[L.length - 1] }; }
+  svRock();
+  for (const k in TV.lbl) TV.lbl[k].visible = false;
+}
+const svRoad = s => { const { pts, L } = SV.road; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const t = (s - L[i - 1]) / (L[i] - L[i - 1]), a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { h: a[0] + (b[0] - a[0]) * t, d: a[1] + (b[1] - a[1]) * t, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };
+// what moves on the street: the truck comes down the road, passes, and is gone for a while; the people rock, look after it, and one waves
+function svLive(dt) {
+  SV.t += dt; const T = 15, V = 27, S = SV.road.len, t = SV.t % T, s = S - t * V, K = SV.truck, on = s > 1 && SV.dd < 1; K.G.visible = on; let near = 0;
+  if (on) { const q = svRoad(s), o = 4.1, h = q.h + q.u[1] * -o, d = q.d + q.u[0] * o, e = 9, f = svRoad(Math.max(0, s - e)), g = svRoad(Math.min(S, s + e)), yf = svG(f.h, f.d), yg = svG(g.h, g.d), y = svG(q.h, q.d) + 0.33;
+    K.G.position.set(h, y + 0.03 * Math.sin(SV.t * 9), -d); K.G.rotation.set(0, Math.atan2(-q.u[1], -q.u[0]), Math.atan2(yf - yg, 2 * e), 'YXZ'); for (const w of K.wheels) w.rotation.z = -SV.t * V / 1.24; }
+  const c = SV.houses[7].c; let sh = 0, bs = 1e9; if (SV.sH === undefined) { for (let q = 0; q < S; q += 3) { const r = svRoad(q), z = Math.hypot(r.h - c[0], r.d - c[1]); if (z < bs) { bs = z; sh = q; } } SV.sH = sh; }
+  const rel = s - SV.sH; near = on ? smoothS((110 - Math.abs(rel - 20)) / 60) : 0;
+  SV.people.forEach((p, i) => { const r = 0.045 * Math.sin(SV.t * (1.9 + 0.35 * i) + i * 2); p.G.rotation.set(r, p.yaw, 0, 'YXZ'); p.G.position.y = p.y0 - subAt(p.G.position.x, -p.G.position.z) * SUB.x;
+    p.head.rotation.y = near * Math.max(-1.1, Math.min(1.1, -rel / 45)) * (p.turn || 1); const wv = i === 1 ? smoothS((60 - Math.abs(rel - 25)) / 25) * (on ? 1 : 0) : 0; p.wv = (p.wv || 0) + (wv - (p.wv || 0)) * (1 - Math.exp(-dt * 6)); p.arm.rotation.set(-1.9 * p.wv, 0, 0.5 * p.wv); p.fore.rotation.set(-0.9 * p.wv, 0, 0.35 * p.wv * Math.sin(SV.t * 9)); });
+}
+function svTrees(on) {      // the lidar's own tree crowns show, except where the page draws leafy trees with trunks (round the village) and over the road
+  if (on === !!SV.trees) return; const A = treeMesh.instanceMatrix.array;
+  if (on) { SV.trees = []; for (let k = 0; k < NT; k++) { const h = A[k * 16 + 12], d = -A[k * 16 + 14]; const x = h - SV.eye[0], y = d - SV.eye[1], fw = x * SV.f[0] + y * SV.f[1], rt = x * SV.r[0] + y * SV.r[1]; if (Math.hypot(h - HX, d - HD) < 335 || (fw > -420 && fw < 60 && Math.abs(rt) < 58)) { SV.trees.push([k, A.slice(k * 16, k * 16 + 16)]); A.fill(0, k * 16, k * 16 + 15); } } }
+  else { for (const [k, m] of SV.trees) A.set(m, k * 16); SV.trees = null; }
+  treeMesh.instanceMatrix.needsUpdate = true;
+}
+// the rim of the finer ground runs into the landscape round it: pale as the page has it at the house, green here
+function svRim(on) { let m = null; localG.traverse(o => { if (!m && o.isMesh && o.geometry.attributes.color && o.renderOrder === 3) m = o; }); if (!m) return; const a = m.geometry.attributes.color, p = m.geometry.attributes.position; if (!SV.rim) { const g = GROUND, t = [0xCB / 255, 0xD0 / 255, 0xAE / 255], f = 0.97, to = g.map((v, k) => Math.min(1, v * f) * t[k]), far = rgb(0xC4C6B2), A = a.array.slice(), B = a.array.slice();
+    for (let i = 0; i < p.count; i++) { const e = Math.hypot(p.getX(i) - HX, -p.getZ(i) - HD) / 340; if (e <= 0.78) continue; const k = smoothS((e - 0.78) / 0.22); for (let q = 0; q < 3; q++) B[i * 3 + q] = Math.max(0, Math.min(1, A[i * 3 + q] + (to[q] - far[q]) * k)); } SV.rim = [A, B]; }
+  a.array.set(SV.rim[on ? 1 : 0]); a.needsUpdate = true; }
+function svStart() {
+  const k = shearerAt(faceH('75', tPos)).k; if (k < K0 - 60 || k > K0 + 200) setTime(tForPass(K0 - 40, 0.5)); if (!SV.built) svBuild(); SV.snap = true;
+  SV.G.visible = true; svRim(true); RO.hidden = true; svTrees(true); setLayerVis('trees', true); setLayerVis('lines', false); treeMat.opacity = 1; treeMat.depthWrite = true; SV.tint = [treeMat.color.getHex(), groundMat.color.getHex()]; treeMat.color.setHex(0xA3AE86); groundMat.color.setHex(0xCBD0AE);      // summer green, to go with the leafy trees and the grass of the finer ground
+  for (const m of [wallBMat, roofBMat]) { m.transparent = false; m.opacity = 1; m.depthWrite = true; m.needsUpdate = true; }
+}
+function svStop() {
+  SV.G.visible = false; svRim(false); SV.rock.visible = false; treeMat.color.setHex(SV.tint[0]); groundMat.color.setHex(SV.tint[1]); for (const q of SV.lbl) { q.l.visible = false; q.l.element.style.display = 'none'; } svTrees(false); TV.chip.hidden = true; document.body.classList.remove('sv');
+  if (mode !== 'long') renderer.clippingPlanes = []; if (mode === 'house') setLayerVis('trees', false); for (const bm of [wallBMat, roofBMat]) { bm.transparent = mode === 'house'; bm.opacity = mode === 'house' ? 0.35 : 1; bm.depthWrite = mode !== 'house'; bm.needsUpdate = true; }
+  if (camera.fov !== 30 && !phoneCamOn) { camera.fov = 30; camera.updateProjectionMatrix(); } camera.near = mode === 'long' ? 1 : 20; camera.updateProjectionMatrix(); SV.eff = null; camP = null; if (mode === 'house') readout();
+}
+function svFrame(dt) {
+  const s = TVM.t !== null && !TVM.done && SV.eff && mode === 'house' ? SV.eff : stepsDef[curI] || {}, on = mode === 'house' && !!s.sv; SV.ty = s.sv;
+  if (on !== SV.on) { SV.on = on; if (on) svStart(); else svStop(); } if (!on) return;
+  SV.eff = s; RO.hidden = true; const o = offs[stepsDef.indexOf(s)], p = o ? clamp01((scrollY + innerHeight / 2 - o.top) / o.h) : 0, snap = SV.snap || reduceMotion, port = tvPort();
+  const u = ptSp(SV.u, s.sv === 'air' ? 0 : 1, snap ? 1e3 : 1.55, dt);
+  // the drop follows the scroll, smoothed: slow at the top and the bottom
+  const [ph, pd] = svAt(SV.near(), 0), gy = svG(...SV.eye), eye = gy + 5.3, sub = subAt(ph, pd) * SUB.x, bot = yS(ph, pd) + 4 - sub, full = eye - bot, q = s.sv === 'sink' ? clamp01((p - 0.1) / 0.78) : 0, want = full * (q < 0.12 ? 0.5 * q * q / 0.12 : q > 0.9 ? 1 - 0.5 * (1 - q) * (1 - q) / 0.1 : 0.06 + 0.89 * (q - 0.12) / 0.78);
+  const dd = SV.dd = Math.max(0, ptSp(SV.dp, u > 0.97 || snap ? want : 0, snap ? 1e3 : 4.2, dt)); SV.snap = false; SV.ft = Math.max(0, Math.min(604, (dd - 5.3) / (full - 5.3) * 604));
+  // the way down: from over the village, along a curve that comes in behind the eye, to the eye
+  const f = SV.fwd, E = V3(SV.eye[0], eye, -SV.eye[1]), Et = V3(SV.look[0], gy + 6.2, -SV.look[1]), A = sph((port ? 38 : 36) * deg, -14 * deg, V3(2360, gy, port ? -520 : -450), port ? 1750 : 1250), M1 = E.clone().addScaledVector(f, -190).add(V3(0, 95, 0));
+  const bz = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).addScaledVector(b, 2 * t * (1 - t)).addScaledVector(c, t * t), sink = dd > 0.02;
+  let P = bz(A.p, M1, E, u), T = bz(A.t, Et.clone().addScaledVector(f, 60), Et, u);
+  const back = sink ? (port ? 150 : 165) * smoothS(dd / 85) * (1 - 0.94 * smoothS((dd - full + 95) / 92)) - (SV.near() - 5) * smoothS((dd - full + 34) / 32) : 0;
+  if (sink) { P = E.clone().addScaledVector(f, -back); P.y = eye - dd; T = P.clone().add(V3(f.x * 100, lerp(Et.y - E.y, 0, smoothS(dd / 40)) - 6 * smoothS(dd / 60) * (1 - smoothS(dd / 140)), f.z * 100)); }
+  camera.position.copy(P); controls.target.copy(T); camera.lookAt(T); camP = P.clone(); camT = T.clone();
+  const fov = lerp(30, port ? 52 : 42, smoothS((u - 0.35) / 0.65)), near = lerp(20, 1.2, smoothS((u - 0.6) / 0.3)); if (Math.abs(camera.fov - fov) > 0.01 || Math.abs(camera.near - near) > 0.01) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
+  // the cut: everything nearer than the rock face is taken away once the eye starts to go down
+  SV.rock.position.y = -sub;      // the ground here has sunk a little by the day shown: the rock keeps to it
+  SV.rock.visible = sink; if (sink) { SV.clip.normal.copy(f); SV.clip.constant = -(f.x * ph - f.z * pd * 1 - 0) ; SV.clip.constant = -f.dot(V3(ph, 0, -pd)); renderer.clippingPlanes = [SV.clip]; } else renderer.clippingPlanes = [];
+  for (const k of [9, 10]) if (SV.houses[k]) SV.houses[k].m.visible = !sink; if (house) house.visible = true;
+  const dk = smoothS((dd - 40) / 260); SV.U.uLp.value.set(P.x + f.x * back, P.y, P.z + f.z * back); SV.U.uDk.value = dk;
+  svLive(dt); document.getElementById('labels').style.display = ''; document.body.classList.toggle('sv', sink);
+  const V = 2 * Math.max(1, back + SV.near()) * Math.tan(fov * deg / 2), hw = V * camera.aspect / 2; for (const w of SV.lbl) { const y = SV.y0 - sub + w.y, vis = sink && back > 60 && Math.abs(y - P.y) < V * (port ? 0.36 : 0.42); w.l.visible = vis; if (vis) { const [h, d] = svAt(SV.near() - 1, port ? -0.1 * hw : hw * 0.12); w.l.position.set(h, y, -d); } else w.l.element.style.display = 'none'; }
+  if (s.sv === 'sink' && sink) ptChip(s, false); else TV.chip.hidden = true;
+}
+{ const st = stepsDef.find(q => q.sv === 'sink'); if (st) { st.level = true; const c = st.el.querySelector('.card'); st.el.style.alignItems = 'flex-start'; st.el.style.paddingTop = '50vh'; c.style.position = 'sticky'; c.style.top = innerWidth < 761 ? '68vh' : '42vh'; } }
+// =====================================================================================================================
+// ---------- THE MACHINE, THE COAL AND THE LIGHT, redrawn (30 Dec 2026; Julian, 12:16 am: the lamps, the coal on the conveyor, the drum
+// cutting into the coal, the face and what comes off it "in more realistic detail"). Only with ?look=clean, in Part two's own steps.
+// Shapes after the company's footage and the makers' published sizes (project notes 61); our own drawing, not Cumberland's machine.
+//   The coal runs one way, to the headgate. So the conveyor is full from the shearer to the headgate and carries only a thin
+//   leftover between the shearer and the tailgate: that is how it is in the mine too.
+var storyOp;      // where the machine's operator stands in the miner's view, ft ahead of its middle (0: as on /beneath/)
+const RL = { on: false, built: false, G: isPhone ? 0.9 : 0.5, off: 0, off2: 0, w0: 0, w1: 0, fk: false, chips: [], t: 0 };
+{ const n = 512; RL.rt = new Float32Array(n * 24);                                      // unevenness of the coal face, ft into the coal: broken blocks within bigger ones
+  for (let i = 0; i < n; i++) for (let j = 0; j < 24; j++) { const c = (a, b, s) => hsh((Math.floor(i / a) % Math.ceil(n / a)) * 71 + Math.floor((j + hsh(Math.floor(i / a), s + 9) * b) / b) * 13, s); RL.rt[i * 24 + j] = 0.2 * c(7, 6, 1) ** 1.5 + 0.13 * c(3, 3, 2) + 0.07 * hsh(i * 24 + j, 3); }
+  RL.bt = Float32Array.from({ length: n * 10 }, (_, k) => 0.55 * gbN((k / 10 | 0) / 5, (k % 10) / 2.4, 4) + 0.45 * hsh(k, 5)); }
+const rlR = (i, j) => RL.rt[(((i % 512) + 512) % 512) * 24 + Math.min(23, j)];
+function rlCoalMat(o = {}) {
+  const m = new THREE.MeshPhongMaterial(Object.assign({ color: 0xffffff, specular: 0x4A4843, shininess: 26, flatShading: true, side: THREE.DoubleSide }, o));
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'attribute float aY; varying vec3 vQ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ = vec3(position.x, aY, position.z);');
+    sh.fragmentShader = 'varying vec3 vQ; vec3 ck_;\n' + COALG + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = vec2(vQ.z + vQ.x * 0.8, vQ.y); float px = max(fwidth(q.x), fwidth(q.y)); ck_ = coalP(q, px); vec3 c = vec3(0.150, 0.146, 0.138) * ck_.x;
+        float h = vQ.y + 0.05 * (n2(vec2(q.x * 0.6, 1.0)) - 0.5), pt = max(smoothstep(0.05, 0.02, abs(h - 3.04)), smoothstep(0.05, 0.02, abs(h - 3.46))); c = mix(c, vec3(0.27, 0.26, 0.24), pt * 0.8);
+        float sl = smoothstep(6.98, 7.03, h); c = mix(c, vec3(0.235, 0.225, 0.21) * (0.78 + 0.45 * n2(vec2(q.x * 0.5, h * 9.0)) + 0.2 * (n2(q * 5.0) - 0.5)), sl); ck_.y *= 1.0 - max(sl, pt); ck_.x = mix(ck_.x, 0.0, max(sl, pt)); diffuseColor.rgb = c; }`)
+      .replace('#include <specularmap_fragment>', 'float specularStrength = 0.12 + 0.4 * ck_.x + 3.4 * ck_.y;'); };
+  m.customProgramCacheKey = () => 'rlcoal'; return m;
+}
+// broken lumps: a few uneven shapes
+function rlLumps(n, mat) { const out = []; for (let k = 0; k < 4; k++) { const g0 = new THREE.IcosahedronGeometry(0.5, 0), p = g0.attributes.position; const seen = {}; for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 50)).join(), r = seen[key] || (seen[key] = 0.62 + 0.62 * hsh(Object.keys(seen).length * 7 + k * 31, 8)); p.setXYZ(i, p.getX(i) * r, p.getY(i) * r * 0.8, p.getZ(i) * r * (1 + 0.25 * (k % 2))); } g0.computeVertexNormals();
+  const im = new THREE.InstancedMesh(g0, mat, Math.ceil(n / 4)); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); const c = new THREE.Color(); for (let i = 0; i < im.count; i++) { const v = 0.7 + 0.75 * hsh(i, k + 40) ** 2; im.setMatrixAt(i, _zero); im.setColorAt(i, c.setRGB(v, v, v * 0.98)); } machine.add(im); out.push(im); } return out; }
+const rlPut = (L, i, x, y, z, s, rx, ry) => { const m = L[i & 3]; if (!(s > 0)) m.setMatrixAt(i >> 2, _zero); else place(m, i >> 2, x, y, z, s, s, s, 0, rx, ry); };
+function rlGrid(nx, ny, mat) { const g = new THREE.BufferGeometry(), n = nx * ny, I = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aY', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).fill(0.577), 3));
+  for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) { const a = i * ny + j; if (hsh(a, 9) < 0.5) I.push(a, a + ny, a + ny + 1, a, a + ny + 1, a + 1); else I.push(a, a + ny, a + 1, a + ny, a + ny + 1, a + 1); }
+  g.setIndex(I); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.userData = { nx, ny }; machine.add(m); return m; }
+// an outline [z, y] given a width across x
+const rlPx = (k, pts, w, key, x, r = 0.12, bev = 0.06, z0 = 0, y0 = 0) => { const s = new THREE.Shape(), n = pts.length; for (let i = 0; i < n; i++) { const P = pts[i], A = pts[(i + n - 1) % n], B = pts[(i + 1) % n], cut = Q => Math.min(0.49, r / Math.hypot(Q[0] - P[0], Q[1] - P[1])), a = cut(A), b = cut(B), p = [P[0] + (A[0] - P[0]) * a, P[1] + (A[1] - P[1]) * a], q = [P[0] + (B[0] - P[0]) * b, P[1] + (B[1] - P[1]) * b]; if (i) s.lineTo(...p); else s.moveTo(...p); s.quadraticCurveTo(...P, ...q); } s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: w - 2 * bev, curveSegments: 5, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2 }); g.applyMatrix4(new THREE.Matrix4().makeBasis(V3(0, 0, 1), V3(0, 1, 0), V3(1, 0, 0))); g.translate(x - w / 2 + bev, y0, z0); return k.add(g, key, null); };
+const rlBolts = (k, P, r, key, ax) => { for (const [x, y, z] of P) k.add(new THREE.CylinderGeometry(r, r, 0.09, 6), key, ax === 'x' ? TM(x, y, z, 0, 0, Math.PI / 2) : ax === 'z' ? TM(x, y, z, Math.PI / 2, 0, 0) : TM(x, y, z)); };
+function rlShearer() {
+  const HP = Math.PI / 2, B = new Kit();
+  // the body: four sections bolted end to end, riding above the conveyor on shoes
+  for (const [a, b] of [[-16.1, -9.5], [-9.4, -0.1], [0.1, 9.4], [9.5, 16.1]]) { const l = b - a, c = (a + b) / 2, end = Math.abs(c) > 9; B.rbox(2.95, end ? 3.05 : 2.75, l, 0.2, 'body', -2.0, end ? 3.22 : 3.2, c); B.rbox(2.3, 0.14, l - 1.0, 0.06, 'bodyL', -1.95, end ? 4.77 : 4.6, c);
+    const q = Math.round(l / 1.3); for (let i = 0; i <= q; i++) rlBolts(B, [[-2.95, end ? 4.86 : 4.69, a + 0.65 + (l - 1.3) * i / q], [-0.98, end ? 4.86 : 4.69, a + 0.65 + (l - 1.3) * i / q]], 0.075, 'afc'); }
+  for (const z of [-9.45, 0, 9.45]) B.box(2.7, 2.3, 0.3, 'bodyD', -2.0, 3.1, z);
+  // the walkway side: covers with bolts, a control box with a screen, levers, a rail; the coal side: a sloping guard
+  for (const [z, w, h, y] of [[-6.6, 3.9, 1.7, 3.25], [-2.3, 3.4, 1.7, 3.25], [6.9, 3.6, 1.7, 3.25], [13, 4.2, 1.5, 3.7], [-13, 4.2, 1.5, 3.7]]) { B.rbox(0.14, h, w, 0.06, 'bodyL', -3.5, y, z); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) rlBolts(B, [[-3.59, y + s * (h / 2 - 0.14), z - w / 2 + 0.2 + (w - 0.4) * i / 4]], 0.065, 'afc', 'x'); B.box(0.1, 0.1, 0.5, 'chrome', -3.62, y, z + w * 0.3); }
+  B.rbox(0.75, 1.35, 2.7, 0.12, 'bodyD', -3.75, 3.7, 2.4); B.box(0.06, 0.62, 1.1, 'glass', -4.15, 3.95, 2.0); for (let i = 0; i < 6; i++) B.cylX(0.075, 0.12, 8, i % 3 ? 'spill' : 'hoseR', -4.15, 3.35, 1.4 + i * 0.36); for (let i = 0; i < 4; i++) B.rod(-3.8, 4.35, 3.0 + i * 0.22, -3.95, 4.85, 3.0 + i * 0.22, 0.045, 'flight');
+  for (const s of [-1, 1]) { B.rod(-3.3, 5.35, s * 1.2, -3.3, 5.35, s * 8.6, 0.055, 'spill'); for (const z of [1.2, 4.9, 8.6]) B.rod(-3.3, 4.6, s * z, -3.3, 5.35, s * z, 0.05, 'spill'); }
+  rlPx(B, [[-15.8, 1.8], [15.8, 1.8], [15.8, 2.5], [-15.8, 2.5]], 0.25, 'bodyD', -0.55); for (let i = 0; i < 10; i++) B.rbox(0.12, 1.5, 2.6, 0.05, 'bodyD', -0.5, 3.45, -13.5 + i * 3);
+  for (const s of [-1, 1]) {      // haulage: a toothed wheel on the rack, shoes; twin headlights; the hinge of the arm
+    B.cylX(0.82, 0.5, 26, 'afcD', -3.85, 2.05, s * 12.6); for (let i = 0; i < 11; i++) { const a = i / 11 * 2 * Math.PI; B.box(0.46, 0.3, 0.3, 'afc', -3.85, 2.05 + 0.92 * Math.sin(a), s * 12.6 + 0.92 * Math.cos(a), -a); }
+    B.rbox(0.9, 0.85, 3.6, 0.14, 'bodyD', -3.8, 1.75, s * 9.2); B.rbox(0.9, 0.85, 1.7, 0.14, 'bodyD', -3.8, 1.75, s * 15.1); B.rbox(0.7, 0.7, 3.2, 0.12, 'bodyD', -0.35, 1.6, s * 8.5); B.rbox(0.7, 0.7, 2.0, 0.12, 'bodyD', -0.35, 1.6, s * 14.6);
+    for (const x of [-3.0, -2.35]) { B.cylZ(0.2, 0.32, 16, 'flight', x, 4.25, s * 16.2); B.cylZ(0.155, 0.36, 16, 'lamp', x, 4.25, s * 16.2); }
+    B.cylX(1.2, 2.2, 28, 'body', -0.6, 2.6, s * 15.8); B.cylX(1.0, 2.36, 28, 'bodyD', -0.6, 2.6, s * 15.8); B.box(0.5, 0.1, 0.12, 'afc', -2.6, 5.05, s * 14.6); for (const q of [-0.25, 0.25]) B.box(0.1, 0.3, 0.12, 'afc', -2.6 + q, 4.9, s * 14.6);
+    B.hose([[-3.0, 4.5, s * 15.6], [-2.2, 4.6, s * 16.6], [-1.6, 4.1, s * 17.6], [-1.5, 3.5, s * 18.6]], 0.075, 'hose'); B.hose([[-2.6, 4.5, s * 15.6], [-1.9, 4.8, s * 16.6], [-1.3, 4.3, s * 17.6], [-1.3, 3.6, s * 18.8]], 0.06, 'hoseR'); }
+  // the arm: a long, slim gearcase with a rounded head; its motor lies across it
+  const A = new Kit(false); rlPx(A, [[-1.05, -0.95], [1.4, -1.0], [6.6, -0.72], [9.0, -1.05], [10.4, -0.9], [10.75, 0], [10.3, 0.95], [8.8, 1.02], [6.4, 0.74], [1.6, 0.98], [-1.0, 0.95], [-1.25, 0]], 1.35, 'arm', -0.12, 0.5, 0.12);
+  rlPx(A, [[1.9, -0.55], [6.3, -0.4], [6.3, 0.42], [1.9, 0.6]], 0.16, 'bodyL', -0.83, 0.2, 0.05); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) rlBolts(A, [[-0.94, s * (0.46 - 0.03 * i), 2.1 + i]], 0.06, 'afc', 'x');
+  A.cylX(1.28, 1.8, 36, 'arm', 0.1, 0, 9.5); A.cylX(1.08, 0.16, 36, 'bodyL', -0.86, 0, 9.5); rlBolts(A, Array.from({ length: 14 }, (_, i) => [-0.97, 0.94 * Math.sin(i / 14 * 2 * Math.PI), 9.5 + 0.94 * Math.cos(i / 14 * 2 * Math.PI)]), 0.075, 'afc', 'x'); A.cylX(0.5, 0.14, 24, 'bodyD', -0.98, 0, 9.5);
+  A.cylX(0.86, 1.9, 30, 'bodyD', -0.35, 0.05, 0.9); A.cylX(0.62, 2.1, 24, 'bodyL', -0.35, 0.05, 0.9); rlPx(A, [[7.4, 0.95], [10.6, 1.0], [10.6, 1.12], [7.4, 1.07]], 1.5, 'bodyD', -0.1, 0.03, 0.02); for (let i = 0; i < 6; i++) A.cylY(0.06, 0.12, 8, 'chrome', -0.55 + 0.2 * i, 1.16, 9.9);
+  A.hose([[-0.5, 0.85, 1.6], [-0.55, 1.05, 3.4], [-0.5, 0.9, 5.6], [-0.4, 1.05, 7.6]], 0.07, 'hose'); A.hose([[-0.3, 0.85, 1.6], [-0.3, 1.0, 3.4], [-0.25, 0.85, 5.6], [-0.2, 1.05, 7.6]], 0.055, 'hoseB');
+  // the drum: hub, three thick spiral plates with ribs, blocks and long picks along their edges, the ring against the coal
+  const D = new Kit(false), NS = 3, N = isPhone ? 26 : 44, wrap = 1.15 * Math.PI, xa = -1.55, xb = 1.2, rin = 1.3, rout = 2.32, th = 0.17;
+  D.cylX(1.36, 3.0, 40, 'drum', -0.05, 0, 0); D.cylX(1.15, 0.2, 32, 'bodyD', -1.62, 0, 0); D.cylX(2.36, 0.34, 48, 'drum', 1.42, 0, 0); D.cylX(2.05, 0.1, 48, 'vane', 1.63, 0, 0);
+  { const pt = (s, tt, r, dx) => { const a = s * 2 * Math.PI / NS + wrap * tt / N; return [xa + (xb - xa) * tt / N + dx, r * Math.cos(a), r * Math.sin(a)]; }, V = [], E_ = [], q = (O, a, b, c, d) => O.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let s = 0; s < NS; s++) for (let t = 0; t < N; t++) { const a = [pt(s, t, rin, -th), pt(s, t, rout, -th), pt(s, t + 1, rout, -th), pt(s, t + 1, rin, -th)], b = [pt(s, t, rin, th), pt(s, t, rout, th), pt(s, t + 1, rout, th), pt(s, t + 1, rin, th)]; q(V, a[0], a[1], a[2], a[3]); q(V, b[0], b[3], b[2], b[1]); q(E_, a[1], b[1], b[2], a[2]); }
+    for (const [O, key] of [[V, 'drum'], [E_, 'vane']]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(O, 3)); g.computeVertexNormals(); D.add(g, key, null); }
+    const pick = (x, a, lean, r) => { const m = TM(0, 0, 0, a, 0, 0), T = (y, z, rx, rz = 0) => m.clone().multiply(TM(x, y, z, rx, 0, rz)); D.add(new THREE.BoxGeometry(0.42, 0.44, 0.62), 'vane', T(r, 0, 0)); D.add(new THREE.CylinderGeometry(0.13, 0.17, 0.34, 10), 'afcD', T(r + 0.27, 0.16, 0.85, lean)); D.add(new THREE.CylinderGeometry(0.045, 0.12, 0.42, 10), 'pick', T(r + 0.47, 0.42, 0.85, lean)); D.add(new THREE.CylinderGeometry(0.0, 0.05, 0.12, 8), 'chrome', T(r + 0.65, 0.62, 0.85, lean)); };
+    const nP = isPhone ? 6 : 8; for (let s = 0; s < NS; s++) for (let i = 0; i < nP; i++) { const t = (i + 0.6) / nP; pick(xa + (xb - xa) * t, s * 2 * Math.PI / NS + wrap * t, 0, rout); }
+    for (let i = 0; i < 15; i++) pick(1.45 + (i % 3) * 0.08, i / 15 * 2 * Math.PI, [-0.15, -0.5, 0.1][i % 3], 2.36); }
+  const mk = k => new THREE.Mesh(k.geo(), MV), R = M_, old = [R.shearer.children[0]], neu = [mk(B)]; R.shearer.add(neu[0]); const ag = A.geo(), dg = D.geo();
+  R.arms.forEach((arm, i) => { const sgn = i ? 1 : -1, am = new THREE.Mesh(ag, MV); am.scale.z = sgn; old.push(arm.children[0]); arm.add(am); neu.push(am); const sp = R.drums[i].spin, dm = new THREE.Mesh(dg, MV); if (sgn < 0) dm.scale.z = -1; old.push(sp.children[0]); sp.add(dm); neu.push(dm); });
+  // the miners, rounder: the same size, clothes and walk
+  const W = new Kit(false); W.rbox(1.12, 1.5, 0.74, 0.3, 'suit', 0, 4.02, 0); W.rbox(1.0, 0.8, 0.68, 0.28, 'suit', 0, 3.12, 0); for (const y of [3.42, 4.28]) W.rbox(1.15, 0.15, 0.77, 0.07, 'band', 0, y, 0);
+  for (const q of [-1, 1]) { W.rod(q * 0.6, 4.6, 0, q * 0.74, 3.75, 0.02, 0.19, 'suit', 14); W.rod(q * 0.74, 3.8, 0.02, q * 0.7, 3.12, 0.3, 0.16, 'suit', 14); W.add(new THREE.SphereGeometry(0.21, 14, 10), 'suit', TM(q * 0.6, 4.58, 0)); W.add(new THREE.SphereGeometry(0.18, 12, 9), 'suit', TM(q * 0.74, 3.78, 0.02)); W.add(new THREE.CylinderGeometry(0.205, 0.205, 0.15, 14), 'band', TM(q * 0.665, 4.2, 0.01, 0, 0, q * 0.16)); W.add(new THREE.SphereGeometry(0.15, 12, 9), 'boot', TM(q * 0.7, 3.02, 0.36, 0, 0, 0, 0.8, 1.1, 1)); W.rod(q * 0.3, 4.72, 0.36, q * 0.26, 3.0, 0.38, 0.06, 'band', 6); W.rod(q * 0.3, 4.72, -0.36, q * 0.26, 3.0, -0.38, 0.06, 'band', 6); }
+  W.rbox(1.12, 0.2, 0.78, 0.08, 'flight', 0, 2.92, 0); W.rbox(0.42, 0.55, 0.26, 0.08, 'flight', 0.32, 3.05, -0.46); W.rbox(0.36, 0.4, 0.26, 0.08, 'hoseR', -0.32, 3.02, -0.46); W.add(new THREE.CylinderGeometry(0.17, 0.2, 0.3, 14), 'skin', TM(0, 4.86, 0)); W.add(new THREE.SphereGeometry(0.31, 18, 14), 'skin', TM(0, 5.2, 0.03, 0, 0, 0, 0.88, 1.12, 1)); W.rbox(0.42, 0.16, 0.12, 0.05, 'glass', 0, 5.26, 0.29);
+  W.add(new THREE.SphereGeometry(0.42, 22, 12, 0, 2 * Math.PI, 0, 1.6), 'hat', TM(0, 5.38, 0, 0, 0, 0, 0.94, 1.0, 1.12)); W.add(new THREE.CylinderGeometry(0.47, 0.5, 0.05, 24), 'hat', TM(0, 5.38, 0.05, 0, 0, 0, 0.94, 1, 1.15)); W.rbox(0.14, 0.12, 0.8, 0.05, 'hat', 0, 5.78, 0); W.cylZ(0.1, 0.12, 14, 'flight', 0, 5.58, 0.46); W.cylZ(0.08, 0.14, 14, 'lamp', 0, 5.58, 0.47); W.hose([[0, 5.7, -0.4], [0.05, 5.2, -0.45], [0.2, 4.2, -0.48], [0.3, 3.3, -0.5]], 0.03, 'flight');
+  const Lg = new Kit(false); Lg.rod(0, 0.05, 0, 0, -1.35, 0.03, 0.27, 'suit', 14); Lg.rod(0, -1.3, 0.03, 0, -2.5, 0, 0.22, 'suit', 14); Lg.add(new THREE.SphereGeometry(0.255, 12, 9), 'suit', TM(0, -1.32, 0.03)); Lg.add(new THREE.CylinderGeometry(0.262, 0.26, 0.14, 14), 'band', TM(0, -1.75, 0.02)); Lg.cylY(0.24, 0.75, 14, 'boot', 0, -2.4, 0); Lg.rbox(0.42, 0.3, 0.86, 0.13, 'boot', 0, -2.76, 0.14);
+  const gb = W.geo(), gl = Lg.geo(); RL.men = [[R.wBody, R.wBody.geometry, gb], [R.wLeg, R.wLeg.geometry, gl]];
+  rlCorner(old, neu);
+  [[1, 'Roof supports'], [3, 'Coal, not yet mined'], [5, 'Fallen rock']].forEach(([i, t]) => { mLabels[i].element.firstChild.textContent = t; });
+  RL.swap = { old, neu };
+}
+// ----- the corner: the conveyor's drive, the stage loader that takes the coal round into the gate road, the crusher over it, the rise to the belt
+function rlCorner(old, neu) {
+  const R = M_, zE = -(HG[0] - b1), HP = Math.PI / 2, H = new Kit(), S = new Kit(), rib = (K, x0, x1, n, y, z, h, key) => { for (let i = 0; i <= n; i++) K.box(0.14, h, 0.16, key, x0 + (x1 - x0) * i / n, y, z); };
+  // the end of the face conveyor, on to the middle of the gate road; its frame, gearbox and motor on the gob side, a second motor on the coal side
+  const l = -zE + 1.6; H.box(3.0, 0.5, l, 'afcD', -2.05, 0.35, -l / 2); H.box(2.9, 0.14, l, 'afc', -2.05, 0.95, -l / 2); for (const x of [-3.7, -0.42]) { H.rbox(0.36, 1.75, l, 0.1, 'body', x, 1.05, -l / 2); for (let i = 0; i < 4; i++) H.box(0.5, 1.5, 0.18, 'bodyD', x, 1.0, -0.8 - i * (l - 1.4) / 3); }
+  for (const x of [-2.4, -1.7]) H.box(0.13, 0.1, l, 'chain', x, 1.07, -l / 2); for (let i = 0; i < l / 3.3 - 0.4; i++) H.box(2.7, 0.15, 0.24, 'flight', -2.05, 1.1, -1.2 - i * 3.3); H.cylX(0.78, 3.0, 26, 'afcD', -2.05, 0.75, -l + 0.4);
+  const zd = -l + 3.4; H.rbox(2.5, 2.35, 3.2, 0.25, 'motor', -5.4, 1.35, zd); H.cylX(1.02, 0.5, 30, 'frame', -6.85, 1.45, zd); H.cylX(1.0, 4.4, 34, 'motor', -9.3, 1.45, zd); for (let i = 0; i < 12; i++) H.cylX(1.1, 0.09, 34, 'bodyD', -11 + i * 0.32, 1.45, zd); H.rbox(1.1, 0.8, 1.2, 0.1, 'motor', -9.0, 2.6, zd); for (const z of [-0.8, 0.8]) H.box(5.2, 0.4, 0.4, 'frame', -9.2, 0.3, zd + z);
+  rlBolts(H, Array.from({ length: 12 }, (_, i) => [-4.12, 1.35 + 0.9 * Math.sin(i / 6 * Math.PI), zd + 0.9 * Math.cos(i / 6 * Math.PI)]), 0.08, 'afc', 'x'); H.rbox(2.2, 2.2, 3.0, 0.25, 'motor', 1.2, 1.3, zd + 0.3); H.hose([[-10, 3, zd], [-10.4, 4.6, zd - 1], [-10.2, 6.6, zd - 2.4]], 0.11, 'hose');
+  // the stage loader: a deep trough with ribbed sides, chain and flight bars
+  S.box(154, 0.7, 3.5, 'afcD', 71, 0.65, 0); S.box(118, 0.12, 3.1, 'afc', 53, 1.38, 0); for (const s of [-1, 1]) { S.box(116, 1.75, 0.18, 'motor', 54, 1.35, s * 1.78); S.box(116, 0.16, 0.42, 'bodyL', 54, 2.26, s * 1.86); rib(S, -3.5, 111, 23, 1.3, s * 1.92, 1.6, 'bodyD'); }
+  S.rbox(1.0, 2.4, 3.9, 0.12, 'body', -4.4, 1.5, 0); for (const z of [-0.35, 0.35]) S.box(118, 0.1, 0.13, 'chain', 53, 1.47, z); for (let i = 0; i < 34; i++) S.box(0.24, 0.13, 2.9, 'flight', -2 + i * 3.4, 1.5, 0);
+  // the crusher: a rounded hood over the trough, the hammer drum in its mouth, motor and guard at the side, warning stripes, rubber strips
+  S.plate([[27.6, 0.4], [40.8, 0.4], [40.8, 4.6], [39.2, 6.1], [31.2, 6.1], [28.4, 4.9], [27.6, 3.9]], 0.5, 0.3, 'crush', -2.45); S.plate([[27.6, 0.4], [40.8, 0.4], [40.8, 4.6], [39.2, 6.1], [31.2, 6.1], [28.4, 4.9], [27.6, 3.9]], 0.5, 0.3, 'crush', 2.45);
+  S.rbox(8.2, 0.25, 4.7, 0.1, 'bodyL', 35.2, 6.05, 0); S.box(3.1, 0.22, 4.7, 'crush', 29.7, 5.5, 0, 0, 0, 0.42); S.box(0.22, 1.4, 4.7, 'crush', 27.75, 4.35, 0); S.box(2.2, 0.22, 4.7, 'crush', 40.1, 5.3, 0, 0, 0, -0.76); S.box(0.22, 1.7, 4.7, 'crush', 40.75, 3.9, 0);
+  S.cylZ(1.15, 4.4, 28, 'afcD', 32.4, 3.75, 0); for (let i = 0; i < 24; i++) { const a = i * 2.4, z = -1.9 + (i % 6) * 0.76; S.box(0.42, 0.5, 0.5, 'chrome', 32.4 + 1.3 * Math.cos(a), 3.75 + 1.3 * Math.sin(a), z, 0, 0, a); }
+  for (let i = 0; i < 12; i++) { S.box(0.06, 1.5, 0.34, 'flight', 27.6, 3.0, -2.05 + i * 0.37); S.box(0.06, 1.3, 0.34, 'flight', 40.9, 2.6, -2.05 + i * 0.37); S.box(0.12, 0.5, 0.4, i % 2 ? 'spill' : 'flight', 27.6, 4.85, -2.2 + i * 0.4, 0.5); }
+  S.cylZ(1.7, 0.5, 34, 'bodyD', 34.6, 3.4, -2.95); S.cylZ(1.05, 4.0, 32, 'motor', 34.6, 3.2, -5.3); for (let i = 0; i < 11; i++) S.cylZ(1.14, 0.09, 32, 'bodyD', 34.6, 3.2, -3.9 - i * 0.3); S.box(2.0, 1.9, 3.4, 'frame', 34.6, 1.1, -5.3); for (const x of [30, 34.6, 39]) for (const s of [-1, 1]) S.box(0.3, 3.4, 0.24, 'bodyD', x, 2.3, s * 2.7);
+  S.rod(28, 7.0, 2.3, 40.5, 7.0, 2.3, 0.06, 'spill'); for (const x of [28, 32, 36, 40.5]) S.rod(x, 6.0, 2.3, x, 7.0, 2.3, 0.05, 'spill'); S.rbox(1.6, 1.8, 0.8, 0.1, 'valve', 45, 3.3, 2.4); S.box(0.8, 0.5, 0.05, 'glass', 45, 3.6, 2.83);
+  // the rise and the end of the belt
+  S.box(38, 0.7, 3.5, 'afcD', 130, 2.1, 0, 0, 0, 0.058); for (const s of [-1, 1]) S.box(38, 1.5, 0.18, 'motor', 130, 3.1, s * 1.78, 0, 0, 0.058); S.rbox(4.5, 3.4, 4.8, 0.3, 'crush', 151, 3.7, 0); S.cylZ(1.0, 4.0, 30, 'motor', 151, 3.4, -4.4); S.box(28, 0.8, 7.0, 'frame', 166, 0.6, 0); S.cylZ(0.85, 6.4, 28, 'frame', 154, 1.9, 0); for (let k = 0; k < 6; k++) S.box(0.35, 2.4, 0.35, 'frame', 156 + k * 4.5, 1.6, k % 2 ? 3.1 : -3.1);
+  S.box(420, 0.3, 0.25, 'frame', 205, CUT - 0.35, -4.6); for (let k = 0; k < 42; k++) { const x = 5 + k * 10; S.rod(x, CUT - 0.5, -4.6, x, CUT - 1.5, -4.6, 0.05, 'frame'); for (const [r, key, sg, dz] of [[0.13, 'hose', 1.0, 0], [0.09, 'hoseR', 0.8, 0.22], [0.09, 'hoseB', 1.2, -0.2]]) if (k < 24) S.hose([[x, CUT - 1.5, -4.6 + dz], [x + 2.5, CUT - 1.5 - sg * 0.7, -4.6 + dz], [x + 5, CUT - 1.5 - sg, -4.6 + dz], [x + 7.5, CUT - 1.5 - sg * 0.7, -4.6 + dz], [x + 10, CUT - 1.5, -4.6 + dz]], r, key); }
+  for (const [o, k] of [[R.head, H], [R.sl, S]]) { const m = new THREE.Mesh(k.geo(), MV), hold = new THREE.Mesh(o.geometry, MV); o.add(m); o.add(hold); neu.push(m); old.push(hold); o.geometry = new THREE.BufferGeometry(); o.frustumCulled = false; m.frustumCulled = hold.frustumCulled = false; }
+}
+// ----- the rock in the side view (30 Dec 2026): each bed has its own grain (leaves in shale, slanting layers in sandstone, joints in limestone,
+// bright splinters in coal), carried by the rock itself. A block shows its edges only once it has broken loose, and then they are uneven.
+const RKG = `
+      vec3 rockP(vec2 q, float h, vec3 bc, float px) {
+        float far = smoothstep(0.1, 0.5, px), w = n2(q * 0.12) - 0.5, k = 1.0;
+        bool coal = (h > 0.0 && h < 7.0) || (h > 8.0 && h < 8.6) || (h > 9.6 && h < 10.6) || (h > 41.0 && h < 41.6), lime = (h > 15.5 && h < 19.0) || (h > 21.5 && h < 30.0) || (h > 32.0 && h < 41.0) || h > 45.0 || (h < -14.0 && h > -27.0), sand = (h > 19.0 && h < 21.5) || (h < -36.0 && h > -52.0);
+        if (coal) { vec3 c = coalP(q, px); return bc * (0.35 + 1.0 * c.x + 3.0 * c.y); }
+        if (lime) { float row = floor(h / 2.7 + 0.35 * w), sx = q.x + 6.0 * r2(vec2(row, 1.0)), lean = 0.16 * (h - row * 2.7), jx = abs(fract((sx + lean) / (6.5 + 3.0 * r2(vec2(row, 7.0))) + 0.25 * w) - 0.5), jy = abs(fract(h / 2.7 + 0.35 * w) - 0.5); k += (n2(vec2(q.x * 0.35, h * 0.8)) - 0.5) * 0.18 + (n2(q * 2.1) - 0.5) * 0.12 - 0.2 * smoothstep(0.475, 0.5, jy) - 0.24 * smoothstep(0.486, 0.498, jx); }
+        else if (sand) k += (n2(vec2(q.x * 0.6 + h * 1.9, h * 0.4)) - 0.5) * 0.3 + (r2(floor(q * 8.0)) - 0.5) * 0.14 * (1.0 - far);
+        else k += (n2(vec2(q.x * 0.1, h * 4.2)) - 0.5) * 0.42 * (1.0 - far) + (n2(vec2(q.x * 0.05, h * 1.3)) - 0.5) * 0.28 + (n2(q * 1.3) - 0.5) * 0.12;
+        return bc * (k + w * 0.16); }`;
+const rkBands = () => RK.tex || (RK.tex = bandTexture());
+function rkStrata() { const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => { sh.uniforms.uBands = { value: rkBands() }; sh.vertexShader = 'attribute float aH; varying float vH; varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vH = aH; vWp = (modelMatrix * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform sampler2D uBands; varying float vH; varying vec3 vWp;\n' + COALG + RKG + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = vec2(vWp.x + vWp.z * 0.7, vH); float px = max(fwidth(q.x), fwidth(q.y)), h = vH + 0.12 * (n2(vec2(q.x * 0.18, 3.0)) - 0.5) * step(0.5, abs(vH)); vec3 bc = h < -10.0 ? (h > -27.0 && h < -14.0 ? vec3(0.68, 0.66, 0.61) : h < -36.0 && h > -52.0 ? vec3(0.63, 0.6, 0.53) : vec3(0.45, 0.44, 0.41)) : texture2D(uBands, vec2((h + 10.0) / 80.0, 0.5)).rgb; diffuseColor.rgb *= rockP(q, h, bc, px); }`); };
+  m.customProgramCacheKey = () => 'rkstrata'; return m; }
+function rkPiece() { const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, flatShading: true });
+  m.onBeforeCompile = sh => { sh.uniforms.uBands = { value: rkBands() }; sh.vertexShader = `attribute vec4 aI; varying vec2 vR; varying vec3 vL; varying float vB; varying float vZ;
+      float hj(vec3 p) { return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); }\n` + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)), k = floor(position * 6.0 + 0.5) + aI.w * 97.0; vL = position; vB = aI.z; vR = vec2(aI.x + position.x * sc.x, aI.y + position.y * sc.y); vZ = position.z * sc.z;
+        vec3 j = vec3(hj(k), hj(k + 3.1), hj(k + 7.7)) - 0.5; float rnd = length(position.xy) > 0.6 ? 1.0 : 0.6; transformed += j * vec3(min(0.24, 1.0 / sc.x), min(0.34, 0.7 / sc.y), min(0.2, 0.8 / sc.z)) * rnd * aI.z; transformed.xy *= 1.0 - 0.07 * aI.z * step(0.6, length(position.xy)); }`);
+    sh.fragmentShader = 'uniform sampler2D uBands; varying vec2 vR; varying vec3 vL; varying float vB; varying float vZ;\n' + COALG + RKG + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = vec2(vR.x + vZ * 0.7, vR.y); float px = max(fwidth(q.x), fwidth(q.y)); vec3 bc = texture2D(uBands, vec2((vR.y + 10.0) / 80.0, 0.5)).rgb; diffuseColor.rgb *= mix(rockP(q, vR.y, bc, px), bc * (0.86 + 0.5 * (n2(q * vec2(0.8, 2.6)) - 0.5) + 0.2 * (n2(q * 6.0) - 0.5)), vB * 0.55); }`); };
+  m.customProgramCacheKey = () => 'rkpiece'; return m; }
+function rlBuild() {
+  RL.built = true; const R = M_, g = RL.G; rlShearer(); setPalette('real');
+  const cm = RL.cm = rlCoalMat(); RL.hR = 2.75;
+  RL.fUp = rlGrid(Math.round(100 / g) + 2, isPhone ? 9 : 14, cm); RL.fLo = rlGrid(Math.round(130 / g) + 2, isPhone ? 5 : 7, cm); RL.fNew = rlGrid(Math.round(140 / g) + 1, isPhone ? 11 : 19, cm); RL.arc = rlGrid(isPhone ? 3 : 6, isPhone ? 9 : 14, cm); RL.arcL = rlGrid(isPhone ? 3 : 6, isPhone ? 5 : 7, cm); RL.bench = rlGrid(Math.round(56 / g) + 1, 6, cm);
+  RL.face = [RL.fUp, RL.fLo, RL.fNew, RL.arc, RL.arcL, RL.bench];
+  const lm = RL.lm = new THREE.MeshPhongMaterial({ color: 0x2C2A27, specular: 0x3E3C38, shininess: 22, flatShading: true, side: THREE.DoubleSide });
+  RL.belt = rlGrid(Math.round(270 / (g * 1.3)) + 1, 10, lm); RL.lump = rlLumps(isPhone ? 800 : 2600, lm); RL.chip = rlLumps(isPhone ? 160 : 420, lm); RL.sb = rlGrid(isPhone ? 200 : 380, 10, lm); RL.l2 = rlLumps(isPhone ? 400 : 1200, lm); RL.NL = RL.lump[0].count * 4; RL.NC = RL.chip[0].count * 4;
+  // water mist and dust at the drums: soft puffs
+  const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,.42)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); const tex = new THREE.CanvasTexture(c);
+  const pts = (n, o) => { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3).fill(-1e5), 3)); const m = new THREE.Points(G, new THREE.PointsMaterial(Object.assign({ map: tex, transparent: true, depthWrite: false, sizeAttenuation: true }, o))); m.frustumCulled = false; m.renderOrder = 34; machine.add(m); return m; };
+  RL.mist = [pts(isPhone ? 40 : 90, { color: 0xC9C6BE, opacity: 0.075, size: 4.2 }), pts(isPhone ? 60 : 150, { color: 0xDDE2E4, opacity: 0.16, size: 1.1 })]; RL.mS = RL.mist.map(m => Array.from({ length: m.geometry.attributes.position.count }, () => ({ a: 9, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, L: 1 })));
+  RL.glow = pts(40, { color: 0xFFF0CC, opacity: 0.85, size: 1.5, blending: THREE.AdditiveBlending });
+  RL.amb = scene.children.filter(o => o.isLight && !o.isPointLight && !o.isSpotLight).map(o => [o, o.intensity]);
+  RL.pl = Array.from({ length: isPhone ? 3 : 6 }, () => { const p = new THREE.PointLight(0xFFE8C4, 0, 34, 1.6); machine.add(p); return p; }); RL.cap = new THREE.SpotLight(0xF4F2EA, 0, 90, 0.42, 0.85, 1.4); machine.add(RL.cap); machine.add(RL.cap.target); RL.head = new THREE.PointLight(0xFFF6E6, 0, 26, 1.6); machine.add(RL.head);
+}
+function rlLights(on) { for (const l of [...RL.pl, RL.cap, RL.head]) l.visible = on; if (!on) for (const [o, i] of RL.amb) o.intensity = i; RL.glow.visible = on; }
+// how full the conveyor is at d: from the drums to the headgate, full; behind, a thin leftover
+const rlLoad = d => { const S = RL.S; return 0.1 + 0.9 * (0.45 * smoothS((d - (S.d - 27)) / 9) + 0.55 * smoothS((d - (S.d + 16)) / 12)); };
+const rlHeap = (l, t) => 0.05 + l * 1.32 * Math.pow(Math.max(0, 1 - t * t), 0.75);      // t: -1 to 1 across the pan
+function rlUpdate(run) {
+  const R = M_, S = RL.S = Object.assign({}, machineState.S_, { d: machineState.d }), g = RL.G, walk = RL.walk, Yv = VE; RL.t += run;
+  const s = (S.k + S.f) * FACE_W, dir = S.north ? 1 : -1, cx = b => (b0 + b1) / 2 && b, W = walk ? 118 : 270, mid = walk ? S.d + 26 : -controls.target.z, w0 = RL.w0 = Math.max(b0, Math.min(HG[0] - W, mid - W / 2)), w1 = Math.min(HG[0] - 1.5, w0 + W), v = Math.min(60, 1.5 * FACE_W / passSeconds + 6); RL.off += run * v; RL.off2 += run * 7;
+  const Px = d => { const i = gbIx(d), f = (d - b0) / SHW - 0.5, a = Math.max(0, Math.min(NSH - 1, Math.floor(f))), b = Math.min(NSH - 1, a + 1), t = clamp01(f - a); return [lerp(R.afcX[a], R.afcX[b], t), lerp(R.y0[a], R.y0[b], t)]; };
+  // 1 the heap on the conveyor, and lumps riding on it
+  { const m = RL.belt, { nx, ny } = m.userData, P = m.geometry.attributes.position.array, st = W / (nx - 1); for (let i = 0; i < nx; i++) { const d = Math.min(w1, w0 + i * st), [ax, y0] = Px(d), l = rlLoad(d), c = (d - RL.off) / st, ci = Math.floor(c), cf = c - ci, r0 = ((ci % 512) + 512) % 512 * 10, r1 = (((ci + 1) % 512) + 512) % 512 * 10;
+      for (let j = 0; j < ny; j++) { const t = -1 + 2 * j / (ny - 1), k = (i * ny + j) * 3, n = lerp(RL.bt[r0 + j], RL.bt[r1 + j], cf); P[k] = ax - 2.05 + 1.42 * t; P[k + 1] = y0 + 1.0 + rlHeap(l, t) + (n - 0.5) * 0.55 * l - (l < 0.2 ? 0.12 : 0); P[k + 2] = -d; } } m.geometry.attributes.position.needsUpdate = true; }
+  { const N = RL.NL, L = w1 - w0; for (let i = 0; i < N; i++) { const h = hsh(i, 21), c = i / N * L + 3 * h + RL.off, d = w0 + ((c - w0) % L + L) % L, l = rlLoad(d), t = (hsh(i, 22) - 0.5) * 1.75, big = hsh(i, 23), sz = (0.14 + 0.24 * big + 0.5 * big ** 8) * (l > 0.2 || big > 0.35 && big < 0.6 ? 1 : 0) * smoothS((l * 1.4 - hsh(i, 26)) * 8 + (l < 0.2 ? 1 : 0)); if (!(sz > 0.03)) { rlPut(RL.lump, i, 0, 0, 0, 0); continue; }
+      const [ax, y0] = Px(d); rlPut(RL.lump, i, ax - 2.05 + 1.42 * t, y0 + 1.02 + rlHeap(l, t) + sz * 0.12, -d, sz, hsh(i, 24) * 6, hsh(i, 25) * 6); } }
+  // 2 the coal face round the machine: what is still to be cut, the new face behind the drums, and the curved cut each drum makes
+  const u = S.pn ? S.d - b0 : b1 - S.d; RL.fk = walk && (S.ph === undefined || S.ph === 3) && u > 130 && u < FACE_W - 130;
+  const dr = [0, 1].map(i => { const sgn = i ? 1 : -1, lead = sgn === -dir, yc = lead ? CUT - 2.75 : 2.75, ang = Math.asin((yc - 2.6) / 9.5); return { lead, y: yc, d: S.d - sgn * (15.8 + 9.5 * Math.cos(ang)) }; }), LD = dr.find(q => q.lead), TD = dr.find(q => !q.lead), ac = machineState.afcS, y0 = machineState.y0, xO = ac + 0.02, xN = ac + WEB + 0.02, RR = RL.hR; RL.dr = { LD, TD };
+  for (const f of RL.face) f.visible = RL.fk;
+  if (RL.fk) {
+    const bd = (D, y) => D.d + dir * Math.sqrt(Math.max(0, RR * RR - (y - D.y) ** 2)), set = (m, i, j, x, y, d) => { const k = i * m.userData.ny + j, P = m.geometry.attributes.position.array; P[k * 3] = x; P[k * 3 + 1] = y0 + y; P[k * 3 + 2] = -d; m.geometry.attributes.aY.array[k] = y; };
+    const old = (m, ya, yb, D) => { const { nx, ny } = m.userData, i0 = dir > 0 ? Math.ceil((D.d + RR + 0.1) / g) : Math.floor((D.d - RR - 0.1) / g); for (let j = 0; j < ny; j++) { const y = ya + (yb - ya) * j / (ny - 1), rj = Math.round(y / CUT * 23); set(m, 0, j, xO + 0.25, y, bd(D, y)); for (let i = 1; i < nx; i++) { const q = i0 + dir * (i - 1); set(m, i, j, xO + rlR(q, rj) + (y > 7 ? 0.12 : 0) + 0.25 * smoothS((1.2 - y) / 1.2), y, q * g); } } };
+    old(RL.fUp, 2.5, CUT, LD); old(RL.fLo, 0, 2.5, TD);
+    { const m = RL.fNew, { nx, ny } = m.userData, i0 = Math.round((LD.d + dir * 4) / g); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const y = CUT * j / (ny - 1), q = i0 - dir * i; set(m, i, j, xN + 0.45 * rlR(q + 170, Math.round(y / CUT * 23)), y, q * g); } }
+    for (const [m, ya, yb, D] of [[RL.arc, 2.5, CUT, LD], [RL.arcL, 0, 2.5, TD]]) { const { nx, ny } = m.userData; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const y = ya + (yb - ya) * j / (ny - 1); set(m, i, j, lerp(xO + 0.25, xN + 0.4, i / (nx - 1)), y, bd(D, y) + dir * 0.16 * hsh(i * 31 + j + Math.floor(S.d * 1.5) * 7, 6)); } }
+    { const m = RL.bench, { nx, ny } = m.userData, i0 = Math.round(bd(TD, 2.5) / g); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = i0 + dir * i, d = dir > 0 ? Math.min(q * g, LD.d + 1) : Math.max(q * g, LD.d - 1); set(m, i, j, lerp(xO + 0.2, xN + 0.4, j / (ny - 1)), 2.5 - 0.35 * rlR(q + 60, j * 4) + (j === ny - 1 ? 0.1 : 0), d); } }
+    for (const m of RL.face) { m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.aY.needsUpdate = true; } }
+  // 3 what comes off: pieces torn out by the picks, thrown back and down onto the conveyor, now and then a slab off the face
+  const C = RL.chips, near = walk || Math.abs(-controls.target.z - S.d) < 130, r = Math.random; if (run > 0 && near && passSeconds > 600) { let n = Math.min(14, Math.floor(run * (isPhone ? 90 : 260) + r())); while (n-- > 0 && C.length < RL.NC) { const D = r() < 0.68 ? LD : TD, a = (r() * 1.5 - 0.55) * (D.lead ? 1 : 0.9), sg = D.lead ? 1 : 1, big = r(); C.push({ x: ac + 0.2 + r() * 3.1, y: Math.max(0.3, D.y + RR * Math.sin(a)), d: D.d + dir * sg * RR * Math.cos(a), vx: -(2 + r() * 6), vy: (r() - 0.35) * 5, vd: -dir * (1 + r() * 5), s: 0.1 + 0.28 * big + 0.55 * big ** 8, t: 0, l: -1, w: r() * 9 }); }
+    if (r() < run * 1.1 && C.length < RL.NC) { const y = 4.2 + r() * 3; C.push({ x: ac + 0.1, y, d: LD.d + dir * (RR + 0.4 + r() * 2.4), vx: -(0.6 + r()), vy: 0, vd: 0, s: 0.8 + r() * 0.8, t: 0, l: -1, w: 1.5 }); } }
+  for (let i = C.length - 1; i >= 0; i--) { const o = C[i]; o.t += run; const [ax, yb] = Px(o.d), on = o.x < ax - 0.5, fl = on ? 1.05 + rlHeap(rlLoad(o.d), Math.max(-1, Math.min(1, (o.x - ax + 2.05) / 1.42))) : 0.35 + 0.5 * smoothS((ax + 0.6 - o.x) / 1.4);
+    if (o.l < 0) { o.vy -= 30 * run; o.x += o.vx * run; o.y += o.vy * run; o.d += o.vd * run; if (o.x < ax - 3.3) { o.x = ax - 3.3; o.vx = 0; } if (o.y < fl) { o.y = fl; if (o.vy < -7 && r() < 0.5) { o.vy *= -0.22; o.vx *= 0.5; } else o.l = o.t; } }
+    else { if (on) o.d += v * run; else o.x -= 5 * run; o.y = fl; if (o.t - o.l > (on ? 1.1 : 1.6)) { C.splice(i, 1); continue; } } if (o.t > 4 || o.d > w1 || o.d < w0) C.splice(i, 1); }
+  for (let i = 0; i < RL.NC; i++) { const o = C[i]; if (!o || run > 1) { rlPut(RL.chip, i, 0, 0, 0, 0); continue; } const k = o.l < 0 ? o.t : o.l; rlPut(RL.chip, i, o.x, y0 + o.y, -o.d, o.s, k * o.w, k * o.w * 0.7); }
+  // the coal goes on: round the corner onto the stage loader, through the crusher (smaller after it), up onto the belt
+  { const near2 = Math.abs(-controls.target.z - HG[0]) < 260 && !walk; RL.sb.visible = near2; for (const m of RL.l2) m.visible = near2; if (near2) { const acH = R.afcX[NSH - 1], yh = yS(acH, HG[0]), X0 = -3.2, X1 = 330, ht = x => x < 112 ? 1.5 : x < 148 ? 1.5 + 2.1 * (x - 112) / 36 : x < 152 ? 3.6 : 2.7, hw = x => x < 150 ? 1.45 : 2.0, ld = x => x > 27 && x < 41 ? 0 : 0.62, { nx, ny } = RL.sb.userData, P = RL.sb.geometry.attributes.position.array;
+      for (let i = 0; i < nx; i++) { const x = X0 + (X1 - X0) * i / (nx - 1), c = (x - RL.off2) / 0.8, ci = Math.floor(c), cf = c - ci, a = ((ci % 512) + 512) % 512 * 10, b = (((ci + 1) % 512) + 512) % 512 * 10; for (let j = 0; j < ny; j++) { const t = -1 + 2 * j / (ny - 1), k = (i * ny + j) * 3; P[k] = acH + x; P[k + 1] = yh + ht(x) + rlHeap(ld(x), t) + (lerp(RL.bt[a + j], RL.bt[b + j], cf) - 0.5) * 0.35 * ld(x) - (ld(x) ? 0 : 0.3); P[k + 2] = -HG[0] + hw(x) * t; } } RL.sb.geometry.attributes.position.needsUpdate = true;
+      const N = RL.l2[0].count * 4, L = 190; for (let i = 0; i < N; i++) { const x = X0 + ((i / N * L + 3 * hsh(i, 31) + RL.off2) % L), t = (hsh(i, 32) - 0.5) * 1.75, big = hsh(i, 33), sz = ld(x) ? (0.14 + 0.24 * big + 0.55 * big ** 8) * (x > 34 ? 0.55 : 1) : 0; rlPut(RL.l2, i, acH + x, yh + ht(x) + rlHeap(ld(x), t) + sz * 0.15, -HG[0] + hw(x) * t, sz, hsh(i, 34) * 6, hsh(i, 35) * 6); } for (const m of RL.l2) m.instanceMatrix.needsUpdate = true; } }
+  for (const im of [...RL.lump, ...RL.chip]) im.instanceMatrix.needsUpdate = true;
+  // 4 mist
+  RL.mist.forEach((m, q) => { m.visible = near && passSeconds > 600; if (!m.visible) return; const P = m.geometry.attributes.position.array; RL.mS[q].forEach((o, i) => { o.a += run / o.L; if (o.a >= 1) { const D = r() < 0.7 ? LD : TD, a = r() * 6.28; o.a = r() * (o.a > 5 ? 1 : 0.05); o.L = q ? 0.5 + r() * 0.5 : 1.6 + r() * 1.8; o.x = ac + r() * 3; o.y = D.y + (q ? 2.2 * Math.sin(a) : (r() - 0.4) * 3); o.z = D.d + (q ? 2.2 * Math.cos(a) : dir * r() * 2.5); o.vx = -(q ? 2 + 3 * r() : 0.5 + r() * 1.4); o.vy = q ? 1.5 * (r() - 0.6) : 0.25 + 0.5 * r(); o.vz = -dir * (q ? 1.5 * r() : 0.8 + r() * 2.2); } o.x += o.vx * run; o.y = Math.min(CUT - 0.6, Math.max(0.6, o.y + o.vy * run)); o.z += o.vz * run; P[i * 3] = o.x; P[i * 3 + 1] = y0 + o.y; P[i * 3 + 2] = -o.z; }); m.geometry.attributes.position.needsUpdate = true; });
+  // 5 light, in the miner's view: the lamps under the canopies, the machine's headlights, the lamp on one's own cap
+  if (walk) { const lk = smoothS(PT.walkOut); for (const [o, i] of RL.amb) o.intensity = i * lerp(1, o.isHemisphereLight ? 0.46 : 0.26, lk); RL.glow.material.opacity = 0.85 * lk; const cd = -camera.position.z, a = Math.min(cd, S.d) - 34, b = Math.max(cd, S.d) + 16, L = []; for (let i = 0; i < NSH; i += 2) { const d = b0 + (i + 0.5) * SHW; if (d > a - 13 && d < b + 13) L.push([d, i]); }
+    const G = RL.glow.geometry.attributes.position.array; G.fill(-1e5); const lp = (i, k) => { const roof = R.canopy.instanceMatrix.array[i * 16 + 13]; return [R.shieldH[i] + SHL.get(roof - R.y0[i]).p[0] - SHG.pivot[0] - 3.6, roof - 0.62]; };
+    L.slice(0, 40).forEach(([d, i], k) => { const [x, y] = lp(i); G[k * 3] = x; G[k * 3 + 1] = y - 0.03; G[k * 3 + 2] = -d; }); RL.glow.geometry.attributes.position.needsUpdate = true;
+    const M = L.map(([d, i]) => [d, i, smoothS((d - a) / 13) * smoothS((b - d) / 13)]).sort((p, q) => q[2] - p[2] || p[1] - q[1]).slice(0, RL.pl.length); RL.pl.forEach((p, k) => { const q = M[k]; if (!q) { p.intensity = 0; return; } const [x, y] = lp(q[1]); p.position.set(x + 0.4, y - 1.5, -q[0]); p.intensity = 24 * q[2] * lk; });
+    RL.cap.position.copy(camera.position); RL.cap.target.position.copy(controls.target); RL.cap.target.position.y -= 0.6; RL.cap.intensity = PT.eff && PT.eff.walk ? 95 * lk : 0; RL.head.position.set(ac - 2.4, y0 + 4.3, -(S.d + (camera.position.z < -S.d ? 1 : -1) * 18.5)); RL.head.intensity = 16 * lk; }
+}
+function rlShow(on) {
+  const R = M_; if (on && !RL.built) rlBuild(); if (!RL.built) return; RL.on = on; for (const m of [...RL.lump, ...RL.chip, ...RL.l2, RL.sb, RL.belt, ...RL.mist]) m.visible = on; if (!on) { for (const m of RL.face) m.visible = false; RL.fk = false; rlLights(false); }
+  for (const [im, a, b] of RL.men) im.geometry = on ? b : a; for (const m of RL.swap.old) m.visible = !on; for (const m of RL.swap.neu) m.visible = on; for (const k of ['lump', 'coalBed', 'fall', 'spray', 'blump']) R[k].visible = !on; if (R.spall) R.spall.visible = !on;
+}
+{ const before = updateMachine; updateMachine = function (h, now) { const t0 = simT; before(h, now); const R = M_; if (!R || !machineState) return; const on = mode === 'long' && PT.on && SH2.on; if (on !== RL.on || (on && !RL.built)) rlShow(on); if (!on) return;
+    const w = !!(PT.eff && PT.eff.walk) || PT.walkOut > 0; if (w !== RL.walk) { RL.walk = w; rlLights(w); storyOp = w ? 6 : 0; } if (R.spall) R.spall.visible = false; rlUpdate(Math.max(0, simT - t0)); }; }
 
 for (const m_ of [treeMat, wallBMat, roofBMat]) xray(m_, 0, 'land' + m_.id);
 

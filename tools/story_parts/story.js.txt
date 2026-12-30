@@ -610,7 +610,7 @@ function houseDay(dd) { const s = houseStepFlags(); dHouse = dd; setT(day(dd)); 
 function houseEnd() { const s = houseStepFlags(); dHouse = 400; setT(LASTT()); houseUpdate(1e7, s); readout(); }
 // house labels: those listed for the step, placed on the feature (moved down with the ground where it sinks)
 function houseLabels() {
-  const s = stepsDef[curI] || {}, want = new Set(mode === 'house' && houseBuilt && !s.title ? (s.hl || []) : []);
+  const s = stepsDef[curI] || {}, want = new Set(mode === 'house' && houseBuilt && !s.title && !s.sv ? (s.hl || []) : []);
   if (!houseBuilt) return;
   const sinkY = (p) => { const h = p[0], d = -p[2]; return [p[0], p[1] - subAt(h, d) * SUB.x, p[2]]; };
   const W = (x, y, z, sink = true) => { const p = toW(x, y, z); return sink ? sinkY(p) : p; };
@@ -790,7 +790,7 @@ function lookQ() { return (new URLSearchParams(location.search).get('look') || '
 const storyEl = document.getElementById('story');
 stepsDef.forEach((s, i) => {
   const sec = document.createElement('section'); sec.className = 'step' + (s.title ? ' title' : '') + (s.end ? ' end' : ''); sec.dataset.i = i;
-  sec.innerHTML = `<div class="card">${s.html}</div>`; storyEl.appendChild(sec); s.el = sec;
+  sec.innerHTML = `<div class="card">${s.html}</div>`; if (s.tall) sec.style.minHeight = s.tall; storyEl.appendChild(sec); s.el = sec;
 });
 let offs = [];
 function measure() { offs = stepsDef.map(s => ({ top: s.el.offsetTop, h: s.el.offsetHeight })); }
@@ -840,7 +840,7 @@ addEventListener('resize', () => setTimeout(phoneView, 0)); phoneView();
 // near plane pushed out to ~45% of the distance so trees in front of the camera are cut away.
 let phoneCamOn = false;
 function phoneCam() {
-  const want = innerWidth < innerHeight && mode === 'house';
+  const want = innerWidth < innerHeight && mode === 'house' && !SV.on;
   if (innerWidth < innerHeight && mode !== 'house' && phoneLift !== 0.10) phoneView();
   if (want) {
     // centre the picture in the free band between the readout (top) and this step's card (bottom)
@@ -853,7 +853,7 @@ function phoneCam() {
     const nr = Math.max(20, 0.45 * camera.position.distanceTo(controls.target));
     if (!phoneCamOn || Math.abs(camera.near - nr) > 0.5) { camera.fov = 62; camera.near = nr; camera.updateProjectionMatrix(); }
     phoneCamOn = true;
-  } else if (phoneCamOn) { camera.fov = 30; camera.near = 20; camera.updateProjectionMatrix(); phoneCamOn = false; }
+  } else if (phoneCamOn) { camera.fov = 30; camera.near = mode === 'long' ? 1 : 20; camera.updateProjectionMatrix(); phoneCamOn = false; }
 }
 function storyFrame(now) {
   const dt = lastF ? Math.min(0.1, (now - lastF) / 1000) : 0; lastF = now;
@@ -865,7 +865,7 @@ function storyFrame(now) {
   if (s.title && i > 0) { want = p < 0.5 ? stepsDef[i - 1].mode : s.mode; dim = clamp01(1 - Math.abs(p - 0.5) / 0.3); }
   if (i === 0) dim = 0;
   dimEl.style.opacity = dim;
-  if (want !== mode && (dim > 0.97 || !s.title || i === 0)) { setMode(want); camP = null; }
+  if (want !== mode && (dim > 0.97 || !s.title || i === 0) && !(s.tv && !s.title)) { setMode(want); camP = null; }
   if (i !== curI) {
     curI = i;
     sectFix = null;
@@ -1235,8 +1235,9 @@ function shieldParts(fine) {
   Object.assign(G, { bar, st1, st2 });
   // --- relay bar and clevis to the conveyor: stretched, as before
   const rel = new Kit(false); slab(rel, 1, 0.34, 0.66, 'afcD', 0.5, 0, 0, 0, 0.05); G.relay = rel;
-  // --- lamp: a round lamp on a short stem under every second canopy, as filmed
-  const lamp = new Kit(false); lamp.turn([[0.05, 0.5], [0.05, 0.2], [0.13, 0.17], [0.17, 0.08]], seg(14), 'afc', null); lamp.turn([[0.17, 0.08], [0.19, 0], [0.16, -0.1], [0.08, -0.17], [0, -0.18]], seg(18), 'lamp', null); G.lamp = lamp;
+  // --- lamp: a flat round fitting close under every second canopy (30 Dec 2026; before, a bulb on a stem): bracket, rim, guard, shallow lens
+  const lamp = new Kit(false); slab(lamp, 0.62, 0.05, 0.24, 'afcD', 0, 0.13, 0, 0, 0.02); lamp.turn([[0, 0.12], [0.26, 0.12], [0.31, 0.07], [0.31, -0.06], [0.25, -0.1], [0.24, -0.05]], seg(22), 'flight', null); lamp.turn([[0.24, -0.05], [0.2, -0.1], [0.11, -0.13], [0, -0.14]], seg(22), 'lamp', null);
+  if (fine) for (const a of [0, 1.571]) lamp.add(new THREE.TorusGeometry(0.25, 0.018, 5, 14, Math.PI), 'afc', TM(0, -0.06, 0, Math.PI, a, 0)); G.lamp = lamp;
   return Object.fromEntries(Object.entries(G).map(([k, v]) => [k, v.geo()]));
 }
 const SHN = { base: 1, canopy: 1, cav: 1, linkA: 1, linkB: 1, bar: 2, st1: 2, st2: 2, relay: 1, lamp: 1 }, SHOLD = ['base', 'canopy', 'spr', 'cav', 'lem', 'bar', 'ram', 'relay'];
@@ -1256,7 +1257,7 @@ function shieldOne(set, j, i, x, y0, roof, ac) {
   const s2 = len - 3.02, s1 = 0.35 + (len - 3.9) * 0.48;                             // the top stage hangs from the canopy; the middle one stands about halfway
   for (const [q, o] of [[0, -SH2.lz], [1, SH2.lz]]) { shPut(set.bar, j * 2 + q, x + bx, y0 + by, z + o, a); shPut(set.st1, j * 2 + q, x + bx + ux * s1, y0 + by + uy * s1, z + o, a); shPut(set.st2, j * 2 + q, x + bx + ux * s2, y0 + by + uy * s2, z + o, a); }
   const r0 = x - 10.7, r1 = ac - 4.4; shPut(set.relay, j, r0, y0 + 0.52, z, 0, Math.max(0.2, r1 - r0));
-  if (i % 2 === 0) shPut(set.lamp, j, x + dx - 3.6, y0 + roof - 0.85, z); else { set.lamp.setMatrixAt(j, _zero); set.lamp.instanceMatrix.needsUpdate = true; }
+  if (i % 2 === 0) shPut(set.lamp, j, x + dx - 3.6, y0 + roof - 0.62, z); else { set.lamp.setMatrixAt(j, _zero); set.lamp.instanceMatrix.needsUpdate = true; }
 }
 function shieldsUpdate() {
   const R = M_, on = SH2.on && mode === 'long' && !!R;
@@ -1339,7 +1340,7 @@ function rkGrid(x0, x1, nx, ys, W) {
 }
 function rockBuild() {
   if (RK.built || !M_) return; RK.built = true;
-  const g = RK.g = new THREE.Group(), gob = RK.gob = new THREE.Group(), smat = strataMaterial(bandTexture()), flat = y => () => y, W = SEC.W, { AHEAD, BACK } = SEC; machine.add(g); g.add(gob);
+  const g = RK.g = new THREE.Group(), gob = RK.gob = new THREE.Group(), neu = lookQ() === 'clean', smat = neu ? rkStrata() : strataMaterial(bandTexture()), flat = y => () => y, W = SEC.W, { AHEAD, BACK } = SEC; machine.add(g); g.add(gob);
   const add = (geo, mat, par = g, dz = 0) => { if (dz) geo.translate(0, 0, dz); const m = new THREE.Mesh(geo, mat); par.add(m); return m; }, plain = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
   add(bedGeo(-BACK, AHEAD, 1, flat(-8), flat(0), -8, 0, W), smat);                                  // floor
   add(bedGeo(0, AHEAD, 1, flat(0), flat(CUT), 0, CUT, W), smat);                                    // coal, and the draw slate cut with it
@@ -1347,10 +1348,11 @@ function rockBuild() {
   add(bedGeo(AHEAD - 14, AHEAD, 1, flat(CUT), flat(30), CUT, 30, W - 0.04), smat, g, 0.03);
   RK.back = add(bedGeo(0, 1, 1, flat(CUT), flat(15.5), CUT, 15.5, W - 2.4), smat, g, 2.4);          // the weak beds, behind the row of slabs on the section face
   add(rkGrid(-(BACK - 20), 0, 70, [30, 32, 36.5, 41, 41.6, 45, 50, 55, RK.top], W), smat, gob);     // upper beds, bending
-  add(bedGeo(-(BACK - 20), -0.4, 90, x => -x < RKS.U1 + 1.5 ? rkShield(-x) + 0.25 : 0, x => Math.max(rkShield(-x) + 0.3, rkTimm(-x) - 0.6), 0, 1, W - 2.2), plain(0x5F5B53), gob, 2.2);        // the body of the pile of slabs
-  add(bedGeo(-(BACK - 20), -18.5, 60, x => rkTimm(-x) - 0.2, x => 30 - rkD(30, -x) - 0.15, 0, 1, W - 1), plain(0x4A4640), gob, 1);                // fines between the blocks
+  add(bedGeo(-(BACK - 20), -0.4, 90, x => -x < RKS.U1 + 1.5 ? rkShield(-x) + 0.25 : 0, x => Math.max(rkShield(-x) + 0.3, rkTimm(-x) - 0.6), 0, 1, W - 2.2), plain(neu ? 0x625E55 : 0x5F5B53), gob, 2.2);        // the body of the pile of slabs
+  add(bedGeo(-(BACK - 20), -18.5, 60, x => rkTimm(-x) - 0.2, x => 30 - rkD(30, -x) - 0.15, 0, 1, W - 1), plain(neu ? 0x6E695F : 0x4A4640), gob, 1);                // fines between the blocks
   const im = (n, mat) => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) m.setMatrixAt(i, _zero); g.add(m); return m; };
-  RK.box = im(RK.N, plain(0xffffff)); RK.box.setColorAt(0, new THREE.Color(1, 1, 1)); RK.crack = im(70, plain(0x45423D));
+  if (neu) { add(bedGeo(-BACK, AHEAD, 1, flat(-170), flat(-8), -170, -8, W), smat); }                                                  // the rock under the seam, so that the section does not end in the air
+  RK.box = im(RK.N, neu ? rkPiece() : plain(0xffffff)); if (neu) { RK.box.geometry.dispose(); RK.box.geometry = new THREE.BoxGeometry(1, 1, 1, 3, 2, 1); RK.aI = new THREE.InstancedBufferAttribute(new Float32Array(RK.N * 4), 4); RK.aI.setUsage(THREE.DynamicDrawUsage); RK.box.geometry.setAttribute('aI', RK.aI); } RK.box.setColorAt(0, new THREE.Color(1, 1, 1)); RK.crack = im(70, plain(0x45423D));
 }
 const rkM = new THREE.Matrix4(), rkQ = new THREE.Quaternion(), rkP = new THREE.Vector3(), rkS = new THREE.Vector3(), rkE = new THREE.Euler(), rkC = new THREE.Color();
 function rockUpdate() {
@@ -1370,12 +1372,12 @@ function rockUpdate() {
       const a = L.soft && r ? xBw - 34 : fcw - SEC.BACK + 4, b = L.soft && r ? xBw + 1 : fcw + SEC.AHEAD - 5, i0 = Math.ceil((a - L.off) / L.P), i1 = Math.floor((b - L.off) / L.P) - 1;
       const sz = L.soft ? (r ? 4 : 2.4) : L.Pz, zc = L.soft ? (r ? 2.4 + (r - 0.5) * 4 : 1.2) : (r + 0.5) * L.Pz;
       for (let i = i0; i <= i1 && n < RK.N; i++, n++) { rkPose(L, i, r, xBw, o);
-        put(bx, n, o.x - fcw, o.y, zc + (L.soft ? 0.5 * o.q * hsh(i, r + 5) : 0), L.P, L.t, sz, o.rz, o.rx, o.ry); bx.setColorAt(n, rkC.copy(L.col).multiplyScalar(0.9 + 0.2 * hsh(i * 5 + L.id * 3, r + 9))); } } }
+        put(bx, n, o.x - fcw, o.y, zc + (L.soft ? 0.5 * o.q * hsh(i, r + 5) : 0), L.P, L.t, sz, o.rz, o.rx, o.ry); if (RK.aI) { RK.aI.setXYZW(n, (i + 0.5) * L.P + L.off, L.y0 + L.t / 2, o.q * (L.soft ? 0.85 : 0.42), hsh(i * 5 + L.id * 3, r + 9)); bx.setColorAt(n, rkC.setScalar(1 - o.q * 0.2 + 0.32 * o.q * hsh(i * 5 + L.id * 3, r + 9))); } else bx.setColorAt(n, rkC.copy(L.col).multiplyScalar(0.9 + 0.2 * hsh(i * 5 + L.id * 3, r + 9))); } } }
   // loose rock that runs in under the tip of the caving shield, up to the back of the base (it moves with the support)
   for (let k = 0; k < 16 && n < RK.N; k++, n++) { const u = 3.0 + hsh(k, 91) * (RKS.U1 + 0.9 - 3.0), ym = Math.max(0.35, RKS.Y1 - 1.3 - Math.max(0, RKS.U1 - u) * 0.9), s = 0.5 + hsh(k, 93) * 0.8;
-    put(bx, n, xB - u, 0.2 + hsh(k, 92) * (ym - 0.2) * 0.9, 0.5 + (k % 4) * 1.4, s * 1.5, s * 0.55, 1.3, (hsh(k, 94) - 0.5) * 1.2, (hsh(k, 95) - 0.5) * 0.6, hsh(k, 96)); bx.setColorAt(n, rkC.copy(RK.layers[3].col).multiplyScalar(0.9 + 0.2 * hsh(k, 97))); }
+    put(bx, n, xB - u, 0.2 + hsh(k, 92) * (ym - 0.2) * 0.9, 0.5 + (k % 4) * 1.4, s * 1.5, s * 0.55, 1.3, (hsh(k, 94) - 0.5) * 1.2, (hsh(k, 95) - 0.5) * 0.6, hsh(k, 96)); if (RK.aI) { RK.aI.setXYZW(n, k * 7, 13, 1, hsh(k, 97)); bx.setColorAt(n, rkC.setScalar(0.85 + 0.3 * hsh(k, 97))); } else bx.setColorAt(n, rkC.copy(RK.layers[3].col).multiplyScalar(0.9 + 0.2 * hsh(k, 97))); }
   for (; n < RK.N; n++) bx.setMatrixAt(n, _zero);
-  bx.instanceMatrix.needsUpdate = true; bx.instanceColor.needsUpdate = true;
+  bx.instanceMatrix.needsUpdate = true; bx.instanceColor.needsUpdate = true; if (RK.aI) RK.aI.needsUpdate = true;
   // cracks in the strong beds above, where they bend most; they close to hairlines further back
   n = 0;
   for (const [yb, yt, pitch] of [[32, 41, 9], [45, RK.top, 12]]) { const ym = (yb + yt) / 2, lg = rkLag(ym);
@@ -1417,14 +1419,14 @@ function rkMeasure() {
       Object.assign(b.style, { border: 0, borderRadius: '16px', padding: '7px 14px', cursor: 'pointer', font: 'inherit' });
       b.onclick = () => { LOOK.name = n; paint(); }; bar.appendChild(b); }
     const paint = () => { for (const b of bar.children) { const on = b.dataset.n === LOOK.name; b.style.background = on ? '#1B1B1B' : 'transparent'; b.style.color = on ? '#fff' : '#1B1B1B'; b.setAttribute('aria-pressed', on); } };
-    paint(); document.body.appendChild(bar);
+    paint(); document.body.appendChild(bar); if (innerWidth < 761) { bar.style.fontSize = '11.5px'; bar.style.left = '8px'; bar.style.transform = 'none'; bar.style.bottom = '14px'; for (const b of bar.children) b.style.padding = '6px 8px'; }
     // speed reading for timing on real devices: average frames a second over the last two seconds, and the longest gap between frames
     const fps = document.createElement('span'); fps.id = 'lookfps'; Object.assign(fps.style, { padding: '7px 10px', color: '#4a4640', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }); bar.appendChild(fps);
     let t0 = 0, tl = 0, n = 0, worst = 0, seen = null;
     const count = now => { requestAnimationFrame(count);
       if (seen !== LOOK.name || document.hidden || !tl) { seen = LOOK.name; t0 = tl = now; n = worst = 0; fps.textContent = '…'; return; }
       n++; worst = Math.max(worst, now - tl); tl = now;
-      if (now - t0 >= 2000) { fps.textContent = Math.round(n * 1000 / (now - t0)) + ' fps · slowest ' + Math.round(worst) + ' ms'; t0 = now; n = worst = 0; } };
+      if (now - t0 >= 2000) { fps.textContent = Math.round(n * 1000 / (now - t0)) + (innerWidth < 761 ? ' fps · ' : ' fps · slowest ') + Math.round(worst) + ' ms'; t0 = now; n = worst = 0; } };
     requestAnimationFrame(count);
     history.scrollRestoration = 'manual'; setTimeout(() => { measure(); const o = offs[i]; scrollTo(0, o.top + o.h * 0.72 - innerHeight / 2); }, 300);
   } }
@@ -1616,7 +1618,7 @@ function gbWindow() {
     const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(pos, 3); pa.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pa); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     GB.surf.geometry.dispose(); GB.surf.geometry = g; GB.net = { ni, nj, dA, gd, hB, dB, nB, pos, pa };
     // beyond the net, further back: a plain floor of the same tone, a little lower
-    const P = [], I = [], NH = 8, ND = 16, hA = fMin - GB.BACK + 8, hZ = hA - 800;
+    const P = [], I = [], NH = 8, ND = 16, hA = fMin - GB.BACK + 8, hZ = hA - 2800;
     for (let a = 0; a <= NH; a++) for (let b = 0; b <= ND; b++) { const h = hZ + (hA - hZ) * a / NH, d = b0 + FACE_W * b / ND; P.push(h, yS(h, d) + GB.Yv * (CUT - 2.6), -d); }
     for (let a = 0; a < NH; a++) for (let b = 0; b < ND; b++) { const v = a * (ND + 1) + b; I.push(v, v + ND + 1, v + ND + 2, v, v + ND + 2, v + 1); }
     const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gf.setIndex(I); gf.computeVertexNormals(); GB.far.geometry.dispose(); GB.far.geometry = gf; }
@@ -1688,7 +1690,7 @@ SHF.at = f => { let t = f * SHF.T; const L = SHF.L, TL = SHF.seg(L);
     const q = SHF.at(s / FACE_W - k), u = k % 2 === 0 ? d - b0 : b1 - d, bend = smooth((u - LAG_AFC) / RAMP_AFC), E = q.ph === 1 ? q.u : SHF.L;
     let n = Math.max(0, k - 1), part = 0; const add = p => { n += p; if (p > 0 && p < 1) part = p; };
     if (lag === LAG_AFC) { if (k >= 1) add(lerp(bend, 1, q.push)); add(q.ph === 3 ? smooth((q.u - u - lag) / ramp) : 0); }
-    else if (lag === LAG_SH) { if (k >= 1) add(smooth((E + u - lag) / ramp)); add(q.ph === 3 ? smooth((q.u - u - lag) / ramp) : 0); }
+    else if (lag === LAG_SH) { if (SHF.wide) { ramp = SHF.wide; lag = 20; } if (k >= 1) add(smooth((E + u - lag) / ramp)); add(q.ph === 3 ? smooth((q.u - u - lag) / ramp) : 0); }
     else { if (k >= 1) add(1);
       add(q.ph === 1 ? (u <= q.u + 25 ? bend : 0) : q.ph === 2 ? (u >= q.u - 25 && u <= SHF.L + 25 ? 1 : u <= SHF.L + 25 ? bend : 0) : u <= Math.max(SHF.L, q.u) + 25 ? 1 : 0); }
     return { n, part }; }; }
@@ -1723,7 +1725,7 @@ function ctBuild() {
 // the coal's edge at each support (where the face stands, with the step at the shearer), then on towards the far end of the panel
 function ctFrame(seeThrough) {
   const R = M_; if (!R || !CT.on) return;
-  const S = shearerAt(faceH('75', tPos)), s = (S.k + S.f) * FACE_W, key = s.toFixed(2) + ':' + VE; CT.near.material.opacity = lerp(1, 0.14, seeThrough);
+  const S = shearerAt(faceH('75', tPos)), s = (S.k + S.f) * FACE_W, gap = CT.gap = CT.walk && RL.fk ? [S.d - 118, S.d + 96] : null, key = s.toFixed(2) + ':' + VE + ':' + !!gap; CT.near.material.opacity = lerp(1, 0.5, seeThrough);
   if (key === CT.key) return; CT.key = key;
   const put = (o, i, j, h, d0, d1) => { const P = o.geometry.attributes.position.array, U = o.geometry.attributes.uv.array, a = (i * (o.userData.nx + 1) + j) * 2;
     for (const [q, d] of [[a, d0], [a + 1, d1]]) { P[q * 3] = h; P[q * 3 + 1] = yS(h, d) + CUT * VE + 0.04; P[q * 3 + 2] = -d; U[q * 2] = h / CT.tile; U[q * 2 + 1] = d / CT.tile; } };
@@ -1731,7 +1733,7 @@ function ctFrame(seeThrough) {
     put(CT.near, i, 0, fc, d0, d1); put(CT.near, i, 1, e, d0, d1);
     for (let j = 0; j <= nx; j++) put(CT.far, i, j, j === nx ? Math.max(e, a1) : Math.min(a1, e + 12 * (Math.pow(2.4, j) - 1)), d0, d1); }
   { const P = CT.wall.geometry.attributes.position.array, U = CT.wall.geometry.attributes.uv.array, fcAt = i => a0 + WEB * advanced(b0 + (i + 0.5) * SHW, s, S.k, -25, 0).n;
-    const v = (q, h, d, top, u) => { const y = yS(h, d) + (top ? CUT * VE : 0); P[q * 3] = h - 0.03; P[q * 3 + 1] = y; P[q * 3 + 2] = -d; U[q * 2] = u / CT.tile; U[q * 2 + 1] = y / CT.tile; };
+    const v = (q, h, d, top, u) => { const y = yS(h, d) + (top ? CUT * VE : 0); P[q * 3] = h - 0.03 + (CT.walk ? 0.55 : 0); P[q * 3 + 1] = CT.gap && d > CT.gap[0] && d < CT.gap[1] ? -1e4 : y; P[q * 3 + 2] = -d; U[q * 2] = u / CT.tile; U[q * 2 + 1] = y / CT.tile; };
     for (let i = 0; i < NSH; i++) { const d0 = b0 + i * SHW, d1 = d0 + SHW, f0 = fcAt(i), f1 = fcAt(Math.min(NSH - 1, i + 1)), a = i * 8;
       v(a, f0, d0, 0, d0); v(a + 1, f0, d0, 1, d0); v(a + 2, f0, d1, 0, d1); v(a + 3, f0, d1, 1, d1);
       v(a + 4, f0, d1, 0, f0); v(a + 5, f0, d1, 1, f0); v(a + 6, f1, d1, 0, f1); v(a + 7, f1, d1, 1, f1); } }
@@ -1742,7 +1744,7 @@ function ctShow(on, walk) { const R = M_; if (!R) return; if (on && !CT.built) c
 // `frame`, Part two has its own list of steps (tvStepList, below); with any other look, or none, the page's steps are as they were.
 //   The clock. The mining runs by a clock of its own, never backwards, and scrolling moves only the camera ("pretend the coal mining
 //   is happening in real time and we are just a camera moving around"). Each step names its speed as seconds a pass (ps): real time
-//   (REAL_PASS_S) in the close views; the plan diagram a day of mining every 15 seconds; the falling roof a pass every 3.5 seconds.
+//   (REAL_PASS_S) in the close views; the plan diagram a day of mining every 15 seconds; the falling roof a pass every 2 seconds.
 //   Where a view would wait up to 35 minutes for the shearer (the corner, the cut-away), the clock runs fast until it is near.
 //   A chip at the top right always says the speed.
 //   The camera. Each step is one vantage point: a point looked at, two angles, a distance and a lens. The camera is carried to it by
@@ -1764,12 +1766,13 @@ const tvA1 = () => { const port = tvPort(), e = [...GT.gates.north.entries_d.map
   const V = (hi - lo) / (port ? 0.42 : 0.86), E = TV.list ? faceH('75', tPos) : TV.E0ref;
   return tvDown(E - (port ? 0 : 0.1 * V * camera.aspect), (hi + lo) / 2 - (port ? 0.13 * V : 0), V); };      // portrait: fitted into the band above the card
 const tvM = () => { const st = machineState, S = shearerAt(faceH('75', tPos)); return { d: st ? st.d : S.d, ref: st ? st.ref : a0 + WEB * S.k - SH2.back, dir: TV.list ? PT.dir : S.north ? 1 : -1 }; };
-const tvA2 = (back, V) => { const m = tvM(); return tvDown(m.ref - 9 - (tvPort() ? 0 : 6), m.d - m.dir * back, V); };
+const tvA2 = (back, V) => { const m = tvM(); return tvDown(m.ref - 9 - (tvPort() ? 0 : 6), m.d - m.dir * back - (tvPort() ? 0.2 * V : 0), V); };      // on a phone the machine stands above the card
 const tvA2t = () => { const m = tvM(); return { T: V3(m.ref - 5, yS(m.ref, m.d) + 3, -(m.d - m.dir * 14)), az: 62 * deg, el: 47 * deg, dist: tvPort() ? 300 : 200 }; };      // from the south-east, over the coal
-const tvHG = () => { const R = M_, x = R && R.afcX[NSH - 1] ? R.afcX[NSH - 1] : F2().ac; return TV.list ? (tvPort() ? { T: V3(x + 8, yS(x, HG[0]) + 3, -(HG[0] - 110)), az: 16 * deg, el: 52 * deg, dist: 540 } : { T: V3(x + 14, yS(x, HG[0]) + 3, -(HG[0] - 105)), az: 62 * deg, el: 47 * deg, dist: 320 }) : { T: V3(x + 20, yS(x, HG[0]) + 3, -(HG[0] - 12)), az: 62 * deg, el: 47 * deg, dist: tvPort() ? 300 : 200 }; };      // the headgate corner
-// what a miner sees: on the walkway between the supports' legs and the conveyor, a few steps behind the shearer, looking at it and at the coal
-const tvMiner = () => { const st = machineState, m = tvM(), x = st ? st.afcS : m.ref + 4, y = yS(x, m.d), port = tvPort();
-  return tvFromPT(V3(x - 6.2, y + 5.6, -(m.d - (port ? 60 : 54))), V3(x + 2.6, y + 3.7, -(m.d - 6)), port ? 68 : 56); };      // on the walkway, south of the machine, looking north along the face: the coal on the right
+const tvHG = () => { const R = M_, x = R && R.afcX[NSH - 1] ? R.afcX[NSH - 1] : F2().ac; return TV.list ? (tvPort() ? { T: V3(x + 40, yS(x, HG[0]) + 3, -(HG[0] - 5)), az: 72 * deg, el: 47 * deg, dist: 205 } : { T: V3(x + 11, yS(x, HG[0]) + 3, -(HG[0] - 17)), az: 71 * deg, el: 40 * deg, dist: 142 }) : { T: V3(x + 20, yS(x, HG[0]) + 3, -(HG[0] - 12)), az: 62 * deg, el: 47 * deg, dist: tvPort() ? 300 : 200 }; };      // the headgate corner
+// what a miner sees (30 Dec 2026, from the headgate side): on the walkway between the supports' legs and the conveyor, ahead of the machine, looking back at it.
+// The coal goes to the headgate, so it is only from here that the conveyor runs past loaded, and the leading drum comes on, cutting, 20 ft away.
+const tvMiner = () => { const R = M_, st = machineState, m = tvM(), port = tvPort(), dc = Math.min(b1 - 8, m.d + (port ? 44 : 39)), x = st ? R.afcX[gbIx(dc)] : m.ref + 4, y = yS(x, dc);
+  return tvFromPT(V3(x - 6.1, y + 5.7, -dc), V3(x + (port ? 0.6 : 0.3), y + (port ? 2.3 : 3.8), -(m.d + 22)), port ? 66 : 58); };
 // the cut-away through one support, from the side (the page's own framing, fixed to that support's place and not to the shearer's)
 const tvSec = (dist, up, dx, el, ride) => () => { const R = M_, raw = R ? R.shieldH[iCut] + SH2.back : F2().ac, a = ride ? faceH('75', tPos) - 5 : a0 + WEB * Math.round((raw - a0) / WEB) - SH2.back, y = yS(a, dCut), half = dist * Math.tan(15 * deg) * camera.aspect;
   const tx = a - dx + (camera.aspect > 1 ? -0.22 * half : 0); return tvFromPT(V3(tx - 2, y + up + dist * Math.sin(el * deg), -(dCut - dist)), V3(tx, y + up, -dCut - 3)); };
@@ -1777,64 +1780,70 @@ const tvStill = f => ({ o: f === 'a1wide' ? tvWide() : f === 'a1' ? tvA1() : f =
 // is the shearer within `near` ft of the place d along the face?
 const tvNear = (d, near) => Math.abs((machineState ? machineState.d : shearerAt(faceH('75', tPos)).d) - d) < near;
 const PT = { on: false, eff: null, fam: '', famTo: '', pulse: null, snap: true, C: null, ps: 1, dir: 1, key: '', lastT: null, regA: null, chipKey: '', lvKey: '', v: { g: [1, 0], land: [1, 0], plan: [1, 0], glass: [0, 0], fov: [30, 0] }, mats: null,
-  FAST: 20, ROOF: 3.5, DAY: 15 / (TVD.KINK / WEB) };      // seconds a pass: waiting for the shearer; the falling roof; the diagram (one sweep, a day of mining, every 15 seconds)
+  FAST: 20, ROOF: 2, DAY: 15 / (TVD.KINK / WEB) };      // seconds a pass: waiting for the shearer; the falling roof; the diagram (one sweep, a day of mining, every 15 seconds)
 // The new steps of Part two. Called before the page's cards are made (so it may use nothing of TV or PT when it runs; the steps use them later).
 // Cards: the page's own wording, re-ordered, with new short ones marked NEW; the final text is Julian's.
 function tvStepList() {
   const iT = stepsDef.findIndex(s => s.part === 2 && s.title), old = stepsDef.filter(s => s.part === 2 && !s.title), o17 = old[4], o18 = old[5];
-  const A2 = () => tvA2(tvPort() ? 27 : 20, tvPort() ? 170 : 120), A2s = () => tvA2(tvPort() ? 52 : 46, tvPort() ? 190 : 150), real = () => SHF.T;
+  const A2 = () => tvA2(tvPort() ? 6 : 20, tvPort() ? 170 : 120), A2s = () => tvA2(tvPort() ? 42 : 46, tvPort() ? 190 : 150), real = () => SHF.T;
   const T = (html, o) => Object.assign({ part: 2, mode: 'long', tv: true, fam: 'above', xr: 0, rock: false, lbl: [], html }, o);
   const list = [
-    // 1 NEW the ground turns see-through: the plan of the coal under the village
-    T('<p>Straight down from the village, about 600 feet, is the coal. In the last days of December 2022 the longwall was right beneath Oak Forest.</p><p class="note">The ground is drawn see-through; the roads, the creek and the buildings are left as a faint mark. Beneath them: a slice through the earth at the level of the coal, seen from above, north at the top.</p>',
-      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.42, plan: 1, level: true, lab: 'in', lapse: 'day' }),
-    // 2 the diagram at the face, held
+    // 1 NEW (30 Dec 2026) down to the street: Oak Forest Road at eye height
+    T('<p>Oak Forest Road, at street level.</p><p class="note">An illustration. The houses stand where houses stood in 2022 and the poles and wires are placed from survey data; their fronts, the porch, the people and the truck are drawn, not copied.</p>',
+      { mode: 'house', sv: 'street', fam: 'land', lapse: 'none' }),
+    // 2 NEW (30 Dec 2026) the drop: about 600 ft down through the rock to the coal. Scrolling lowers the camera.
+    T('<p>Beneath the road, about 600 feet of rock: shale, sandstone, limestone and thin beds of coal.</p><p class="note">Drawn from the rock column on the geologic map of the Oak Forest quadrangle (U.S. Geological Survey, 1972), a general one for the area, not a borehole here.</p>',
+      { mode: 'house', sv: 'sink', fam: 'land', lapse: 'none', tall: '300vh' }),
+    // 3 what a miner sees, on the walkway under the supports, on the headgate side, where the loaded conveyor runs past
+    T('<p>The Pittsburgh coal, in the last days of December 2022. Two spinning drums shear a slice 42 inches deep from the face, and a chain conveyor drags the coal away.</p><p class="note">Real time. What a miner sees from the walkway, under the roof supports.</p>',
+      { view: () => tvMiner(), ride: 'shearer', walk: true, mid: true, ps: real, lab: 'miner', roof: true }),
+    // 4 out and up: the whole face from straight above, the village left as a faint mark over it
+    T('<p>From straight above, the whole face: a quarter of a mile long, and right beneath Oak Forest.</p><p class="note">A slice through the earth at the level of the coal, north at the top. The roads, the creek and the buildings about 600 feet overhead are left as a faint mark.</p>',
+      { view: () => tvA1(), ride: 'face', w: 1.9, ps: () => PT.DAY, land: 0.42, plan: 1, level: true, lab: 'in', lapse: 'day' }),
+    // 5 the diagram at the face, held
     T('<p>The longwall: about 210 hydraulic roof supports in a row, holding up the rock, with a cutting machine running along the coal.</p><p class="note">A diagram, not to scale: the supports, the cutting machine and the step in the face are drawn larger than life, and each block stands for seven supports. Behind the face the roof has caved in; ahead of it is the coal still to be mined.</p>',
-      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, level: true, lab: 'a1', lapse: 'day' }),
-    // 3 the same view, held: the passes
+      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, lab: 'a1', lapse: 'day' }),
+    // 6 the same view, held: the passes
     T('<p>Each pass moves the face 42 inches. Panel 75 took about 3,200 passes, around the clock.</p><p class="note">Time-lapse: a day of mining every 15 seconds. Each sweep of the drawn machine stands for about 17 passes, a day’s work.</p>',
-      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, level: true, lab: 'a1', lapse: 'day' }),
-    // 4 down into the machine itself, from straight above
-    T('<p>Two spinning drums shear a slice 42 inches deep from the coal on every pass, sprayed with water to keep down the dust.</p><p class="note">Real time. The machine at its true size, from straight above, north at the top. The tops of the supports are drawn see-through.</p>',
-      { view: A2, ride: 'shearer', ps: real, glass: 1, lab: 'a2' }),
-    // 5 straight down still, a little further back along the face, where the supports step forward
+      { view: () => tvA1(), ride: 'face', ps: () => PT.DAY, land: 0.2, plan: 1, lab: 'a1', lapse: 'day' }),
+    // 7 the diagram gives way to the machine at its true size while the view is still wide, and only then does the camera come down
+    T('<p>At its true size, the machine is a thin line along the coal: about 50 feet of it in a face of 1,400.</p><p class="note">Real time, from straight above, north at the top. The tops of the supports are drawn see-through.</p>',
+      { view: A2, ride: 'shearer', mid: true, ps: real, glass: 1, lab: 'a2' }),
+    // 8 straight down still, a little further back along the face, where the supports step forward
     T('<p>Behind the machine, each support lowers, steps forward and resets against the roof. The conveyor is pushed after it.</p><p class="note">Real time: a support steps forward about every ten seconds.</p>',
-      { view: A2s, ride: 'shearer', ps: real, glass: 1, lab: 'a2s' }),
-    // 6 the camera tips and turns to the view from over the coal; the canopies turn solid
-    T('<p>The cut coal falls onto a chain conveyor that drags it along the face, about six feet a second.</p><p class="note">Real time. Seen from above the coal, looking back at the supports.</p>',
-      { view: () => tvA2t(), ride: 'shearer', ps: real, lab: 'a2t' }),
-    // 7 along the face to the headgate corner, where the shearer turns round
+      { view: A2s, ride: 'shearer', mid: true, ps: real, glass: 1, lab: 'a2s' }),
+    // 9 the camera tips and turns to the view from over the coal; the canopies turn solid
+    T('<p>The cut coal falls onto the conveyor and rides along the face at about six feet a second.</p><p class="note">Real time. Seen from above the coal, looking back at the supports.</p>',
+      { view: () => tvA2t(), ride: 'shearer', mid: true, ps: real, lab: 'a2t' }),
+    // 10 along the face to the headgate corner, where the shearer turns round
     T('<p>At the corner the coal is crushed and loaded onto a belt to the surface. Here the machine turns round: it backs away, cutting a wedge into the next slice, the end of the conveyor is pushed over, and it cuts back into the corner.</p><p class="note">The north end of the face, about eight times real speed. Drawn after the usual way of cutting in both directions; the distances are assumed.</p>',
       { view: () => tvHG(), ride: 'corner', ps: () => tvNear(b1, 215) ? SHF.T / 8 : PT.FAST, lab: 'hg', lapse: 'turn' }),
-    // 8 NEW what a miner sees, beside the machine under the supports
-    T('<p>Beside the machine, under the roof supports: what a miner at the face sees.</p><p class="note">Real time. From the walkway between the legs of the supports and the conveyor.</p>',
-      { view: () => tvMiner(), ride: 'shearer', fam: 'walk', ps: real, lab: 'miner', roof: true }),
-    // 9 and 10 from the side: the page's cut-away through one support, then the falling roof
-    Object.assign({}, o17, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvSec(44, 5.5, 6, 10)(), ps: () => tvNear(dCut, 120) ? SHF.T : PT.FAST, lapse: 'wait', roof: true,
+    // 11 and 12 from the side: the page's cut-away through one support, then the falling roof
+    Object.assign({}, o17, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvPort() ? tvSec(112, -4, 8, 8)() : tvSec(44, 5.5, 6, 10)(), ps: () => tvNear(dCut, 120) ? SHF.T : PT.FAST, lapse: 'wait', roof: true,
       html: '<p>The same step from the side: the support lowers, moves forward and is set against the roof again.</p><p class="note">Cut-away through one support. Speeded up until the machine comes by, then real time.</p>' }),
-    Object.assign({}, o18, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvSec(150, 18, 34, 7, true)(), ride: 'face', ps: () => PT.ROOF, lapse: 'roof', roof: true,
-      html: '<p>Behind the supports the roof is left to fall. The rock above sags into the space, breaking as it bends.</p><p class="note">Time-lapse: one pass every three and a half seconds.</p>' })];
+    Object.assign({}, o18, { tv: true, fam: 'side', tvCut: true, update: undefined, view: () => tvPort() ? tvSec(430, -26, 17, 5, true)() : tvSec(158, 17, 27, 7, true)(), ride: 'face', ps: () => PT.ROOF, lapse: 'roof', roof: true, stepWide: 420,
+      html: '<p>Behind the supports the roof is left to fall. The rock above sags into the space, breaking as it bends.</p><p class="note">Time-lapse: one pass every two seconds.</p>' })];
   stepsDef.splice(iT + 1, old.length, ...list);
-  // the title: straight above Oak Forest, the ground solid
-  Object.assign(stepsDef[iT], { tvTitle: true, tv: true, fam: 'above', view: () => tvVil(), ride: 'village', ps: () => PT.DAY, ground: 1, land: 1, plan: 1, level: true, lab: 'vil', lapse: 'none' });
+  // the title (30 Dec 2026): over Oak Forest from an oblique angle, the ground solid (Julian: like the end of Part one, "but without the earth being translucent")
+  Object.assign(stepsDef[iT], { tvTitle: true, tv: true, mode: 'house', sv: 'air', fam: 'land', lapse: 'none', html: '<p class="kicker">Part two</p><h2>The longwall</h2><p>Six hundred feet beneath Oak Forest, in December 2022.</p>' });
   tvStepList.on = true;
 }
 function tvLabels(lab) {
   const R = M_, st = machineState, L = TV.lbl, show = {}, E0 = TV.list ? TV.E0 : TV.E0ref, y = TV.y, dM = (b0 + b1) / 2, port = tvPort();
   if (lab === 'vil') show.vil = [2330, Y(zg(2330, 330)) + 40, 330];
   else if (lab === 'in' && TV.at) { show.vilU = [port ? 2420 : 2600, Y(zg(2600, 520)), port ? 1010 : 520]; show.face = [TV.at(dM).conv, y, port ? dM - 200 : dM - 380]; show.coal = [E0 + (port ? 480 : 700), y, dM + (port ? 330 : 60)]; show.gob = [E0 - (port ? 430 : 620), y, dM - 240]; }
-  else if (lab === 'a1' && TV.at) { const S = TV.S, c = TV.at(S.d).conv + TVD.KINK, ds = b0 + FACE_W * (port ? 0.8 : 0.16);
+  else if (lab === 'a1' && TV.at) { const S = TV.S, c = TV.at(S.d).conv + TVD.KINK, ds = b0 + FACE_W * (port ? 0.52 : 0.16);
     show.shearerF = [c + (port ? 150 : 135), y, S.d + (port ? 150 : 0)]; show.sup = [TV.at(ds).sup - TVD.SD / 2, y, ds]; show.coal = [E0 + (port ? 400 : 560), y, dM + (port ? 330 : 60)]; show.gob = [E0 - (port ? 430 : 620), y, dM - 240];
-    show.head = [E0 - 260, y, HG[1] + 6]; show.tail = [E0 + 520, y, TG[1] + 6]; show.move = [E0 + (port ? 330 : 290), y, b0 + FACE_W * 0.2 + (port ? 60 : 34)]; if (!port) show.belt = [E0 + 520, y, HG[0] + 6]; else show.tail = [E0 + 380, y, TG[1] + 6]; }
+    show.head = [port ? E0 + 330 : E0 - 260, y, HG[1] + 6]; show.tail = [E0 + 520, y, TG[1] + 6]; if (!port || Math.abs(S.d - b0 - FACE_W * 0.2) > 330) show.move = [E0 + (port ? 330 : 290), y, b0 + FACE_W * 0.2 + (port ? 60 : 34)]; if (!port) show.belt = [E0 + 520, y, HG[0] + 6]; else show.tail = [E0 + 380, y, TG[1] + 6]; }
   else if (lab === 'a1wide' && TV.at) { show.face = [TV.at(dM).conv, y, dM]; show.coal = [(E0 + a1) / 2, y, port ? b0 - 1500 : dM + 260]; show.gob = [(a0 + E0) / 2, y, port ? dM : dM + 260]; }
   else if (lab && st && R) { const dir = TV.list ? (PT.dir >= 0 ? 1 : -1) : shearerAt(faceH('75', tPos)).north ? 1 : -1, ix = gbIx, i1 = ix(st.d - dir * 62), i2 = ix(st.d - dir * 40), dz = d => b0 + (ix(d) + 0.5) * SHW, a2 = lab === 'a2' || lab === 'a2s';
-    if (lab === 'hg') { const i = NSH - 14; show.crusher = [R.afcX[NSH - 1] + 34, R.y0[NSH - 1] + 5.2, HG[0]]; show.beltP = [R.afcX[NSH - 1] + 78, R.y0[NSH - 1] + 3, HG[0]]; show.conv = [R.afcX[i] - 2, R.y0[i] + 1.4, dz(b0 + (i + 0.5) * SHW)];
+    if (lab === 'hg') { const i = NSH - 6; const px = R.afcX[NSH - 1], py = R.y0[NSH - 1]; show.crusher = [px + 32, py + 6.6, HG[0]]; show.beltP = [px + (port ? 47 : 60), py + 3, HG[0]]; show.conv = [R.afcX[i] - 2, R.y0[i] + 1.4, dz(b0 + (i + 0.5) * SHW)];
       if (st.d > b1 - 150) show.shearer = [st.afcS - 1.5, R.y0[ix(st.d)] + 4.6, st.d]; }
-    else if (lab === 'miner') { const y = R.y0[ix(st.d)]; show.shearer = [st.afcS + 0.4, y + 6.6, st.d - 12]; show.conv = [st.afcS - 1.2, y + 1.1, st.d - 38]; show.coal = [st.afcS + 4.6, y + 5.2, st.d - 34]; }
+    else if (lab === 'miner') { const y = R.y0[ix(st.d)]; show.shearer = [st.afcS - 1.9, y + 4.9, st.d + 9]; show.conv = [st.afcS - 2, y + 2.5, st.d + (port ? 30 : 29)]; if (!port) show.coal = [st.afcS + 0.4, y + 3.4, st.d + 31.5]; }
     else { if (lab !== 'a2s') show.shearer = [st.afcS - 1.5, R.y0[ix(st.d)] + 4.6, st.d];
       show.sup = [R.shieldH[i1] - 9, R.y0[i1] + CUT, dz(st.d - dir * 62)]; show.conv = [R.afcX[i2] - 2, R.y0[i2] + 1.4, dz(st.d - dir * 40)];
       if (!(port && lab === 'a2t')) { show.coal = a2 ? [st.afcS + (port ? 13 : 22), R.y0[ix(st.d)] + 4, st.d - dir * (port ? 8 : 36)] : [st.afcS + 36, R.y0[ix(st.d)] + 0.5, st.d + dir * 4];
-        show.gob = a2 ? [st.ref - (port ? 31 : 44), R.y0[ix(st.d)] + 2.5, st.d - dir * (port ? 8 : 34)] : [st.ref - 62, R.y0[ix(st.d)] + 2.5, st.d + dir * 42]; } } }
+        show.gob = a2 ? [st.ref - (port ? 25 : 44), R.y0[ix(st.d)] + 2.5, st.d - dir * (port ? 8 : 34)] : [st.ref - 62, R.y0[ix(st.d)] + 2.5, st.d + dir * 42]; } } }
   for (const k in L) { const q = show[k]; L[k].visible = !!q; if (q) L[k].position.set(q[0], q[1], -q[2]); else L[k].element.style.display = 'none'; }
 }
 const tvSolid = new THREE.Color(0xB18F33), tvTintC = new THREE.Color(0xC9A23A);      // a canopy's top as the page draws it solid, and the see-through tint
@@ -1862,7 +1871,7 @@ const ptSp = (q, to, w, dt) => { if (w >= 1e3) { q[0] = to; q[1] = 0; return to;
 function ptStart() {
   const s = stepsDef[curI]; if (!TV.built) tvBuild();
   PT.snap = true; PT.key = ''; PT.eff = s; PT.fam = PT.famTo = s.fam; PT.pulse = null; storyRun = false;
-  const k = shearerAt(faceH('75', tPos)).k; if (s.tvTitle || k < K0 - 60 || k > K0 + 200) setTime(tForPass(K0 - 40, 0.3));
+  const k = shearerAt(faceH('75', tPos)).k; if (s.walk || k < K0 - 60 || k > K0 + 200) setTime(tForPass(K0 - 40, 0.5));      // the miner's view opens with the machine in the middle of the face, cutting towards the viewer
   PT.ps = s.ps(); passSeconds = PT.ps; play(true);
   if (!PT.mats) { PT.mats = []; const seen = new Set(); layers.lines.traverse(q => { const m = q.material; if (m && !seen.has(m)) { seen.add(m); PT.mats.push([m, m.opacity === undefined ? 1 : m.opacity, !!m.transparent]); } }); }
 }
@@ -1874,6 +1883,7 @@ function ptLand(g, land) {      // the land above: the ground and the trees by g
 }
 function ptStop() {
   play(false); PT.eff = null; TV.on = false; TV.v = null;
+  if (RL.built) { rlShow(false); RL.walk = false; storyOp = 0; PT.walkOut = 0; }      // the lamplight and the redrawn machine belong to these pages only
   if (TV.built) { TV.plan.visible = TV.frames.visible = TV.tint.visible = false; TV.chip.hidden = true; for (const k in TV.lbl) { TV.lbl[k].visible = false; TV.lbl[k].element.style.display = 'none'; } }
   gbShow(false); ctShow(false); if (SH2.built) for (const q of SH2.sets) q.canopy.visible = true;
   ptLand(1, 1); gIn.oninput(); setLayerVis('ground', mode !== 'long'); setLayerVis('built', mode !== 'long'); setLayerVis('trees', mode !== 'house'); setLayerVis('lines', mode !== 'house'); setLayerVis('gates', mode !== 'house');
@@ -1885,23 +1895,24 @@ function ptChip(s, fast) {
   const S = shearerAt(faceH('75', tPos)), pass = `pass ${(S.k + 1).toLocaleString('en-US')} of ${NPASS.toLocaleString('en-US')}`;
   const day = new Date(dateOfT(tPos)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const html = s.lapse === 'none' ? '' : s.lapse === 'day' ? `<b>Time-lapse</b><br>A day of mining every 15 seconds<br><span class="q">${day} · ${pass}</span>`
-    : s.lapse === 'roof' ? `<b>Time-lapse</b><br>One pass every 3.5 seconds<br><span class="q">${pass}</span>`
+    : s.lapse === 'roof' ? `<b>Time-lapse</b><br>One pass every 2 seconds<br><span class="q">${pass}</span>`
     : fast ? '<b>Time-lapse</b><br>About 100 times real speed, until the machine comes by' : s.lapse === 'turn' ? '<b>Time-lapse</b><br>About 8 times real speed, while the machine turns round' : '<b>Real time</b><br>The machine cuts 40 feet a minute';
   if (html !== PT.chipKey) { PT.chipKey = html; TV.chipS.innerHTML = html; TV.chipS.hidden = !html; TV.chipL.style.borderTop = html ? '' : '0'; TV.chipL.style.marginTop = TV.chipL.style.paddingTop = html ? '' : '0'; }
-  const lv = !!s.level && (!tvPort() || s.lab === 'vil');      // on a phone the small section stays only over the village: the diagram needs the room
+  const lv = !!s.level && (!tvPort() || !!s.sv);      // on a phone the small section stays only over the village: the diagram needs the room
   if (TV.chipL.hidden === lv) TV.chipL.hidden = !lv;
-  if (lv) { const f = 1 - PT.v.g[0], ft = Math.round(f * 12) * 50, key = ft + '';
+  if (lv) { const f = s.sv ? SV.ft / 604 : 1, ft = s.sv ? SV.ft : 600, key = ft + '';
     TV.chipM.setAttribute('transform', `translate(0 ${(78 * f).toFixed(1)})`);
-    if (key !== PT.lvKey) { PT.lvKey = key; TV.chipT.textContent = ft <= 0 ? 'In view: the surface' : ft >= 600 ? 'In view: the level of the coal' : `In view: ${ft} ft down`; } }
+    if (key !== PT.lvKey) { PT.lvKey = key; TV.chipT.textContent = ft < 3 ? 'In view: the surface' : ft >= 597 ? 'In view: the level of the coal' : `${Math.round(ft / 10) * 10} ft down`; } }
   TV.chip.hidden = false;
 }
 function ptFrame(dt) {
-  const s = stepsDef[curI] || {}, o = offs[curI], p = o ? clamp01((scrollY + innerHeight / 2 - o.top) / o.h) : 0;
+  // after Part two's last page, the title of Part three fades in over that page as it was (30 Dec 2026; before, the page's older drawing showed through for a moment)
+  const s = stepsDef[curI] && stepsDef[curI].title && !stepsDef[curI].tv && mode === 'long' && (stepsDef[curI - 1] || {}).tv ? stepsDef[curI - 1] : TVM.t !== null && !TVM.done && PT.eff && mode === 'long' ? PT.eff : stepsDef[curI] || {}, o = offs[curI], p = o ? clamp01((scrollY + innerHeight / 2 - o.top) / o.h) : 0;
   if (s.tvTitle) {      // Part two's title: the land of Part one fades out as on every title; the view from above the village comes in sooner, so the title stands over it
-    const want = p < 0.5 ? stepsDef[curI - 1].mode : 'long'; if (want !== mode && Math.abs(p - 0.5) > 0.012) { setMode(want); camP = null; }
+    const want = p < 0.5 ? stepsDef[curI - 1].mode : s.mode; if (want !== mode && Math.abs(p - 0.5) > 0.012) { setMode(want); camP = null; }
     dimEl.style.opacity = p < 0.5 ? clamp01(1 - (0.5 - p) / 0.3) : 1 - smoothS((p - 0.5) / 0.1);
   }
-  const on = mode === 'long' && !!M_ && !!s.tv && !(s.tvTitle && p < 0.5);
+  const on = mode === 'long' && !!M_ && !!s.tv;
   if (on !== PT.on) { PT.on = on; if (on) ptStart(); else ptStop(); }
   if (!on) return;
   // between the families of view: a short dip to dark, and the view changes in the dark
@@ -1911,15 +1922,18 @@ function ptFrame(dt) {
     const a = PT.fam !== PT.famTo ? PT.pulse / 0.3 : Math.max(0, 1 - (PT.pulse - 0.3) / 0.6);
     dimEl.style.background = '#24211d'; dimEl.style.opacity = a; if (a <= 0 && PT.pulse > 0.3) { PT.pulse = null; dimEl.style.background = ''; } }
   if (s.fam === PT.fam) PT.eff = s;
-  const e = PT.eff, snap = PT.snap || reduceMotion, w = snap ? 1e3 : 2.4, V = PT.v;
+  const e = PT.eff, snap = PT.snap || reduceMotion, w = snap ? 1e3 : e.w || 2.4, V = PT.v;
   // the clock
-  const want = e.ps(); PT.ps = Math.exp(lerp(Math.log(PT.ps), Math.log(want), snap ? 1 : 1 - Math.exp(-dt * 4))); passSeconds = PT.ps; storyRun = false; if (!playing) play(true);
+  const Sn = shearerAt(faceH('75', tPos)), un = Math.abs(Sn.d - (b0 + b1) / 2) / FACE_W, mid = !e.mid || (Sn.ph === undefined || Sn.ph === 3) && un < (PT.midOK ? 0.42 : 0.24); PT.midOK = mid;
+  SHF.wide = e.stepWide || 0;
+  const want = mid ? e.ps() : PT.FAST; PT.ps = Math.exp(lerp(Math.log(PT.ps), Math.log(want), snap ? 1 : 1 - Math.exp(-dt * 4))); passSeconds = PT.ps; storyRun = false; if (!playing) play(true);
   if (shearerAt(faceH('75', tPos)).k > K0 + 200) setTime(tForPass(K0 - 40, 0.3));      // a page left open: back to the start of the window, well before the panel's end
   PT.dir += ((shearerAt(faceH('75', tPos)).pn ? 1 : -1) - PT.dir) * (snap ? 1 : 1 - Math.exp(-dt * 1.6));
   // what shows: the plan comes back before the land does, and the land goes before the plan does
   const planFull = V.plan[0] > 0.98, g = ptSp(V.g, planFull ? e.ground || 0 : 0, w, dt), tl = planFull ? e.land || 0 : 0, land = ptSp(V.land, tl, snap ? w : tl < V.land[0] ? 6 : w, dt);
-  let plan = ptSp(V.plan, (e.plan || 0) < 1 && land > 0.02 ? 1 : e.plan || 0, w, dt); if (e.plan && plan > 0.98) plan = V.plan[0] = 1;
-  const glass = ptSp(V.glass, e.glass || 0, w, dt), regA = g > 0.004 || land > 0.004, cut = !!e.tvCut;
+  let plan = ptSp(V.plan, (e.plan || 0) < 1 ? (land > 0.02 ? 1 : 0) : PT.C && V.plan[0] < 0.02 && PT.C.ld[0] < Math.log(tvA1().dist * 0.62) ? 0 : 1, snap ? w : 3.4, dt); if (e.plan && plan > 0.98) plan = V.plan[0] = 1;
+  PT.walkOut = e.walk ? 1 : snap ? 0 : Math.max(0, (PT.walkOut || 0) - dt / 1.3);      // on the way up out of the miner's view: the tops turn see-through at once, the lamplight gives way slowly
+  const glass = ptSp(V.glass, !e.walk && PT.walkOut > 0 ? 1 : e.glass || 0, !e.walk && PT.walkOut > 0 ? 14 : w, dt), regA = g > 0.004 || land > 0.004, cut = !!e.tvCut;
   ptLand(g, land);
   TV.plan.visible = regA || plan > 0.004;
   if (TV.plan.visible) { tvPlan(); const m = TV.plan.material; if (m.transparent === regA) { m.transparent = !regA; m.needsUpdate = true; } m.opacity = regA ? 1 : plan; TV.plan.renderOrder = regA ? -100 : 60; }
@@ -1928,12 +1942,14 @@ function ptFrame(dt) {
   TV.on = !cut; TV.v = { glass, plan };
   TV.frames.visible = TV.tint.visible = glass > 0.004; if (SH2.built) for (const q of SH2.sets) q.canopy.visible = !(glass > 0.004);
   if (glass > 0.004) { TV.tint.material.opacity = lerp(1, 0.2, glass); TV.tint.material.color.lerpColors(tvSolid, tvTintC, glass); }
-  gbShow(!regA && plan < 0.996 && !cut); if (gateRoof) gateRoof.visible = !!e.roof;
-  ctShow(!regA && (e.fam === 'above' || e.fam === 'walk'), e.fam === 'walk'); ctFrame(e.fam === 'walk' ? 0 : 1 - glass);
+  gbShow(!regA && plan < 0.996 && !cut && !(e.walk && V.glass[0] < 0.02 && snap)); if (gateRoof) gateRoof.visible = !!e.roof;
+  ctShow(!regA && e.fam === 'above', !!e.walk || PT.walkOut > 0); ctFrame(e.walk || PT.walkOut > 0 ? 0 : 1 - glass);
   // the side views keep the page's own cut, rock and labels
   renderer.clippingPlanes = cut ? [secClip] : []; if (cut) secClip.constant = -dCut + 0.05; sectFix = cut ? { d: dCut, side: 1 } : null; layerOn.rock = !!e.rock;
   // the camera
-  const D = e.view(), C = PT.C || (PT.C = { T: [[0, 0], [0, 0], [0, 0]], az: [0, 0], el: [0, 0], ld: [0, 0] }), key = stepsDef.indexOf(e) + ':' + (e.ride || '');
+  // from the diagram down to the machine: the camera waits, wide, until the diagram has given way to the machine at its true size
+  const D = !snap && !e.plan && !cut && V.plan[0] > 0.12 && (V.plan[0] > 0.98 || PT.holdA1) ? tvA1() : e.view(); PT.holdA1 = !e.plan && V.plan[0] > 0.12;
+  const C = PT.C || (PT.C = { T: [[0, 0], [0, 0], [0, 0]], az: [0, 0], el: [0, 0], ld: [0, 0] }), key = stepsDef.indexOf(e) + ':' + (e.ride || '');
   if (snap) { C.T[0] = [D.T.x, 0]; C.T[1] = [D.T.y, 0]; C.T[2] = [D.T.z, 0]; C.az = [D.az, 0]; C.el = [D.el, 0]; C.ld = [Math.log(D.dist), 0]; V.fov = [D.fov || 30, 0]; }
   else if (e.ride && key === PT.key && PT.lastT) { const q = D.T.clone().sub(PT.lastT); if (q.length() < 30) { C.T[0][0] += q.x; C.T[1][0] += q.y; C.T[2][0] += q.z; } }      // riding along
   PT.key = key; PT.lastT = D.T.clone();
@@ -1943,12 +1959,21 @@ function ptFrame(dt) {
   const fov = ptSp(V.fov, D.fov || 30, w, dt); if (Math.abs(camera.fov - fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
   PT.snap = false;
   // labels, once the camera is nearly there; the chip
-  const there = Math.abs(ld - Math.log(D.dist)) < 0.05 && T.distanceTo(D.T) < 0.03 * D.dist + 1.5 && Math.abs(C.el[0] - D.el) < 0.04 && Math.abs(V.g[0] - (e.ground || 0)) < 0.06;
+  const there = Math.abs(ld - Math.log(D.dist)) < 0.05 && T.distanceTo(D.T) < 0.03 * D.dist + 1.5 && Math.abs(C.el[0] - D.el) < 0.04 && Math.abs(V.g[0] - (e.ground || 0)) < 0.06 && Math.abs(V.plan[0] - (e.plan || 0)) < 0.1;
   document.getElementById('labels').style.display = '';
-  if (cut) { tvLabels(null); if (!lblSet.size) for (const k of (e.lbl || [])) lblSet.add(k); } else { lblSet.clear(); tvLabels(there && PT.pulse === null ? e.lab : null); }
-  ptChip(e, (e.lapse === 'wait' || e.lapse === 'turn') && PT.ps < SHF.T / 30);
+  if (cut) { tvLabels(null); if (!lblSet.size) for (const k of (e.lbl || [])) if ((k !== 3 || e.ride) && !(k === 4 && tvPort())) lblSet.add(k); } else { lblSet.clear(); tvLabels(there && PT.pulse === null ? e.lab : null); }
+  ptChip(e, (e.lapse === 'wait' || e.lapse === 'turn' || e.mid) && PT.ps < SHF.T / 30);
 }
-function tvFrame(dt) { if (TV.frame) tvStillFrame(); else ptFrame(dt); }
+// between the surface and the mine the page changes its whole drawing: that is done in the dark, at the moment the view is all coal
+const TVM = { t: null, done: false };
+function tvModeStep(dt) {
+  const s = stepsDef[curI] || {}; if (TVM.t === null && s.tv && !s.title && s.mode !== mode) { TVM.t = 0; TVM.done = false; }
+  if (TVM.t === null) return; TVM.t += dt;
+  if (!TVM.done && TVM.t >= 0.4) { TVM.done = true; if (s.tv && !s.title && s.mode !== mode) { setMode(s.mode); PT.snap = SV.snap = true; TVM.t = 0.4; } }
+  const a = TVM.done ? 1 - smoothS((TVM.t - 0.55) / 0.8) : TVM.t / 0.4; dimEl.style.background = '#0f0e0d'; dimEl.style.opacity = a;
+  if (TVM.done && a <= 0) { TVM.t = null; dimEl.style.background = ''; }
+}
+function tvFrame(dt) { if (TV.frame) tvStillFrame(); else { tvModeStep(dt); ptFrame(dt); svFrame(dt); } }
 { const q = new URLSearchParams(location.search), f0 = q.get('frame');
   if (lookQ() === 'clean' && (TVF[f0] || TV.list)) {
     if (TVF[f0]) {
@@ -1986,4 +2011,4 @@ function explore(where) {
 }
 { const X = document.getElementById('mapx'), close = () => { X.hidden = true; document.body.classList.remove('mapx'); };
   X.querySelector('button').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !X.hidden) close(); }); }
-if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; } };
+if (new URLSearchParams(location.search).has('debug')) window.__story = { day, tForH, dateOfT, tOfDate, faceH: x => faceH('75', x), get tHouse() { return tHouse; }, setMode, explore, get mode() { return mode; }, F2, yS, dCut, V3, get M_() { return M_; }, get ms() { return machineState; }, hp, hpAt, poseOf, stepsDef, get SH2() { return SH2; }, get RK() { return RK; }, rkMeasure, rkD, rkTimm, get info() { return renderer.info.render; }, get GB() { return GB; }, gbWindow, tvPlan, get TV() { return TV; }, get PT() { return PT; }, get curI() { return curI; }, goStep, get offs() { return offs; }, get SV() { return SV; }, get RL() { return RL; }, zg, camera, renderer, scene };

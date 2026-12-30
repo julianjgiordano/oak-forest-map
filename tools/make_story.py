@@ -44,7 +44,9 @@ R("""    sh.vertexShader = 'varying vec3 vXw;\\n' + sh.vertexShader.replace('#in
       vXw = (modelMatrix * _xw).xyz;`;
     sh.vertexShader = 'varying vec3 vXw;\\n' + (sh.vertexShader.includes('#include <project_vertex>') ? sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + XW)
       : sh.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;', 'gl_Position = projectionMatrix * mvPosition;' + XW));""")
-story = open(os.path.join(P, 'story.js.txt')).read() + "\nfor (const m_ of [treeMat, wallBMat, roofBMat]) xray(m_, 0, 'land' + m_.id);\n"
+R("const d1 = clampD(d + 30)", "const d1 = clampD(d + (storyOp || 30))")      # the operator stands beside the machine in the miner's view
+# longwall.js.txt (30 Dec 2026): Part two's way in from the surface, and the machine, coal and rock as redrawn; used only with ?look=clean
+story = open(os.path.join(P, 'story.js.txt')).read() + open(os.path.join(P, 'longwall.js.txt')).read() + "\nfor (const m_ of [treeMat, wallBMat, roofBMat]) xray(m_, 0, 'land' + m_.id);\n"
 R("setTime(tPos);\ndocument.getElementById('loading').remove();", story + "\nsetTime(tPos);\ndocument.getElementById('loading').remove();")
 a = s.index("renderer.setAnimationLoop((now) => {"); b = s.index("</script>", a)
 s = s[:a] + """renderer.setAnimationLoop((now) => {

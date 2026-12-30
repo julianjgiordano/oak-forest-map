@@ -22,4 +22,10 @@
 
 Thicknesses above the rider coal follow I-699's generalized column (1 in = 40 ft, read on the scan), not a borehole at panel 75. Revised 6 Dec 2026 (evening) after reading Roen 1972 (Julian: "Apply all").
 
+## From 41 ft up to the surface (30 Dec 2026, for the way down in the story, `?look=clean`; `SVR` in `tools/story_parts/longwall.js.txt`)
+
+Read off the same generalized column of I-699 (1 in = 40 ft) at 200 dots to the inch, so good to about 1 ft; general for the quadrangle, not a borehole at Oak Forest. Heights in ft above the floor of the Pittsburgh coal. The ground at the village is about 600 to 610 ft above it.
+
+Coal beds: Fishpot 87.6 to 88.6; Sewickley 112 to 117 (the drawing shows its level varying from about 87 to 126); Uniontown zone 281.6 to 284.6; Little Waynesburg 336 to 338.6; Waynesburg 365.6 to 371; Waynesburg "A" 443.2 to 447.6; Waynesburg "B" 507 to 509.6; Little Washington 530 to 533.6; Washington 547.6 to 551.2. Between them limestone, shale, sandstone and claystone as drawn there. Above about 580 ft mixed beds, and about 7 ft of soil and river deposits (I-699: alluvium 0 to 20 ft). The grain inside each bed is illustrative.
+
 Sources: Roen, J. B., 1972, Geologic map of the Oak Forest quadrangle and part of the Blacksville quadrangle, southwestern Pennsylvania, USGS Miscellaneous Geologic Investigations Map I-699, scale 1:24,000; PA DEP, longwall mining under forest land, Table 1 (Cumberland column); McCulloch, Diamond, Bench and Deul, 1975, Selected geologic factors affecting mining of the Pittsburgh coalbed, USBM RI 8093; Tewalt, Ruppert, Bragg and others, 2000, USGS Professional Paper 1625-C, chapter C (Pittsburgh coal bed) and its stratigraphic data; Stone, 1932, Pennsylvania Geological Survey County Report 30 (Greene County); Sisler, 1926, PGS Mineral Resource Report 6, part 2; Stoner and others, 1987, PGS Water Resource Report 63 (Greene County).

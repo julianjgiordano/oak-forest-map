@@ -2,6 +2,19 @@
 
 Every change is a commit on GitHub (Commits tab). To see or restore an earlier version, open a commit and click "Browse files", or ask Claude to restore it. Milestones are listed here by commit.
 
+## Draft (30 Dec 2026, not yet published): Part two starts on the street and goes down through the rock; the machine, coal, corner and rock redrawn (behind ?look=clean)
+- story/, order of Part two with `?look=clean`, thirteen pages: the title over Oak Forest from an oblique angle, the ground solid; Oak Forest Road at eye height, with two people on a porch and a truck going by; down through about 600 ft of rock to the coal (the depth follows the scroll); the miner's view; up to the whole face from straight above, the village a faint mark; the diagram (two pages); the machine from straight above (two pages); from over the coal; the headgate corner; the cut-away from the side; the falling roof.
+- What is measured and what is drawn on the street: house outlines and places, roads, ground, poles and wires are the site's own data; house fronts, porches, people, truck and near trees are drawn (the card says so).
+- The rock on the way down: generalized column of USGS map I-699 (Roen, 1972), read off the printed sheet, good to about 1 ft, general for the quadrangle (`tools/seam/strata_sources.md`).
+- Miner's view: moved to the headgate side of the machine, where the conveyor runs past loaded; flat round lamps close under the canopies, light from the lamps; the coal face with its joints, partings and draw slate; the drums cut a curved edge into the coal, with pieces, dust and spray coming off; rounder miners.
+- Coal on the conveyor: full from the shearer to the headgate, a thin leftover on the tailgate side, on over the stage loader, through the crusher and onto the belt.
+- New shearer, conveyor drive, stage loader and crusher. Our own drawing of the type of machine, not Cumberland's.
+- From the diagram to the machine: the camera waits until the diagram has given way to the machine at its true size, then comes down. The falling roof runs a pass every 2 seconds (was 3.5).
+- Side view: every bed has its own grain; blocks show edges only once they break loose; rock drawn under the seam too.
+- After the last page the old drawing no longer shows for a moment before "A house above".
+- Phones: the time-lapse chip is top left, the part name is gone, the corner is closer, the side views wider, the test switch fits.
+- New file `tools/story_parts/longwall.js.txt` (put in by `make_story.py`). `?look=current` and no `?look`: as before.
+
 ## Draft (29 Dec 2026, evening, not yet published): Part two by the clock (behind ?look=clean)
 - story/: with `?look=clean` (a trailing slash is now ignored) Part two runs by a clock of its own: the machine works whether or not the reader scrolls, and scrolling only moves the camera. Eleven pages: the title over Oak Forest seen from straight above; the ground turns see-through and the village stays as a faint mark over the panel; the diagram at the face (two pages); the machine from straight above (two pages); the conveyor; the headgate corner with the turn; a new miner's view from the walkway; the cut-away from the side; the falling roof.
 - Camera: one spring-damped move between pages (place, direction, distance and lens together); between the views from above, the walkway and the side, a short dip to dark with the cut made in the dark.
